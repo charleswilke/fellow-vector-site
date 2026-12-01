@@ -209,7 +209,7 @@ rebound before navigation. Modified clicks keep their native behavior; reduced
 motion navigates immediately.
 The Fellow Vector wordmark uses SVG paths for stepped amber lettering, a fine
 highlight, and muted brackets. It takes its cues from the “IN” drop cap on the
-About page. The subtitle “AI Tutoring & Workshops” is centered below it in the
+About page. The subtitle “AI Readiness Training” is centered below it in the
 body mono font, with tighter spacing on mobile.
 
 Sub-page heroes use the same section spacing at every breakpoint. The homepage hero
