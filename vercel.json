@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "mind-reader-lab": false }
+  },
   "headers": [
     {
       "source": "/fonts/(.*)",
