@@ -14,30 +14,36 @@ import bookHero from '../assets/book.webp';
 
   <PageHero
     class="book-hero"
-    label="// establish connection"
     title="Book a Call"
     image={bookHero}
     imageOpacity={0.85}
     imagePosition="76% center"
     preserveImageColor
   >
-    <p class="text-muted page-hero-sub">
-      Bring <span class="shimmer shimmer-1" data-text="your questions">your questions</span>.<br />
-      Start with <span class="shimmer shimmer-2" data-text="your work">your work</span>.<br />
-      Make room to <span class="shimmer shimmer-3" data-text="learn by doing">learn by doing</span>.
-    </p>
+    <p class="text-muted page-hero-sub">Bring a question or a task to try with AI.</p>
   </PageHero>
 
   <section class="section">
     <div class="container booking-layout">
+      <section class="booking-embed-wrap" aria-labelledby="booking-calendar-title">
+        <h2 id="booking-calendar-title" class="booking-calendar-title text-phosphor">Free 30-minute call</h2>
+        <div class="embed-frame">
+          <div class="embed-corner tl"></div>
+          <div class="embed-corner tr"></div>
+          <div class="embed-corner bl"></div>
+          <div class="embed-corner br"></div>
+          <div class="embed-scanlines" aria-hidden="true"></div>
+          <div id="cal-embed"></div>
+        </div>
+      </section>
 
       <div class="booking-sidebar">
         <div class="booking-info-block">
           <div class="label">// what to expect</div>
           <p>
-            A 30-minute exploratory call. No pitch, no pressure. We'll talk about
-            what you want to learn, your experience so far, and a task or idea you'd
-            like to explore. Together, we'll find a sensible place to start.
+            No pitch, no pressure. We'll talk about what you want to learn, your
+            experience so far, and a task or idea you'd like to explore. Together,
+            we'll find a sensible place to start.
           </p>
         </div>
 
@@ -56,19 +62,6 @@ import bookHero from '../assets/book.webp';
           </ul>
         </div>
       </div>
-
-      <!-- ── Cal.com embed ── -->
-      <div class="booking-embed-wrap">
-        <div class="embed-frame">
-          <div class="embed-corner tl"></div>
-          <div class="embed-corner tr"></div>
-          <div class="embed-corner bl"></div>
-          <div class="embed-corner br"></div>
-          <div class="embed-scanlines" aria-hidden="true"></div>
-          <div id="cal-embed"></div>
-        </div>
-      </div>
-
     </div>
   </section>
 
@@ -142,11 +135,13 @@ import bookHero from '../assets/book.webp';
   .booking-layout {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: 'sidebar calendar';
     gap: var(--layout-gap);
     align-items: start;
   }
 
   .booking-sidebar {
+    grid-area: sidebar;
     display: flex;
     flex-direction: column;
     gap: var(--sp-lg);
@@ -211,7 +206,13 @@ import bookHero from '../assets/book.webp';
 
   /* Embed area */
   .booking-embed-wrap {
-    min-height: 600px;
+    grid-area: calendar;
+  }
+
+  .booking-calendar-title {
+    font-family: var(--font-crt);
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    margin-bottom: var(--sp-sm);
   }
 
   .embed-frame {
@@ -259,6 +260,7 @@ import bookHero from '../assets/book.webp';
   @media (max-width: 1023px) {
     .booking-layout {
       grid-template-columns: 1fr;
+      grid-template-areas: 'calendar' 'sidebar';
       gap: var(--sp-lg);
     }
 
@@ -293,42 +295,5 @@ import bookHero from '../assets/book.webp';
       grid-column: auto;
       grid-row: auto;
     }
-  }
-
-  /* The glow lives on a pseudo-element so the loop only animates opacity
-     (compositor-only) instead of repainting text-shadow every frame. */
-  .shimmer {
-    display: inline-block;
-    position: relative;
-    white-space: nowrap;
-    color: var(--phosphor);
-    opacity: 0.6;
-    animation: shimmer 6s ease-in-out infinite;
-  }
-
-  .shimmer::after {
-    content: attr(data-text) / "";
-    position: absolute;
-    inset: 0;
-    color: transparent;
-    text-shadow: 0 0 8px var(--phosphor), 0 0 16px rgba(255, 189, 89, 0.3);
-    opacity: 0;
-    animation: shimmer-glow 6s ease-in-out infinite;
-    animation-delay: inherit;
-    pointer-events: none;
-  }
-
-  .shimmer-1 { animation-delay: 0s; }
-  .shimmer-2 { animation-delay: 2s; }
-  .shimmer-3 { animation-delay: 4s; }
-
-  @keyframes shimmer {
-    0%, 100% { opacity: 0.6; }
-    50%      { opacity: 1; }
-  }
-
-  @keyframes shimmer-glow {
-    0%, 100% { opacity: 0; }
-    50%      { opacity: 1; }
   }
 </style>

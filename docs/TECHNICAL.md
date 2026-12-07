@@ -24,9 +24,8 @@
 
 ## CRT Intro Animation
 
-`CRTIntro.astro` adds a silent, 2.2-second phosphor sweep beneath the navigation,
-a soft logo glow, and a small “signal acquired” note beneath the logo. Content is
-visible and interactive throughout; the effect has no overlay, canvas, audio, or input handlers.
+`CRTIntro.astro` adds a silent, 2.2-second phosphor sweep beneath the navigation.
+Content stays visible and interactive throughout the sweep.
 
 - Plays once per 30 days: `localStorage` key `fv_intro_seen` holds an expiry timestamp.
 - Existing expiry timestamps from the old intro remain valid.

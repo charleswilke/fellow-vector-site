@@ -16,27 +16,8 @@
     animation: signal-sweep 2.2s ease-out both;
   }
 
-  #site-nav[data-signal-intro] .nav-logo {
-    position: relative;
-  }
-
   #site-nav[data-signal-intro] .logo-text {
     animation: signal-warmup 2.2s ease-out both;
-  }
-
-  #site-nav[data-signal-intro] .nav-logo::after {
-    content: '// signal acquired';
-    position: absolute;
-    top: calc(100% - 2px);
-    left: 0;
-    font-family: var(--font-mono);
-    font-size: 0.5rem;
-    line-height: 1;
-    letter-spacing: 0.1em;
-    color: var(--phosphor);
-    white-space: nowrap;
-    pointer-events: none;
-    animation: signal-note 2.2s ease-out both;
   }
 
   @keyframes signal-sweep {
@@ -51,14 +32,8 @@
     35% { text-shadow: var(--glow-phosphor); }
   }
 
-  @keyframes signal-note {
-    0%, 100% { opacity: 0; }
-    25%, 65% { opacity: 0.65; }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    #site-nav[data-signal-intro]::after,
-    #site-nav[data-signal-intro] .nav-logo::after {
+    #site-nav[data-signal-intro]::after {
       display: none;
     }
 

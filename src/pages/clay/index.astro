@@ -59,7 +59,7 @@ const faqs = [
         <a href="#clay-details">Details <span aria-hidden="true">↓</span></a>
       </nav>
     </div>
-    <p class="clay-status"><span class="clay-led" aria-hidden="true"></span>Seats open soon. The list hears first.</p>
+    <p class="clay-status">Seats open soon. The list hears first.</p>
   </PageHero>
 
   <div class="section clay-program">
@@ -103,10 +103,7 @@ const faqs = [
         </section>
 
         <section id="clay-evenings" class="clay-schedule clay-stack" aria-labelledby="clay-program-title">
-          <div class="clay-heading">
-            <div class="label">// the schedule</div>
-            <h2 id="clay-program-title">The three evenings</h2>
-          </div>
+          <h2 id="clay-program-title">The three evenings</h2>
           <div class="clay-agenda">
             {clayEvenings.map((ev, index) => (
               <details class="clay-evening-details">
@@ -257,26 +254,12 @@ const faqs = [
   .clay-jumps a:is(:hover, :focus-visible) { text-decoration: underline; }
 
   .clay-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
     margin-top: var(--sp-xs);
     font-size: 0.78rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--electric);
   }
-
-  .clay-led {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--phosphor);
-    box-shadow: var(--glow-phosphor);
-    animation: clay-pulse 2.4s ease-in-out infinite;
-  }
-
-  @keyframes clay-pulse { 50% { opacity: 0.35; } }
 
   .clay-stack { display: flex; flex-direction: column; gap: var(--sp-md); min-width: 0; }
   .clay-stack-sm { gap: var(--sp-sm); }
@@ -594,9 +577,5 @@ const faqs = [
 
   @media (max-width: 520px) {
     .clay-takeaways li { grid-template-columns: minmax(6rem, 1fr) 2fr; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .clay-led { animation: none; }
   }
 </style>
