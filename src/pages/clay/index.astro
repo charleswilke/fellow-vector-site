@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import artRoomHero from '../../assets/clay-art-room.webp';
 import foundingPriceInk from '../../assets/clay-founding-price-ink.webp';
-import spectatorPoster from '../../assets/clay-spectator-poster.webp';
+import spectatorPoster from '../../assets/clay-spectator-staff-picks.webp';
 import portrait from '../../assets/cw2.webp';
 import { clayEvenings } from '../../data/clay-evenings';
 
@@ -293,9 +293,13 @@ const faqs = [
   .clay-program-takeaways h2 { font-size: clamp(1.65rem, 2.5vw, 2rem); }
   .clay-program-takeaways > p { margin-top: var(--sp-sm); }
 
-  .clay-agenda {
+  .clay-agenda,
+  .clay-talk img {
     border: 1px solid var(--border-hover);
     border-top-color: var(--phosphor-dim);
+  }
+
+  .clay-agenda {
     background: rgba(var(--bg-rgb), 0.65);
   }
 
