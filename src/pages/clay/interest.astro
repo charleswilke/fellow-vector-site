@@ -5,16 +5,7 @@ import ClayDisk from '../../components/ClayDisk.astro';
 import computerLabHero from '../../assets/clay-computer-lab.webp';
 import OfferExclamation from '../../assets/offer-exclamation.svg';
 import { clayEvenings } from '../../data/clay-evenings';
-
-// Sign-ups go to the "Clay" Google Form. The entry IDs come from that form's questions,
-// so rebuilding or reordering the questions there means updating them here.
-const GOOGLE_FORM_ACTION =
-  'https://docs.google.com/forms/d/e/1FAIpQLSdfmHqBFqDKOAIqfA3UGNDmGCDMKSh_8gJ_RlKtRZlGDLgfdg/formResponse';
-const GOOGLE_FORM_FIELDS = {
-  name: 'entry.632491406',
-  email: 'entry.618515727',
-  make: 'entry.1362773275',
-};
+import { GOOGLE_FORM_ACTION, GOOGLE_FORM_FIELDS } from '../../data/clay-form.js';
 ---
 
 <BaseLayout
@@ -30,6 +21,7 @@ const GOOGLE_FORM_FIELDS = {
     imagePosition="76% 41%"
     preserveImageColor
     wideFraming
+    compact
   >
     <p class="page-hero-sub interest-sub">Three evenings for creatives making their way in the AI era.</p>
     <p class="text-muted">Seats aren't on sale yet. Leave your name and you'll hear first when they are.</p>
@@ -37,6 +29,61 @@ const GOOGLE_FORM_FIELDS = {
 
   <section class="section">
     <div class="container interest-layout">
+      <div class="interest-terminal">
+        <div class="interest-terminal-head">
+          <span class="label">// get first word</span>
+          <span class="label text-muted">12 seats</span>
+        </div>
+
+        <form id="interest-form" action={GOOGLE_FORM_ACTION} method="post">
+          <div class="interest-field" data-field="name">
+            <label for="interest-name">Your name</label>
+            <input id="interest-name" name={GOOGLE_FORM_FIELDS.name} type="text" autocomplete="name" maxlength="120" required placeholder="First and last" />
+            <span class="interest-err" id="interest-name-err" hidden>Add your name so I know who's coming.</span>
+          </div>
+
+          <div class="interest-field" data-field="email">
+            <label for="interest-email">Email</label>
+            <input id="interest-email" name={GOOGLE_FORM_FIELDS.email} type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="you@example.com" />
+            <span class="interest-err" id="interest-email-err" hidden>That email doesn't look complete. Check for the @ and the domain.</span>
+          </div>
+
+          <div class="interest-field">
+            <label for="interest-make">What do you want to make? <span class="interest-opt">(optional)</span></label>
+            <textarea id="interest-make" name={GOOGLE_FORM_FIELDS.make} maxlength="1000" placeholder="A short film I keep putting off, an album cover, a zine..."></textarea>
+            <span class="interest-hint">A sentence is plenty. It helps me shape the evenings around real work.</span>
+          </div>
+
+          <!-- The signup function filters this field. It is never forwarded to Google. -->
+          <div class="interest-trap" aria-hidden="true">
+            <label for="interest-website">Leave this empty</label>
+            <input id="interest-website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="interest-privacy">
+            <span class="label">// what happens to your email</span>
+            <span><strong>I'll write when seats open</strong>, and once more before sign-ups close on January 8. That's it.</span>
+            <span>Only I see this list. It isn't shared, sold or added to my newsletter. Reply to any email to be taken off, and I'll delete your details.</span>
+          </div>
+
+          <button class="btn btn-primary btn-lg interest-submit" type="submit">Join the Interest List</button>
+          <p class="interest-status" id="interest-status" role="status" hidden></p>
+          <p id="interest-help" class="interest-small" hidden>
+            You can also <a href="mailto:cwilke@fellowvector.com?subject=Throw%20More%20Clay%20interest%20list">email Charles to join the list</a>.
+          </p>
+          <p class="text-muted interest-small">Not sure it's for you? <a href="/book">Book a 30-minute call.</a></p>
+        </form>
+
+        <div class="interest-success" id="interest-success" hidden tabindex="-1">
+          <div class="label">// connection established</div>
+          <h2 class="text-phosphor glow-phosphor" aria-label="You're on the list!">
+            You're on the <span class="interest-success-ending">list<OfferExclamation class="interest-success-exclamation" aria-hidden="true" /></span>
+          </h2>
+          <p>Thanks, <span id="interest-who">friend</span>. You'll hear from me when seats open for the January cohort.</p>
+          <a href="/clay" class="btn btn-ghost">Back to the series</a>
+        </div>
+      </div>
+
       <div class="interest-stack">
         <div class="label">// the brief</div>
         <h2 class="clay-display">Bring one project. Leave with something you stand behind.</h2>
@@ -76,59 +123,6 @@ const GOOGLE_FORM_FIELDS = {
         </p>
         <p class="interest-small"><a href="/clay">Read the full series page</a></p>
       </div>
-
-      <div class="interest-terminal">
-        <div class="interest-terminal-head">
-          <span class="label">// get first word</span>
-          <span class="label text-muted">12 seats</span>
-        </div>
-
-        <form id="interest-form" action={GOOGLE_FORM_ACTION} method="post" novalidate>
-          <div class="interest-field" data-field="name">
-            <label for="interest-name">Your name</label>
-            <input id="interest-name" name={GOOGLE_FORM_FIELDS.name} type="text" autocomplete="name" maxlength="120" required placeholder="First and last" />
-            <span class="interest-err" id="interest-name-err" hidden>Add your name so I know who's coming.</span>
-          </div>
-
-          <div class="interest-field" data-field="email">
-            <label for="interest-email">Email</label>
-            <input id="interest-email" name={GOOGLE_FORM_FIELDS.email} type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="you@example.com" />
-            <span class="interest-err" id="interest-email-err" hidden>That email doesn't look complete. Check for the @ and the domain.</span>
-          </div>
-
-          <div class="interest-field">
-            <label for="interest-make">What do you want to make? <span class="interest-opt">(optional)</span></label>
-            <textarea id="interest-make" name={GOOGLE_FORM_FIELDS.make} maxlength="1000" placeholder="A short film I keep putting off, an album cover, a zine..."></textarea>
-            <span class="interest-hint">A sentence is plenty. It helps me shape the evenings around real work.</span>
-          </div>
-
-          <!-- Left empty by people; a value means a bot, and the script then sends nothing.
-               No name attribute, so it's never posted to the form. -->
-          <div class="interest-trap" aria-hidden="true">
-            <label for="interest-website">Leave this empty</label>
-            <input id="interest-website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-
-          <div class="interest-privacy">
-            <span class="label">// what happens to your email</span>
-            <span><strong>I'll write when seats open</strong>, and once more before sign-ups close on January 8. That's it.</span>
-            <span>Only I see this list. It isn't shared, sold or added to my newsletter. Reply to any email to be taken off, and I'll delete your details.</span>
-          </div>
-
-          <button class="btn btn-primary btn-lg interest-submit" type="submit">Join the Interest List</button>
-          <p class="interest-status" id="interest-status" role="status" hidden></p>
-          <p class="text-muted interest-small">Not sure it's for you? <a href="/book">Book a 30-minute call.</a></p>
-        </form>
-
-        <div class="interest-success" id="interest-success" hidden tabindex="-1">
-          <div class="label">// connection established</div>
-          <h2 class="text-phosphor glow-phosphor" aria-label="You're on the list!">
-            You're on the <span class="interest-success-ending">list<OfferExclamation class="interest-success-exclamation" aria-hidden="true" /></span>
-          </h2>
-          <p>Thanks, <span id="interest-who">friend</span>. You'll hear from me when seats open for the January cohort.</p>
-          <a href="/clay" class="btn btn-ghost">Back to the series</a>
-        </div>
-      </div>
     </div>
   </section>
 </BaseLayout>
@@ -138,6 +132,7 @@ const GOOGLE_FORM_FIELDS = {
   const success = document.getElementById('interest-success');
   const status = document.getElementById('interest-status');
 
+  const help = document.getElementById('interest-help');
   const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
   function mark(name: string, ok: boolean) {
@@ -163,6 +158,7 @@ const GOOGLE_FORM_FIELDS = {
   function showSuccess(name: string) {
     const who = document.getElementById('interest-who');
     if (who) who.textContent = name.split(/\s+/)[0];
+    if (status) status.hidden = true;
     if (form) form.hidden = true;
     if (success) {
       success.hidden = false;
@@ -170,8 +166,12 @@ const GOOGLE_FORM_FIELDS = {
     }
   }
 
+  // Keep native validation and the direct Google Forms action without JavaScript.
+  if (form) form.noValidate = true;
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button?.disabled) return;
     const nameInput = document.getElementById('interest-name') as HTMLInputElement;
     const emailInput = document.getElementById('interest-email') as HTMLInputElement;
     const makeInput = document.getElementById('interest-make') as HTMLTextAreaElement;
@@ -184,25 +184,24 @@ const GOOGLE_FORM_FIELDS = {
     if (!nameOk) return nameInput.focus();
     if (!emailValid) return emailInput.focus();
 
-    // A bot filled the hidden field: look successful, send nothing.
-    if (trap?.value) return showSuccess(name);
-
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (button) button.disabled = true;
-    if (status) status.hidden = true;
-
-    const body = new URLSearchParams();
-    body.set(nameInput.name, name);
-    body.set(emailInput.name, email);
-    body.set(makeInput.name, makeInput.value.trim());
+    if (help) help.hidden = true;
+    say('Sending your details…');
 
     try {
-      // Google Forms sends no CORS headers, so the response is opaque: a network
-      // failure is the only error this can detect.
-      await fetch(form.action, { method: 'POST', mode: 'no-cors', body });
+      const response = await fetch('/api/interest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, make: makeInput.value.trim(), website: trap?.value }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok || (await response.json()).confirmed !== true) {
+        throw new Error('Unconfirmed signup');
+      }
       showSuccess(name);
     } catch {
-      say("That didn't go through. Check your connection and try again.");
+      say("We couldn't confirm your signup. Your details are still here if you’d like to try again.");
+      if (help) help.hidden = false;
     } finally {
       if (button) button.disabled = false;
     }
@@ -215,11 +214,12 @@ const GOOGLE_FORM_FIELDS = {
   .interest-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: "brief form";
     gap: var(--layout-gap);
     align-items: start;
   }
 
-  .interest-stack { display: flex; flex-direction: column; gap: var(--sp-md); min-width: 0; }
+  .interest-stack { grid-area: brief; display: flex; flex-direction: column; gap: var(--sp-md); min-width: 0; }
   .interest-small { font-size: 0.85rem; }
 
   .interest-evenings {
@@ -265,6 +265,8 @@ const GOOGLE_FORM_FIELDS = {
   }
 
   .interest-terminal {
+    grid-area: form;
+    min-width: 0;
     padding: clamp(1.25rem, 3vw, 2rem);
     background: var(--bg-surface);
     border: 1px solid var(--border-hover);
@@ -359,7 +361,10 @@ const GOOGLE_FORM_FIELDS = {
   .interest-status[hidden] { display: none; }
 
   @media (max-width: 860px) {
-    .interest-layout { grid-template-columns: minmax(0, 1fr); }
+    .interest-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "form" "brief";
+    }
   }
 
 </style>

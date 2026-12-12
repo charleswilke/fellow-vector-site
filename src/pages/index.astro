@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ClayKeycap from '../components/ClayKeycap.astro';
 import '../styles/clay-feature.css';
+import clayWheel from '../assets/clay-wheel-texture.webp';
 import clayCase from '../assets/clay-diskette-case.webp';
 import clayCaseTray from '../assets/clay-diskette-case-tray.webp';
 import focus from '../assets/focus.webp';
@@ -11,6 +12,9 @@ import floppyDisk from '../assets/floppy-disk-note-flat-label.webp';
 import floppyLabel from '../assets/floppy-label-flat-corner.webp';
 import illustratedPortrait from '../assets/cw4.webp';
 import photoPortrait from '../assets/cw2.webp';
+
+const mobileLabel = await getImage({ src: floppyLabel, widths: [360, 480, 720, 960], quality: 80 });
+const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 });
 ---
 
 <BaseLayout
@@ -39,7 +43,12 @@ import photoPortrait from '../assets/cw2.webp';
       <div class="hero-welcome">
         <aside class="tutor-note" aria-label="A note from Charles">
           <picture class="tutor-note-surface">
-            <source media="(max-width: 760px)" srcset={floppyLabel.src} type="image/webp" />
+            <source
+              media="(max-width: 760px)"
+              srcset={mobileLabel.srcSet.attribute}
+              sizes="min(100vw - 2.5rem, 30rem)"
+              type="image/webp"
+            />
             <Image
               src={floppyDisk}
               alt=""
@@ -73,7 +82,8 @@ import photoPortrait from '../assets/cw2.webp';
 
   <section class="clay-feature" aria-labelledby="clay-feature-title">
     <div class="container">
-      <a href="/clay" class="clay-feature-panel" aria-labelledby="clay-feature-cta">
+      <a href="/clay" class="clay-feature-panel" aria-labelledby="clay-feature-cta"
+        style={`--wheel-texture: url("${wheelTexture.src}")`}>
         <div class="clay-feature-copy">
           <p class="clay-feature-series">Live AI Series for Creatives</p>
           <h2 id="clay-feature-title">Throw More Clay</h2>
@@ -462,11 +472,10 @@ import photoPortrait from '../assets/cw2.webp';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero-eyebrow { animation: hero-fade-in 0.7s 0.2s both; }
-    .hero-headline { animation: hero-fade-in 0.7s 0.35s both; }
+    .hero-eyebrow,
     .hero-tagline,
-    .hero-sub { animation: hero-fade-in 0.7s 0.5s both; }
-    .hero-cta { animation: hero-fade-in 0.7s 0.65s both; }
+    .hero-sub { animation: hero-fade-in 0.28s ease-out both; }
+    .hero-cta { animation: hero-fade-in 0.32s ease-out 0.08s both; }
   }
 
   @keyframes hero-fade-in {
@@ -506,7 +515,7 @@ import photoPortrait from '../assets/cw2.webp';
 
   .clay-feature-panel::before {
     inset: -6px;
-    background: url('../assets/clay-wheel-texture.webp') center / cover no-repeat;
+    background: var(--wheel-texture) center / cover no-repeat;
     filter: blur(1px);
   }
 

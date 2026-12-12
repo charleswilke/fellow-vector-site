@@ -1,12 +1,45 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
+import receipt from '../../assets/clay-details-receipt.webp';
 import artRoomHero from '../../assets/clay-art-room.webp';
 import foundingPriceInk from '../../assets/clay-founding-price-ink.webp';
 import spectatorPoster from '../../assets/clay-spectator-staff-picks.webp';
 import portrait from '../../assets/cw2.webp';
 import { clayEvenings } from '../../data/clay-evenings';
+
+const paper = await getImage({ src: receipt, width: 480, quality: 80 });
+const paperRetina = await getImage({ src: receipt, width: 720, quality: 80 });
+
+const seriesUrl = new URL('/clay/', Astro.site).href;
+const online = {
+  eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+  location: { '@type': 'VirtualLocation', url: seriesUrl },
+};
+const sessions = clayEvenings.map(({ title, date, outcome }) => ({
+  '@type': 'EducationEvent',
+  name: title,
+  description: outcome,
+  // January sessions run 6–8 pm Central Standard Time.
+  startDate: `${date}T18:00:00-06:00`,
+  endDate: `${date}T20:00:00-06:00`,
+  ...online,
+}));
+const series = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationEvent',
+  name: 'Throw More Clay',
+  url: seriesUrl,
+  description: 'Three live evenings working creatively with AI. Bring one project and leave with a piece you directed. The founding price is $295 for the series.',
+  startDate: sessions[0].startDate,
+  endDate: sessions[sessions.length - 1].endDate,
+  subEvent: sessions,
+  organizer: { '@type': 'Organization', name: 'Fellow Vector', url: Astro.site?.href },
+  performer: { '@type': 'Person', name: 'Charles Wilke', url: 'https://charleswilke.com/' },
+  maximumVirtualAttendeeCapacity: 12,
+  ...online,
+};
 
 // Sales aren't open yet, so every "save your seat" action points to the interest list.
 const signupHref = '/clay/interest';
@@ -34,6 +67,7 @@ const faqs = [
   title="Throw More Clay"
   description="Three live evenings for creatives making their way in the AI era. Bring one project, leave with a piece you directed and a point of view you can name. 12 seats, January 2027."
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(series).replaceAll('<', '\\u003c')} />
   <PageHero
     label="04 // small-group series for creatives"
     title="THROW MORE CLAY"
@@ -127,7 +161,7 @@ const faqs = [
         </section>
 
         <section id="clay-details" class="clay-receipt" aria-labelledby="clay-details-title">
-          <div class="clay-paper">
+          <div class="clay-paper" style={`--paper: url("${paper.src}"); --paper-retina: url("${paperRetina.src}")`}>
             <h2 id="clay-details-title" class="clay-receipt-title">The details</h2>
             <dl>
               <dt>When</dt><dd>Mondays, January 11, 18 and 25, 2027</dd>
@@ -440,7 +474,8 @@ const faqs = [
     inset: 0;
     z-index: -1;
     background: linear-gradient(#efe3c8, #efe3c8) center / 90% 95% no-repeat;
-    border-image: url('../../assets/clay-details-receipt.webp') 19% 0 4% fill stretch;
+    border-image: var(--paper) 19% 0 4% fill stretch;
+    border-image-source: image-set(var(--paper) 1x, var(--paper-retina) 2x);
     border-image-width: var(--receipt-header) 0 var(--receipt-footer);
   }
 

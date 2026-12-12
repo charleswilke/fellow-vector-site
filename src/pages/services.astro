@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import drivingSimulatorHero from '../assets/services-driving-simulator.webp';
@@ -11,6 +11,8 @@ import ClayKeycap from '../components/ClayKeycap.astro';
 import ClayPreviewPaper from '../components/ClayPreviewPaper.astro';
 import { clayEvenings } from '../data/clay-evenings';
 import '../styles/clay-feature.css';
+
+const faceplate = await getImage({ src: clayHeaderFaceplate, width: 1080, quality: 80 });
 
 // Keep the existing IDs so links from the homepage and saved bookmarks still work.
 const services = [
@@ -75,7 +77,7 @@ const services = [
   <!-- ── Throw More Clay series ── -->
   <section id="clay" class="section clay-section" aria-labelledby="clay-title">
     <div class="container">
-      <div class="clay-feature-panel clay-service-panel" style={`--clay-faceplate: url("${clayHeaderFaceplate.src}")`}>
+      <div class="clay-feature-panel clay-service-panel" style={`--clay-faceplate: url("${faceplate.src}")`}>
         <header class="clay-panel-header">
           <p class="clay-series-mark">Live AI Series for Creatives</p>
         </header>

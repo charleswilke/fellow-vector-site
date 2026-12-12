@@ -70,15 +70,16 @@ Defined in `src/styles/global.css` as CSS custom properties:
 
 ```css
 --font-mono: 'Share Tech Mono', 'Courier New', monospace  /* body, UI, labels */
---font-crt:  'VT323', monospace                            /* headings, display text */
+--font-crt: 'VT323', monospace                           /* terminal headlines */
+--font-display: 'Instrument Serif', Georgia, serif       /* editorial headings */
 ```
 
-Loaded from Google Fonts in `src/layouts/BaseLayout.astro`.
+All four fonts are self-hosted under `public/fonts/`.
 
-**Usage:**
-- All headings (`h1`–`h4`) use `VT323`. This is the CRT/terminal display font.
-- All body copy, labels, nav, buttons use `Share Tech Mono`.
-- Never use a sans-serif or serif. Monospace only throughout.
+- VT323 sets the main terminal headlines and closing calls to action.
+- Instrument Serif sets most secondary headings and the homepage tagline.
+- Share Tech Mono sets body copy, labels, navigation and buttons.
+- Besley sets the About page name alongside the custom SVG letters.
 - Heading sizes scale with `clamp()` — responsive without breakpoints.
 - Letter-spacing on labels: `0.14–0.18em`. On headings: `0.04–0.08em`.
 
@@ -204,15 +205,15 @@ its amber indicator lights when open, and the hamburger becomes a close
 mark. Reduced motion reveals the tray immediately. Native disclosure behavior
 keeps the menu usable without JavaScript; Escape, outside presses, link activation,
 and leaving the menu with the keyboard close it when JavaScript is available.
-An ordinary menu-link tap holds the tray open for 200ms so the key can press and
-rebound before navigation. Modified clicks keep their native behavior; reduced
-motion navigates immediately.
+A menu link shows the key press for 85ms before navigating. Modified clicks
+keep their native behavior. Reduced motion navigates immediately.
 The Fellow Vector wordmark uses SVG paths for stepped amber lettering, a fine
 highlight, and muted brackets. It takes its cues from the “IN” drop cap on the
 About page. The subtitle “AI Readiness Training” is centered below it in the
 body mono font, with tighter spacing on mobile.
 
-Sub-page heroes use the same section spacing at every breakpoint. The homepage hero
+The homepage headline appears immediately. Supporting text and buttons finish
+their entrance in 400ms. Both Clay pages use the compact hero. The homepage hero
 has a bounded height instead of requiring a full viewport. Avoid adding large fixed
 heights or combining section padding with generously spaced dividers.
 

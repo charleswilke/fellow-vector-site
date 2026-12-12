@@ -27,6 +27,9 @@ import bookHero from '../assets/book.webp';
     <div class="container booking-layout">
       <section class="booking-embed-wrap" aria-labelledby="booking-calendar-title">
         <h2 id="booking-calendar-title" class="booking-calendar-title text-phosphor">Free 30-minute call</h2>
+        <a class="calendar-link" href="https://cal.com/cwilke/discovery-call" target="_blank" rel="noopener">
+          Open the calendar on Cal.com ↗
+        </a>
         <div class="embed-frame">
           <div class="embed-corner tl"></div>
           <div class="embed-corner tr"></div>
@@ -213,6 +216,14 @@ import bookHero from '../assets/book.webp';
     font-family: var(--font-crt);
     font-size: clamp(1.5rem, 2.8vw, 2rem);
     margin-bottom: var(--sp-sm);
+  }
+
+  .calendar-link {
+    display: inline-block;
+    margin-bottom: var(--sp-md);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .embed-frame {

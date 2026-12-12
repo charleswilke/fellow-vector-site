@@ -9,8 +9,8 @@ These alpha assets are in `src/assets/` and retain genuine transparency:
 |------|-----|
 | `cw-bulb-amber.webp` | Character beside the footer navigation |
 | `nav-keycap.webp` | Blank plastic texture beneath live navigation link labels |
-| `floppy-disk-note-v1.webp` | Full 5.25-inch floppy holding the live-text note and portrait on its paper label |
-| `floppy-label.webp` | Standalone note on mobile; also the paper texture reference |
+| `floppy-disk-note-flat-label.webp` | Full 5.25-inch floppy holding the live-text note and portrait on its paper label |
+| `floppy-label-flat-corner.webp` | Standalone note on mobile; also the paper texture reference |
 | `cw4.webp` | Existing illustrated portrait, blended into the paper note as an author portrait |
 | `cw2.webp` | Color photograph of Charles beside the homepage bio |
 

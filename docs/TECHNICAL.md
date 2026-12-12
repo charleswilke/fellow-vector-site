@@ -2,10 +2,10 @@
 
 ## Stack
 
-- **Astro v6** — static site generator, no framework adapter needed
+- **Astro 7** — static site generator, no framework adapter needed
 - **Pure CSS** — no Tailwind, no CSS modules, scoped styles in `.astro` files + `global.css`
 - **TypeScript** — used in Astro component `<script>` blocks
-- **Google Fonts** — VT323 + Share Tech Mono, loaded via `<link>` in `BaseLayout.astro`
+- **Fonts** — WOFF2 files under `public/fonts/`. `BaseLayout.astro` preloads VT323 and Share Tech Mono. Instrument Serif and Besley load on demand.
 - **Vercel** — auto-deploys on push to `main`
 
 ---
@@ -18,7 +18,7 @@
 | `src/styles/global.css` | Design tokens, global resets, persistent CRT effects |
 | `src/components/CRTIntro.astro` | Subtle first-visit navigation accent |
 | `src/components/Nav.astro` | Fixed navigation with four equal-width tactile keys |
-| `src/components/Footer.astro` | Footer with pulsing signal indicator |
+| `src/components/Footer.astro` | Footer with keyboard links, bulb artwork and email |
 
 ---
 
@@ -50,7 +50,7 @@ a native `<details>` menu opens a floating two-by-two keyboard tray. Closed link
 are excluded from keyboard navigation by the disclosure element. Escape returns
 focus to its summary; outside presses, link activation, keyboard focus leaving
 the menu, and breakpoint changes close the tray. Reduced motion skips rollout.
-Ordinary mobile link activation waits 200ms before closing and navigating so its
+Ordinary mobile link activation waits 85ms before closing and navigating so its
 key animation remains visible. Modified clicks and alternate link targets retain
 native navigation, and reduced motion skips the delay. Closing the menu cancels
 any pending delayed navigation.
@@ -75,30 +75,35 @@ in the dev-server setup hook and uses the same upstream RSS, parser, and reader 
 ## Throw More Clay Interest List
 
 `/clay` is the series page and `/clay/interest` collects interest while seats aren't on sale.
-The form posts straight to the "Clay" Google Form, so responses land in that form (and its
-linked Sheet). Nothing is stored on the site and no env vars are needed.
+At 860px and below the form comes before the brief and previews. The form is first
+in the markup so the tab order follows the mobile layout.
 
-The form's `formResponse` URL and each question's `entry.<id>` are set at the top of
-`src/pages/clay/interest.astro`. Rebuilding or reordering the questions in Google Forms
-changes those IDs, and they're listed in the form page's `FB_PUBLIC_LOAD_DATA_`. The form must
-stay open to anyone, without sign-in or "Collect email addresses", or Google rejects posts.
+The page sends JSON to `POST /api/interest`. The Vercel Function validates the
+fields, rejects a filled `website` trap and forwards only the three answers to the
+existing Google Form. The server requests English and checks for Google's default
+“Your response has been recorded.” message. Keep the default confirmation text.
+A changed message, a closed form, a redirect or a timeout leaves the fields intact
+and offers email as a fallback. A timeout can happen after Google accepts a response.
+There are no automatic retries. The function logs no answers and needs no credentials.
 
-Google sends no CORS headers, so the page posts with `mode: 'no-cors'` and can't read the
-reply: it shows success unless the network request itself fails. A hidden `website` field
-catches form bots, which see the success message while nothing is sent.
+Without JavaScript, native validation and a direct POST display Google's own result.
+The form URL and field IDs in `src/data/clay-form.js` serve both paths. Recheck the
+IDs against the public form after editing its questions. Keep the form open to anyone
+without sign-in or automatic email collection.
+
+`npm run dev` runs the same function and sends real submissions. The static preview
+doesn't run functions. Use `npm test` for offline tests with simulated responses.
+
+The series page emits an EducationEvent with three subevents from
+`src/data/clay-evenings.ts`. Check the UTC offset, capacity, price and dates when
+scheduling a new cohort. The January sessions use Central Standard Time (UTC−06).
 
 ## Image Backgrounds
 
-All section background images follow this structure:
-```
-<div class="bg-wrapper">         position: absolute, top/left/width/height (NOT inset)
-  <img class="bg-img" />         width/height 100%, object-fit: cover
-  <!-- ::after overlay -->        position: absolute, top/left/width/height (NOT inset)
-</div>
-```
-
-Use explicit `top: 0; left: 0; width: 100%; height: 100%` on both the wrapper and `::after`
-pseudo-element rather than `inset: 0`. Some mobile browsers handle these differently.
+Use responsive `Image` elements for section art and `getImage` for CSS textures.
+The homepage note switches to a small-screen label via `picture`. The Clay receipt
+uses two resolutions in `image-set()` and stretches only the paper between its edges.
+The About portrait's clipped bands share the photo's `srcset` and `sizes`.
 
 For CTA sections that butt up against the footer: remove `margin-top` from `#site-footer`
 in `Footer.astro`. The footer's `border-top` handles visual separation.
@@ -110,10 +115,19 @@ in `Footer.astro`. The footer's `border-top` handles visual separation.
 1. Create `src/pages/[name].astro`
 2. Import and use `BaseLayout` with `title` and `description` props
 3. Follow the page hero pattern (see `DESIGN.md`)
-4. Add the route to `Nav.astro` `navLinks` array
-5. Add a footer link if appropriate
+4. Add shared navigation links to `src/data/nav-links.ts` when appropriate.
+5. Run `npm run check`.
 
 ---
+
+## Automated checks
+
+`npm run check` builds the site, checks local links and fragments in the generated
+HTML, measures every built image and runs the signup tests. GitHub Actions runs
+the same command on pushes and pull requests. The per-file ceiling is 200 KiB.
+Tighter budgets for the Clay receipt, faceplate, wheel texture and mobile label
+live in `scripts/check-site.mjs`. Check the artwork at phone and desktop widths
+before changing a limit.
 
 ## Deployment
 
@@ -130,7 +144,7 @@ DNS: A record → `76.76.21.21`, CNAME `www` → `cname.vercel-dns.com`
 - **Don't combine `filter` and `transform` in the same CSS keyframe animation** — iOS WebKit
   will either skip the animation or leave the element in a broken state.
 - **`animationend` is unreliable on iOS** — always add a timeout fallback.
-- **The `og-template.html` in the project root is not deployed** — it's a dev utility for
+- **The `scripts/og-template.html` file is not deployed** — it's a dev utility for
   regenerating the OG image. It's safe to ignore in production.
 - **CRLF warnings on commit** — normal on Windows, harmless. Git is configured to handle
   line ending conversion automatically.

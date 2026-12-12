@@ -11,8 +11,8 @@ scanlines, tactile keyboard navigation, paper labels, and Charles's CW bulb char
 
 ## Stack
 
-- **Framework** — Astro (static)
-- **Fonts** — VT323, Share Tech Mono (Google Fonts)
+- **Framework** — Astro 7 (static pages) with Vercel Functions
+- **Self-hosted fonts** — VT323, Share Tech Mono, Instrument Serif, Besley
 - **Styling** — Pure CSS with custom properties, no framework
 - **Deployment** — Vercel, connected to this repo (auto-deploys on push to `main`)
 
@@ -32,29 +32,36 @@ src/
     index.astro       — home
     services.astro    — tutoring, speaking, role-focused workshops
     about.astro       — about Charles
-    book.astro        — booking page
+    book.astro        — Cal.com calendar with a direct booking link
+    writing.astro     — recent essays
+    clay/
+      index.astro     — Throw More Clay series and event metadata
+      interest.astro  — signup form and session previews
   styles/
     global.css        — design system, CRT texture, component styles
-  assets/             — images rendered through astro:assets <Image> (responsive srcset, hashed)
-    splash.webp         — hero background (CRT glass, home)
-    services.webp       — services header (electron gun)
+  assets/             — source art for astro:assets Image and getImage
+    services-driving-simulator.webp — services header
     about.webp          — about header (oscilloscope)
     book.webp           — book header (radio tuner dial)
     writings.webp       — writing header (teletype internals)
     focus.webp          — services grid background (lens)
     signal.webp         — CTA background (phosphor light trails)
-    patchbay.webp       — services CTA background (patch bay)
+    clay-*.webp         — series textures, disks, paper and illustrations
     cw-bulb-amber.webp   — CW character beside the footer navigation
-    floppy-disk-note-v1.webp — full disk behind the desktop hero note
-    floppy-label.webp   — standalone mobile note
+    floppy-disk-note-flat-label.webp — full disk behind the desktop hero note
+    floppy-label-flat-corner.webp   — standalone mobile note
     nav-keycap.webp     — tactile keyboard texture
     cw4.webp, cw2.webp  — illustrated label portrait and bio photograph
+
+api/
+  interest.js         — validates signups and checks Google Forms confirmation
+  feed.js             — existing essay feed proxy
 
 public/                 — served as-is, no processing
   og.jpg              — striped social graphic with Charles's drawn portrait (1200x630)
   favicon.svg         — smiling amber pixel bulb, also supplied as ICO
   apple-touch-icon.png — home-screen version of the smiling bulb
-  fonts/, audio/      — self-hosted fonts, CRT power-on sound
+  fonts/, audio/      — self-hosted fonts and unused legacy sounds
 ```
 
 ---
@@ -62,13 +69,17 @@ public/                 — served as-is, no processing
 ## Dev
 
 ```sh
-npm install
+npm ci            # Node 22.12+ (CI uses Node 24)
 npm run dev       # localhost:4321
 npm run build     # production build to ./dist
-npm run preview   # preview production build locally
+npm run preview   # serve static output only
+npm run check     # production build, local links, image budgets and signup tests
 ```
 
 ---
+
+Use `npm run dev` for the local API routes. The signup form sends real responses to
+Google Forms in development. `npm test` uses simulated Google responses.
 
 ## Documentation
 
