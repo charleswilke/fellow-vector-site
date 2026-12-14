@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ClayKeycap from '../components/ClayKeycap.astro';
+import PracticeCatalog from '../components/PracticeCatalog.astro';
 import '../styles/clay-feature.css';
 import clayWheel from '../assets/clay-wheel-texture.webp';
 import clayCase from '../assets/clay-diskette-case.webp';
@@ -30,14 +31,15 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
         <h1 class="hero-headline glow-phosphor text-phosphor">
           LEARN BY DOING<span class="hero-cursor" aria-hidden="true">_</span>
         </h1>
-        <p class="hero-tagline">AI readiness for the work you do.</p>
+        <p class="hero-tagline">Get comfortable with AI. <span>Keep your judgment.</span></p>
         <p class="hero-sub">
-          In one-to-one AI tutoring and hands-on team workshops, I help you try AI
-          on real work, check what it gives you, and decide when it’s worth using.
+          I’m Charles Wilke. In one-to-one AI tutoring and hands-on team workshops,
+          I’ll help you tackle a task you know by heart or build a tool you’ve
+          always wished you had.
         </p>
         <div class="hero-cta">
-          <a href="/book" class="btn btn-primary"><span class="hero-primary-label">Book a Call</span></a>
-          <a href="/services" class="btn btn-ghost">Explore Tutoring &amp; Workshops</a>
+          <a href="/book" class="btn btn-primary"><span class="hero-primary-label">Book a Free 30-Minute Call</span></a>
+          <a href="/services#services" class="btn btn-ghost">Explore Services</a>
         </div>
       </div>
       <div class="hero-welcome">
@@ -60,7 +62,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
           </picture>
           <div class="tutor-note-copy">
             <div class="tutor-note-message">
-              <p>Bring a question or something you’re working on. We’ll figure out where to start together.</p>
+              <p>You already know your work. You’ll spot things I’d miss. That’s a pretty good place to start.</p>
               <div class="tutor-note-signature">
                 <span>Charles Wilke</span>
                 <span>Writer // Designer // AI tutor</span>
@@ -127,52 +129,53 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     </div>
   </section>
 
-  <!-- ── What we do ── -->
+  <!-- ── Services ── -->
   <section class="section focus-section">
     <div class="focus-bg" aria-hidden="true">
       <Image src={focus} alt="" class="focus-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
     </div>
     <div class="container">
       <div class="focus-intro">
-        <h2>What AI readiness looks like</h2>
+        <h2>What we could try together</h2>
         <p class="text-muted">
-          You can use AI to revise a draft, work through a research question, or build
-          a workflow you’ll use every week. You know where your judgment matters,
-          and you can do it again on your own.
+          At Toast, I design the instructions that guide how Toast IQ responds.
+          Here, I’ll show you how to put AI to the test on work you know well.
         </p>
       </div>
 
       <div class="services-grid">
         <a href="/services#consulting" class="card service-card">
-          <div class="service-icon text-phosphor">▸▸</div>
+          <div class="service-icon text-phosphor" aria-hidden="true">▸▸</div>
           <h3>One-to-One AI Tutoring</h3>
           <p class="text-muted">
-            Bring your own work and questions. Learn to use AI, check its
-            output, and build something useful at a pace that fits you.
+            Bring a draft that’s giving you trouble. I’ll show you how to ask AI
+            for a second read. You decide which edits still sound like you.
           </p>
-          <span class="card-arrow text-phosphor">→</span>
-        </a>
-
-        <a href="/services#speaking" class="card service-card">
-          <div class="service-icon text-electric">▸▸</div>
-          <h3>AI Speaking & Keynotes</h3>
-          <p class="text-muted">
-            A practical conversation about AI, human judgment, and the
-            possibilities people can explore in their own work.
-          </p>
-          <span class="card-arrow text-electric">→</span>
+          <span class="card-arrow text-phosphor" aria-hidden="true">→</span>
         </a>
 
         <a href="/services#webinars" class="card service-card">
-          <div class="service-icon text-amber">▸▸</div>
-          <h3>Role-Focused Workshops</h3>
+          <div class="service-icon text-amber" aria-hidden="true">▸▸</div>
+          <h3>Team Workshops</h3>
           <p class="text-muted">
-            Build skills around the work your team knows best. Practice
-            together, from everyday workflows to business applications.
+            Try turning a week of notes into a Friday update. Your team can
+            compare drafts, catch what AI missed, and decide what to try again next week.
           </p>
-          <span class="card-arrow text-amber">→</span>
+          <span class="card-arrow text-amber" aria-hidden="true">→</span>
+        </a>
+
+        <a href="/services#speaking" class="card service-card">
+          <div class="service-icon text-electric" aria-hidden="true">▸▸</div>
+          <h3>Speaking &amp; Keynotes</h3>
+          <p class="text-muted">
+            I’ll put a convincing AI answer on screen and ask the room what
+            they’d check before putting their name on it.
+          </p>
+          <span class="card-arrow text-electric" aria-hidden="true">→</span>
         </a>
       </div>
+
+      <PracticeCatalog />
     </div>
   </section>
 
@@ -203,20 +206,19 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
       <div class="why-text">
         <h2>A familiar place to begin.</h2>
         <p>
-          At Toast, I design Toast IQ's top-level system instructions: the guidance
-          that shapes how the AI assistant responds and acts. My perspective
-          comes from working on tools people use every day.
+          I came to AI by way of games at Insomniac, writing at GoDaddy,
+          and product design at Toast. Along the way, I’ve kept a soft spot
+          for the school computer room.
         </p>
         <p>
           If you grew up with an Apple II, Math Blaster, or The Oregon Trail,
-          this glow might feel familiar. I call it the C-prompt lifestyle:
-          try something, see what happens, and learn your way forward.
-          You're welcome here even if your first screen had fewer colors.
+          this glow might feel familiar. I call it the C-prompt lifestyle.
+          Try something, see what happens, and learn your way forward.
         </p>
         <p>
-          Through Fellow Vector, I bring that spirit to learning AI.
-          Automation should give employees more agency, more room for their
-          craft, and a say in how their work changes.
+          I believe the people doing the work should have a say in how it
+          changes. Sometimes that means building a tool of your own.
+          Sometimes it means deciding a job is worth doing by hand.
         </p>
         <a href="/about" class="btn btn-ghost">More About Charles</a>
       </div>
@@ -229,12 +231,12 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
       <Image src={signal} alt="" class="cta-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
     </div>
     <div class="container cta-inner">
-      <h2 class="closing-cta-title text-phosphor glow-phosphor">What would you like to learn to do?</h2>
+      <h2 class="closing-cta-title text-phosphor glow-phosphor">What would you like to try?</h2>
       <p class="text-muted">
-        Bring a question, a recurring task, or an idea you've been meaning to try.
+        Bring a task, a rough idea, or just a question.
       </p>
       <div class="cta-buttons">
-        <a href="/book" class="btn btn-primary">Book a Call</a>
+        <a href="/book" class="btn btn-primary">Book a Free 30-Minute Call</a>
         <a href="mailto:cwilke@fellowvector.com" class="btn btn-ghost">Send an Email</a>
       </div>
     </div>
@@ -353,7 +355,12 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     mask-image: radial-gradient(ellipse at center, #000 55%, transparent 76%);
   }
 
-  .tutor-note p { font-size: clamp(0.75rem, 3.5cqi, 1rem); line-height: 1.25; }
+  .tutor-note p {
+    font-size: clamp(0.75rem, 3.5cqi, 1rem);
+    line-height: 1.25;
+    /* Keep the text visible on the rotated disk when motion is reduced. */
+    transform: translateZ(0);
+  }
 
   .tutor-note p,
   .tutor-note-signature {
@@ -388,7 +395,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   @media (max-width: 760px) {
     .hero-inner {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: 1.5rem;
+      row-gap: 0;
     }
     .hero-welcome { justify-self: center; margin-top: 0; }
     .tutor-note {
@@ -436,11 +443,14 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     color: var(--fg);
   }
 
+  .hero-tagline span { display: inline-block; }
+
   .hero-sub {
-    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    font-size: clamp(1rem, 2vw, 1.05rem);
     line-height: 1.65;
     color: var(--fg-muted);
     max-width: 52ch;
+    text-wrap: pretty;
   }
 
   .hero-cta {
@@ -452,7 +462,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   }
 
   .hero-cta .btn {
-    --btn-inline-space: clamp(0.75rem, 1.5vw, 1.5rem);
+    --btn-inline-space: 1rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -875,17 +885,16 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     display: flex;
     gap: var(--sp-md);
     flex-wrap: wrap;
+    justify-content: center;
   }
+
+  .cta-buttons .btn-primary { --btn-inline-space: 1rem; }
 
   @media (max-width: 768px) {
     .cta-inner {
       max-width: 100%;
       align-items: center;
       text-align: center;
-    }
-
-    .cta-buttons {
-      justify-content: center;
     }
 
     .why-grid {

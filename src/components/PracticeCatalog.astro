@@ -1,0 +1,357 @@
+---
+import PracticeCover from './PracticeCover.astro';
+import paper from '../assets/about-ticket-stock.webp';
+
+const projects = [
+  {
+    art: 'typewriter',
+    color: '#903527',
+    title: 'Second Draft',
+    lesson: 'Keep your voice',
+    prompt: 'Read this opening as an editor. “By the time I got the keys to the bakery, I’d already burned the toast twice.” What makes you curious? Ask me two questions without rewriting it.',
+    check: 'Which question makes you want to write the next sentence? Try answering it in your own words.',
+  },
+  {
+    art: 'shop',
+    color: '#23544c',
+    title: 'Shop Tools',
+    lesson: 'Build a packing checklist',
+    prompt: 'Make a reusable packing checklist for my pottery shop. Mugs ship in pairs. Gift orders get a handwritten note. Local customers can pick up orders. Keep it short enough to tape above the packing table.',
+    check: 'Walk through a gift order for pickup. What would you move, add, or cut before handing the list to a new employee?',
+  },
+  {
+    art: 'clock',
+    color: '#62412b',
+    title: 'Friday Files',
+    lesson: 'Write the weekly update',
+    prompt: 'Turn these notes into a two-sentence update for my team. The posters arrived Tuesday. Sam suggested a Friday launch. The venue still needs to approve the date.',
+    check: 'Did a suggestion turn into a promise? Underline the words that tell your team what’s still up in the air.',
+  },
+  {
+    art: 'conversation',
+    color: '#314563',
+    title: 'Team Talk',
+    lesson: 'Make room for another opinion',
+    prompt: 'I lead a small team. Two people want a daily check-in. One wants fewer meetings. Three haven’t weighed in. Give me two ways to hear from everyone before I make a decision.',
+    check: 'Think of the quietest person on your team. Which approach would give them room to disagree?',
+  },
+  {
+    art: 'computer',
+    color: '#713448',
+    title: 'First Steps',
+    lesson: 'Teach it something you know',
+    prompt: 'Explain how to make a great grilled cheese sandwich in four short steps. Assume I’ve never made one before.',
+    check: 'How do you make yours? Tell AI one thing you do differently and ask it to try again. See what changed.',
+  },
+] as const;
+
+const number = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section id="practice" aria-labelledby="practice-title" style={`--stock: url("${paper.src}")`}>
+  <div class="catalog-header">
+    <div>
+      <h2 id="practice-title">The practice catalog</h2>
+      <p class="text-muted">Pick a box. Paste the prompt into an AI chat.</p>
+    </div>
+    <div class="controls" hidden>
+      <button type="button" data-step="-1" aria-label="Previous exercise">←</button>
+      <button type="button" data-step="1" aria-label="Next exercise">→</button>
+      <span class="announcement" role="status"></span>
+    </div>
+  </div>
+
+  <div class="shelf">
+    {projects.map((project, i) => (
+      <a class="box" id={`box-${project.art}`} href={`#practice-${project.art}`}
+        aria-label={`${project.title} — ${project.lesson}`}>
+        <span class="cover">
+          <PracticeCover {...project} number={number(i)} />
+        </span>
+      </a>
+    ))}
+  </div>
+
+  {projects.map((project, i) => (
+    <div class="exercise" id={`practice-${project.art}`}>
+      <div class="assignment">
+        <p class="edition">{number(i)} / {project.title}</p>
+        <h3>{project.lesson}</h3>
+        <button class="copy" type="button" hidden>Copy prompt</button>
+        <span class="copy-status" role="status"></span>
+      </div>
+      <div class="worksheet">
+        <p class="prompt">{project.prompt}</p>
+        <p class="check"><strong>Your call</strong> {project.check}</p>
+      </div>
+    </div>
+  ))}
+</section>
+
+<script>
+  // Without JavaScript the covers link to the complete list of exercises.
+  const catalog = document.querySelector<HTMLElement>('#practice')!;
+  const shelf = catalog.querySelector<HTMLElement>('.shelf')!;
+  const boxes = [...shelf.querySelectorAll<HTMLAnchorElement>('.box')];
+  const pages = [...catalog.querySelectorAll<HTMLElement>('.exercise')];
+
+  shelf.setAttribute('role', 'tablist');
+  shelf.setAttribute('aria-label', 'Practice exercises');
+
+  let selected = 0;
+  function select(index: number, scroll = true) {
+    selected = (index + boxes.length) % boxes.length;
+    boxes.forEach((box, i) => {
+      box.setAttribute('aria-selected', String(i === selected));
+      box.tabIndex = i === selected ? 0 : -1;
+      pages[i].hidden = i !== selected;
+    });
+    // Move only the shelf, keeping the reader's place on the page.
+    if (scroll) {
+      const box = boxes[selected];
+      shelf.scrollLeft = box.offsetLeft - (shelf.clientWidth - box.offsetWidth) / 2;
+    }
+  }
+
+  boxes.forEach((box, i) => {
+    box.setAttribute('role', 'tab');
+    box.setAttribute('aria-controls', pages[i].id);
+    pages[i].setAttribute('role', 'tabpanel');
+    pages[i].setAttribute('aria-labelledby', box.id);
+    pages[i].tabIndex = 0;
+    box.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(i);
+    });
+    box.addEventListener('keydown', event => {
+      const keys: Record<string, number> = {
+        ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: boxes.length - 1, ' ': i,
+      };
+      if (!Object.hasOwn(keys, event.key)) return;
+      event.preventDefault();
+      select(keys[event.key]);
+      boxes[selected].focus({ preventScroll: true });
+    });
+
+    const copy = pages[i].querySelector<HTMLButtonElement>('.copy')!;
+    const prompt = pages[i].querySelector<HTMLElement>('.prompt')!;
+    const status = pages[i].querySelector<HTMLElement>('.copy-status')!;
+    copy.hidden = false;
+    let reset: number;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.innerText);
+        status.textContent = 'Prompt copied.';
+      } catch {
+        window.getSelection()?.selectAllChildren(prompt);
+        status.textContent = 'Use your device’s Copy command.';
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => { status.textContent = ''; }, 4000);
+    });
+  });
+
+  const initial = boxes.findIndex(box => box.hash === location.hash);
+  select(Math.max(0, initial), initial > 0);
+  window.addEventListener('hashchange', () => {
+    const index = boxes.findIndex(box => box.hash === location.hash);
+    if (index !== -1) select(index);
+  });
+  const announcement = catalog.querySelector<HTMLElement>('.announcement')!;
+  catalog.querySelector<HTMLElement>('.controls')!.hidden = false;
+  catalog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+    button.addEventListener('click', () => {
+      select(selected + Number(button.dataset.step));
+      announcement.textContent = boxes[selected].getAttribute('aria-label');
+    });
+  });
+</script>
+
+<style>
+  #practice {
+    margin-top: var(--section-space);
+    padding-top: var(--section-space);
+    border-top: 1px solid var(--border-hover);
+  }
+
+  .catalog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .catalog-header p { margin-top: var(--sp-sm); text-wrap: pretty; }
+  .controls:not([hidden]) { display: flex; gap: 0.5rem; }
+  .announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .controls button {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.3rem;
+    color: var(--phosphor);
+    background: var(--bg-raised);
+    border: 1px solid var(--border-hover);
+    box-shadow: inset 1px 1px #ffe5b51c, 0 3px #130b06;
+  }
+
+  .controls button:hover { border-color: var(--phosphor); }
+  .controls button:active { transform: translateY(2px); }
+  button:focus-visible, .box:focus-visible {
+    outline: 2px solid var(--electric);
+    outline-offset: 3px;
+  }
+
+  .shelf {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(7.25rem, 1fr);
+    gap: clamp(1rem, 2.4vw, 2rem);
+    padding: 2.75rem 1rem 1rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--phosphor-dim) var(--bg);
+    background: linear-gradient(transparent 65%, #0e070385);
+    border-bottom: 5px ridge #936442;
+  }
+
+  .box {
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin-left: 5%;
+    color: inherit;
+    text-shadow: none;
+  }
+
+  .cover {
+    display: block;
+    position: relative;
+    transform: perspective(40rem) rotateY(-9deg);
+    transform-origin: left;
+    box-shadow: 0 6px 7px #110702b3, 5px 5px 9px #11070280;
+  }
+
+  /* The folded spine, worn ink and highlights sit above the printed artwork. */
+  .cover::before, .cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cover::before {
+    width: 6%;
+    left: -6%;
+    background:
+      linear-gradient(90deg, #39251899, transparent 35%, #39251866),
+      var(--stock) center / auto 100%;
+    transform-origin: right;
+    transform: skewY(-24deg);
+    box-shadow: inset 0 0 0 1px #35251866;
+  }
+
+  .cover::after {
+    background: linear-gradient(120deg, #ffeec545, #ffffff08 35%, #38231430), var(--stock) center / cover;
+    mix-blend-mode: hard-light;
+    opacity: 0.16;
+    box-shadow: inset 2px 1px #fff0cdab, inset -1px -2px #301e1055;
+  }
+
+  .box[aria-selected="true"] .cover {
+    transform: translateY(-0.75rem) rotate(-2deg);
+    outline: 2px solid var(--phosphor);
+    box-shadow: 0 0 18px #ffbd5940, 0 14px 10px #110702a6;
+  }
+
+  .box[aria-selected="true"]::after {
+    content: '';
+    position: absolute;
+    bottom: -0.85rem;
+    left: calc(50% - 0.55rem);
+    border: 0.55rem solid transparent;
+    border-bottom-color: var(--phosphor);
+  }
+
+  @media (hover: hover) {
+    .box:not([aria-selected="true"]):hover .cover {
+      transform: translateY(-0.45rem) rotate(1deg);
+    }
+  }
+
+  .exercise {
+    margin-top: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    color: #332117;
+    background: linear-gradient(110deg, #fff3d8aa, #ffefd4bd), var(--stock) center / cover;
+    box-shadow: inset 0 0 0 1px #ffebbc, 0 3px #ba956b, 0 6px #8c6646, 0 12px 14px #160b0380;
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+    line-height: 1.55;
+  }
+
+  .exercise:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .exercise:focus-visible { outline: 2px solid var(--electric); outline-offset: 6px; }
+  .edition, .check strong, .copy {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .edition, .check strong { color: #8b371b; }
+  .assignment h3 { margin: 0.45rem 0 1rem; }
+  .copy {
+    border: 1px solid #4a2b1c;
+    background: #452b1a;
+    color: #ffeac1;
+    padding: 0.6rem 1rem;
+    box-shadow: 0 2px #271508;
+    min-height: 2.75rem;
+  }
+
+  .copy:focus-visible { outline-color: #452b1a; }
+  .copy:hover { background: #63331a; }
+  .copy-status { display: block; font-size: 0.875rem; margin-top: 0.4rem; }
+  .worksheet { border-left: 1px dashed #714c3477; padding-left: clamp(1.25rem, 3vw, 2rem); }
+  .worksheet p { max-width: none; }
+  .prompt { user-select: all; }
+  .check { margin-top: 1rem; border-top: 1px solid #714c3455; padding-top: 0.85rem; }
+  .check strong { margin-right: 0.35rem; }
+
+  @media (max-width: 700px) {
+    .catalog-header { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; }
+    .catalog-header > div:first-child { display: contents; }
+    .catalog-header p { grid-column: 1 / -1; margin: 0; text-wrap: balance; }
+    .controls { grid-area: 1 / 2; }
+    .shelf { grid-auto-columns: 8.5rem; padding-top: 2rem; }
+    .exercise:not([hidden]) { grid-template-columns: 1fr; gap: 0.9rem; }
+    .assignment { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; }
+    .assignment h3 { grid-column: 1; margin: 0; }
+    .worksheet { padding-left: 0; border: none; }
+    .copy { grid-area: 1 / 2 / span 2; align-self: center; padding-inline: 0.65rem; }
+    .copy-status { grid-column: 1 / -1; margin: 0; }
+    .copy-status:empty { display: none; }
+  }
+
+  @media (max-width: 374px) {
+    .assignment { display: block; }
+    .assignment h3 { margin: 0.25rem 0 0.75rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .shelf { scroll-behavior: smooth; }
+    .cover { transition: transform 190ms ease-out, box-shadow 190ms ease-out; }
+  }
+</style>

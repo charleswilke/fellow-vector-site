@@ -101,6 +101,18 @@ These should never be removed. They're the connective tissue of the aesthetic.
 
 ## Component Patterns
 
+### Practice catalog (homepage)
+The shelf at `/#practice` sits between the service cards and Charles’s introduction.
+`PracticeCatalog.astro` pairs each illustrated software box with a short exercise.
+The prompt supplies its own example so a visitor can try it without sharing private
+work. End with “Your call” and a specific decision the learner can make about the result.
+
+`PracticeCover.astro` draws the printed covers in SVG. Keep the same title placement,
+sunset bands, and catalog numbers across the series. The selected box lifts off the
+shelf. On narrow screens the shelf scrolls horizontally. Visitors can use the arrow
+buttons, the keyboard, or the boxes themselves. Without JavaScript the boxes link
+to the full list of exercises.
+
 ### Page Hero (with background image)
 Every page uses this pattern for its header:
 

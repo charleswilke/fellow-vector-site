@@ -19,21 +19,21 @@ const services = [
   {
     id: 'consulting',
     title: 'One-to-One AI Tutoring',
-    description: 'Bring a task you want to tackle. Whether you’re opening an AI tool for the first time or building a workflow for your business, we’ll use your real work as the lesson so you can take the next step on your own.',
+    description: 'Show me how you do something today. I’ll help you try it with AI, check the result against your own standards, and practice until you can do it on your own. Opening an AI tool for the first time? I’ll start there with you.',
     examples: [
-      'Practice giving AI useful context and clear instructions',
-      'Check the results and decide when AI helps',
-      'Build a workflow you can understand and use again',
+      'Ask for feedback on a draft without handing over the writing',
+      'Trace an answer back to its sources and check what they actually say',
+      'Build a small tool to handle a repetitive task in your business',
     ],
   },
   {
     id: 'webinars',
     title: 'Team Workshops',
-    description: 'Build AI readiness across your team with a workshop shaped around a role or task people know well. You’ll try AI on that work, compare results, and decide together what’s worth using day to day.',
+    description: 'Pick a task your team knows well. I’ll build a hands-on workshop around it, in person or live online. Everyone gets to try the tools and help decide where AI belongs in the work.',
     examples: [
-      'Work with scenarios drawn from your team’s roles and tools',
-      'Practice reviewing AI output and handling work information responsibly',
-      'Meet in person or live online',
+      'Decide what information is appropriate to share with the tool',
+      'Compare an AI summary with the original notes and flag missing decisions',
+      'Agree on what a teammate should check before sending an update',
     ],
   },
   {
@@ -68,7 +68,7 @@ const services = [
     <div class="hero-booking">
       <p>Start with a conversation. Tell me what you’re working on and we’ll figure out what kind of help fits.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/book">Book a free call</a>
+        <a class="btn btn-primary" href="/book">Book a free 30-minute call</a>
         <a class="text-link hero-services-link" href="#services">See the services <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -304,6 +304,11 @@ const services = [
 
   .hero-booking .btn {
     max-width: 100%;
+  }
+
+  .hero-booking .btn-primary,
+  .services-booking {
+    --btn-inline-space: 1rem;
   }
 
   .hero-actions {

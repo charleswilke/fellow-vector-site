@@ -1,5 +1,22 @@
 # Fellow Vector — Brand Voice
 
+## What Fellow Vector Means
+
+**Fellow** is the person sitting beside you. Charles brings his experience with AI.
+You bring the judgment that comes from doing your work day after day.
+
+**Vector** is the direction you find together. You decide what’s worth trying,
+what a good result looks like, and where you want to go next.
+
+Someone can be brand new to AI and still be the first person in the room to spot
+what it missed. A teacher reading an AI-generated lesson plan might know exactly
+where the class will get stuck. Together, Charles and the teacher can try a
+different way to explain that tricky part.
+
+> You already know your work. You’ll spot things I’d miss. That’s a pretty good place to start.
+
+---
+
 ## Who Charles Is
 
 Charles Wilke is a writer, designer, and AI tutor based in Omaha.
@@ -14,6 +31,11 @@ and genuinely curious about what's actually happening versus what people claim i
 ---
 
 ## Voice Principles
+
+**Give the learner a part to play.**
+Let people see early on how much they already bring to the lesson. Invite them to
+show how they do something, point out a detail that matters, or try an idea they’ve
+been carrying around. The feeling to aim for is “I’ve got something to show him, too.”
 
 **Direct, not corporate.**
 Write like a smart person talking, not a brand deck. Short sentences. Active voice.
@@ -98,7 +120,7 @@ Use “AI tutor” in Charles’s bio and “one-to-one AI tutoring” for the i
 "AI driver's ed" is the north star: help people learn to drive the machine themselves.
 Use the metaphor lightly. The actual offer is one-to-one tutoring, role-focused workshops,
 and speaking. Do not invent a certification, fixed course, pricing, or guarantee.
-On the homepage, pair “Learn by doing” with “AI readiness for the work you do.” Name
+On the homepage, pair “Learn by doing” with “Get comfortable with AI. Keep your judgment.” Name
 one-to-one AI tutoring and hands-on team workshops in the hero. On Services, lead with
 “Build AI Readiness” and use the driver's-ed metaphor to connect practice with judgment.
 Concrete examples such as writing, research, and building tools help people picture the work.
