@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Keycap from './Keycap.astro';
 import PracticeCover from './PracticeCover.astro';
 import fairNotes from '../assets/print-fair-scratchpad.webp';
 import portrait from '../assets/cw4-cutout-hexagon.webp';
@@ -190,7 +191,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
               )) : project.prompt}</span>
             </p>
             <div class="copy-row">
-              <button class="copy" type="button" hidden>{'draft' in project ? 'Copy output' : 'Copy prompt'}</button>
+              <Keycap class="copy" type="button" hidden>{'draft' in project ? 'Copy output' : 'Copy prompt'}</Keycap>
               <span class="copy-status" role="status"></span>
             </div>
           </>
@@ -202,7 +203,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
             <p class="edition">AI prompt</p>
             <p>{project.prompt}</p>
             <div class="copy-row">
-              <button class="copy" type="button" hidden>Copy prompt + notes</button>
+              <Keycap class="copy" type="button" hidden>Copy prompt + notes</Keycap>
               <span class="copy-status" role="status"></span>
             </div>
           </div>
@@ -232,7 +233,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
             ))}</p>
           </div>
           <div class="copy-row">
-            <button class="copy" type="button" hidden>Copy full prompt</button>
+            <Keycap class="copy" type="button" hidden>Copy full prompt</Keycap>
             <span class="copy-status" role="status"></span>
           </div>
         </div>
@@ -325,9 +326,8 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
 
 <style>
   #practice {
-    margin-top: var(--section-space);
-    padding-top: var(--section-space);
-    border-top: 1px solid var(--border-hover);
+    padding-top: clamp(1.5rem, 3vw, 2rem);
+    padding-bottom: var(--section-space);
   }
 
   .catalog-header {
@@ -513,16 +513,10 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
   .copy-row:has(.copy:not([hidden])) { margin-top: 0.9rem; }
   .copy {
-    border: 1px solid #432b1d;
-    background: var(--ink);
-    color: #fff5da;
-    padding: 0.6rem 1rem;
-    box-shadow: 0 2px #271508;
-    min-height: 2.75rem;
+    --keycap-color: var(--ink);
   }
 
   .copy:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .copy:hover { background: #432b1d; }
   .copy-status { font-size: 0.875rem; }
   .worksheet { border-left: 1px dashed #714c3477; padding-left: clamp(1.25rem, 3vw, 2rem); }
   .example { user-select: all; }

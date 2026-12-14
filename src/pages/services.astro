@@ -7,7 +7,7 @@ import charlesSpeaking from '../assets/charles-speaking.jpg';
 import clayChin from '../assets/clay-chin.svg?url';
 import clayHeaderFaceplate from '../assets/clay-header-faceplate.webp';
 import ClayDisk from '../components/ClayDisk.astro';
-import ClayKeycap from '../components/ClayKeycap.astro';
+import Keycap from '../components/Keycap.astro';
 import ClayPreviewPaper from '../components/ClayPreviewPaper.astro';
 import { clayEvenings } from '../data/clay-evenings';
 import '../styles/clay-feature.css';
@@ -130,8 +130,8 @@ const services = [
         </div>
         <div class="clay-panel-chin" style={`--clay-chin-image: url("${clayChin}")`}>
           <div class="clay-buttons">
-            <ClayKeycap href="/clay">See the Series</ClayKeycap>
-            <ClayKeycap href="/clay/interest">Join the Interest List</ClayKeycap>
+            <Keycap href="/clay">See the Series</Keycap>
+            <Keycap href="/clay/interest">Join the Interest List</Keycap>
           </div>
         </div>
       </div>
@@ -671,7 +671,7 @@ const services = [
     min-width: 0;
   }
 
-  .clay-buttons :global(.clay-feature-cta-label) {
+  .clay-buttons :global(.keycap-label) {
     justify-content: center;
     text-align: center;
   }

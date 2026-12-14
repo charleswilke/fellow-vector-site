@@ -401,6 +401,8 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
 </style>
 
 <script>
+  import { bindKeyPress } from '../scripts/keyPress';
+
   const mobileMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav');
   const menuToggle = mobileMenu?.querySelector<HTMLElement>('summary');
   let menuNavigationTimer: number | undefined;
@@ -450,36 +452,6 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
 
   window.matchMedia('(max-width: 640px)').addEventListener('change', () => closeMobileMenu());
 
-  document.querySelectorAll<HTMLElement>('#site-nav .nav-link, #site-nav .nav-toggle').forEach((key) => {
-    let pressedAt = 0;
-    let releaseTimer: number | undefined;
-
-    function press() {
-      window.clearTimeout(releaseTimer);
-      pressedAt = performance.now();
-      key.setAttribute('data-depressed', '');
-    }
-
-    function release(immediate = false) {
-      window.clearTimeout(releaseTimer);
-      releaseTimer = window.setTimeout(
-        () => key.removeAttribute('data-depressed'),
-        immediate ? 0 : Math.max(0, 85 - (performance.now() - pressedAt)),
-      );
-    }
-
-    key.addEventListener('pointerdown', (event) => {
-      if (event.button === 0 && event.isPrimary) press();
-    });
-    key.addEventListener('pointerup', () => release());
-    key.addEventListener('pointerleave', () => release());
-    key.addEventListener('pointercancel', () => release(true));
-    key.addEventListener('blur', () => release(true));
-    key.addEventListener('keydown', (event) => {
-      if ((event.key === 'Enter' || (key.matches('summary') && event.key === ' ')) && !event.repeat) press();
-    });
-    key.addEventListener('keyup', (event) => {
-      if (event.key === 'Enter' || (key.matches('summary') && event.key === ' ')) release();
-    });
-  });
+  document.querySelectorAll<HTMLElement>('#site-nav .nav-link, #site-nav .nav-toggle')
+    .forEach((key) => bindKeyPress(key));
 </script>

@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ClayKeycap from '../components/ClayKeycap.astro';
+import Keycap from '../components/Keycap.astro';
 import PracticeCatalog from '../components/PracticeCatalog.astro';
 import '../styles/clay-feature.css';
 import clayWheel from '../assets/clay-wheel-texture.webp';
@@ -93,9 +93,9 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
           <p class="clay-feature-description">Bring a creative project you care about. Spend three live evenings making it into something you stand behind.</p>
           <div class="clay-feature-action">
             <p>January 11, 18, and 25, 2027 · Online</p>
-            <ClayKeycap id="clay-feature-cta">
+            <Keycap id="clay-feature-cta">
               Explore the upcoming event <span aria-hidden="true">→</span>
-            </ClayKeycap>
+            </Keycap>
           </div>
         </div>
         <div class="clay-feature-art" aria-hidden="true">
@@ -131,54 +131,51 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   </section>
 
   <!-- ── Services ── -->
-  <section class="section focus-section">
-    <div class="focus-bg" aria-hidden="true">
-      <Image src={focus} alt="" class="focus-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
+  <section class="cta-section services-cta" aria-labelledby="services-title">
+    <div class="cta-bg" aria-hidden="true">
+      <Image src={focus} alt="" class="cta-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
     </div>
-    <div class="container">
-      <div class="focus-intro">
-        <h2>What we could try together</h2>
-        <p class="text-muted">
-          At Toast, I design the instructions that guide how Toast IQ responds.
-          Here, I’ll show you how to put AI to the test on work you know well.
-        </p>
-      </div>
-
-      <div class="services-grid">
-        <a href="/services#consulting" class="card service-card">
-          <div class="service-icon text-phosphor" aria-hidden="true">▸▸</div>
-          <h3>One-to-One AI Tutoring</h3>
-          <p class="text-muted">
-            Bring a draft that’s giving you trouble. I’ll show you how to ask AI
-            for a second read. You decide which edits still sound like you.
-          </p>
-          <span class="card-arrow text-phosphor" aria-hidden="true">→</span>
+    <div class="container cta-inner">
+      <h2 id="services-title" class="closing-cta-title text-phosphor glow-phosphor">Your focus. My wheelhouse.</h2>
+      <p class="services-intro">
+        At Toast, I design the instructions behind Toast&nbsp;IQ.
+        I’ll show you how to guide AI and check its work.
+      </p>
+      <div class="service-options">
+        <a href="/services#consulting" aria-labelledby="tutoring-label" aria-describedby="tutoring-example">
+          <span class="btn" id="tutoring-label">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M11 1h2v1h1v1h1v2h-1v1h-1V5h-1V4h-1V3h-1V2h1zM9 4h1v1h1v1h1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v-1H4v-1H3v-1h1V9h1V8h1V7h1V6h1V5h1zM2 11h1v1h1v1h1v1H3v1H1v-2h1zM8 14h7v1H8z"/>
+            </svg>
+            One-to-One AI Tutoring
+          </span>
+          <span id="tutoring-example">Bring a draft. Which AI edits still sound like you?</span>
         </a>
-
-        <a href="/services#webinars" class="card service-card">
-          <div class="service-icon text-amber" aria-hidden="true">▸▸</div>
-          <h3>Team Workshops</h3>
-          <p class="text-muted">
-            Try turning a week of notes into a Friday update. Your team can
-            compare drafts, catch what AI missed, and decide what to try again next week.
-          </p>
-          <span class="card-arrow text-amber" aria-hidden="true">→</span>
+        <a href="/services#webinars" aria-labelledby="workshops-label" aria-describedby="workshops-example">
+          <span class="btn" id="workshops-label">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1 2h9v1h1v5H6v1H5v1H4v1H3V8H1V7H0V3h1zM12 6h3v1h1v5h-1v1h-2v2h-1v-1h-1v-1H7v-1H6v-2h1V9h5zM2 4v2h1V4zm3 0v2h1V4zm3 0v2h1V4z" fill-rule="evenodd"/>
+            </svg>
+            Team Workshops
+          </span>
+          <span id="workshops-example">Check an AI recap against your notes. What did it miss?</span>
         </a>
-
-        <a href="/services#speaking" class="card service-card">
-          <div class="service-icon text-electric" aria-hidden="true">▸▸</div>
-          <h3>Speaking &amp; Keynotes</h3>
-          <p class="text-muted">
-            I’ll put a convincing AI answer on screen and ask the room what
-            they’d check before putting their name on it.
-          </p>
-          <span class="card-arrow text-electric" aria-hidden="true">→</span>
+        <a href="/services#speaking" aria-labelledby="speaking-label" aria-describedby="speaking-example">
+          <span class="btn" id="speaking-label">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 1h4v1h1v1H9v1h2v1H9v1h2v2h-1v1H6V8H5V6h2V5H5V4h2V3H5V2h1zM3 6h1v3h1v1h6V9h1V6h1v4h-1v1h-2v1H9v2h3v1H4v-1h3v-2H6v-1H4v-1H3z"/>
+            </svg>
+            Speaking &amp; Keynotes
+          </span>
+          <span id="speaking-example">Can the room spot the quote AI made up in a speech?</span>
         </a>
       </div>
-
-      <PracticeCatalog />
     </div>
   </section>
+
+  <div class="container">
+    <PracticeCatalog />
+  </div>
 
   <!-- ── Why Fellow Vector ── -->
   <section class="section alt-section">
@@ -640,137 +637,6 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     font-size: 0.9rem;
   }
 
-  /* ── Focus / services section ── */
-  .focus-section {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .focus-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
-  .focus-splash {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-    opacity: 0.08;
-  }
-
-  .focus-bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(var(--bg-rgb), 0.2) 0%,
-      rgba(var(--bg-rgb), 0.8) 100%
-    );
-  }
-
-  .focus-section .container {
-    position: relative;
-    z-index: 1;
-  }
-
-  .focus-intro {
-    display: grid;
-    gap: var(--sp-sm);
-    max-width: 35rem;
-    margin-bottom: clamp(1.25rem, 3vw, var(--sp-lg));
-  }
-
-  /* ── Services grid ── */
-  .services-grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-md);
-  }
-
-  .service-card {
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-sm);
-    padding: var(--sp-lg) var(--sp-lg) var(--sp-md);
-  }
-
-  .service-card h3 { color: var(--fg); transition: color 0.2s; }
-  .service-card:hover h3 { color: var(--phosphor); }
-
-  .service-icon {
-    font-family: var(--font-crt);
-    font-size: 1.2rem;
-    letter-spacing: -0.05em;
-  }
-
-  .card-arrow {
-    font-size: 1.2rem;
-    margin-top: auto;
-    padding-top: var(--sp-sm);
-    transition: transform 0.2s;
-    align-self: flex-start;
-  }
-
-  .service-card:hover .card-arrow { transform: translateX(6px); }
-
-  @media (max-width: 959px) {
-    .services-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .service-card {
-      display: grid;
-      grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
-      gap: var(--sp-sm) var(--sp-md);
-      padding: 1.25rem 1.5rem;
-      align-items: baseline;
-    }
-
-    .service-icon {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .service-card h3 {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .service-card p {
-      grid-column: 2;
-      grid-row: 2;
-    }
-
-    .card-arrow {
-      grid-column: 3;
-      grid-row: 1 / 3;
-      margin: 0;
-      padding: 0;
-      align-self: center;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .service-card {
-      padding: 1.25rem;
-      column-gap: 0.75rem;
-    }
-
-    .service-card p {
-      grid-column: 1 / -1;
-    }
-
-    .card-arrow {
-      grid-row: 1;
-    }
-  }
-
   /* ── Why / alt section ── */
   .alt-section {
     background: var(--bg-surface);
@@ -896,6 +762,74 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   }
 
   .cta-buttons .btn-primary { --btn-inline-space: 1rem; }
+
+  .services-cta {
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .services-cta .cta-inner {
+    max-width: 62rem;
+    gap: var(--sp-sm);
+  }
+
+  .services-intro {
+    line-height: 1.4;
+    text-wrap: balance;
+    margin-bottom: var(--sp-sm);
+  }
+
+  .service-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-md);
+    width: 100%;
+  }
+
+  .service-options a {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    color: var(--fg-muted);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-wrap: balance;
+    text-shadow: none;
+  }
+
+  .service-options .btn {
+    --btn-inline-space: 0.875rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.625rem;
+    letter-spacing: 0.08em;
+    background: #ffbd590a;
+    border-color: var(--border-hover);
+  }
+
+  .service-options svg {
+    width: 1.5rem;
+    flex-shrink: 0;
+    fill: currentColor;
+    shape-rendering: crispEdges;
+  }
+
+  .service-options a:is(:hover, :focus-visible) .btn {
+    color: var(--bg);
+    background: var(--phosphor);
+    border-color: var(--phosphor);
+  }
+
+  @media (max-width: 800px) {
+    .service-options {
+      grid-template-columns: 1fr;
+      max-width: 30rem;
+    }
+
+    .service-options a { gap: var(--sp-xs); }
+    .service-options .btn { padding-block: 0.625rem; }
+  }
 
   @media (max-width: 768px) {
     .cta-inner {

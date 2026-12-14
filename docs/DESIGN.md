@@ -102,7 +102,10 @@ These should never be removed. They're the connective tissue of the aesthetic.
 ## Component Patterns
 
 ### Practice catalog (homepage)
-The shelf at `/#practice` sits between the service cards and Charles’s introduction.
+The shelf at `/#practice` sits between the service links and Charles’s introduction.
+The service links share the closing section’s amber terminal heading and angled
+buttons. Each link pairs a pixel icon with a short example that stays visible on
+touchscreens. Hover or keyboard focus fills the button with amber.
 `PracticeCatalog.astro` pairs each illustrated software box with a short exercise.
 Each exercise supplies a fictional example so visitors can practice without sharing
 private work. Second Draft shows sample AI output. Opening either edit
@@ -180,6 +183,11 @@ Short uppercase identifiers that precede section headings:
 Always use the `//` prefix. Color is `--phosphor` at 0.85 opacity.
 
 ### Buttons
+The practice copy buttons and Throw More Clay links share `Keycap.astro`.
+Each copy button uses its lesson’s ink color under the plastic texture. The face
+and label travel 4px together and spring back. Quick taps hold the press for
+120ms without delaying the action. Reduced motion keeps the inset shading only.
+
 The main navigation uses four equal-width keyboard keys with 1px seams and a close-fitting
 beige moulding. The plastic texture is an alpha WebP; labels are native link text.
 Key faces and labels travel 3px on press and rebound on release. Quick taps keep a brief

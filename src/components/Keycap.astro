@@ -5,22 +5,30 @@ import keycap from '../assets/nav-keycap.webp';
 interface Props {
   href?: string;
   id?: string;
+  type?: 'button';
+  class?: string;
+  hidden?: boolean;
 }
 
-const { href, id } = Astro.props;
-const Tag = href ? 'a' : 'span';
+const { href, type, class: className, ...attrs } = Astro.props;
+const Tag = type === 'button' ? 'button' : href ? 'a' : 'span';
 const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
 ---
 
-<Tag {href} {id} class="clay-feature-cta" style={`--keycap-image: url("${keycapImage.src}")`}>
-  <span class="clay-feature-cta-label"><slot /></span>
+<Tag {href} {type} {...attrs} class:list={['keycap', className]} style={`--keycap-image: url("${keycapImage.src}")`}>
+  <span class="keycap-label"><slot /></span>
 </Tag>
 
+<script>
+  import { bindKeyPress } from '../scripts/keyPress';
+
+  document.querySelectorAll<HTMLElement>('.keycap').forEach((key) => bindKeyPress(key, 120));
+</script>
+
 <style>
-  .clay-feature-cta {
+  .keycap {
     position: relative;
     isolation: isolate;
-    display: inline-block;
     padding: 0.7rem 1rem 0.85rem;
     border-radius: 3px;
     background: linear-gradient(135deg, #8b704e 0%, #62482e 35%, #392619 100%);
@@ -30,14 +38,29 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
     box-shadow: inset 1px 1px 0 #f1dbb53d, inset -1px -1px 0 #0008, 0 2px 0 #392619, 0 4px 5px #39261955;
   }
 
-  .clay-feature-cta-label {
+  .keycap:not([hidden]) { display: inline-block; }
+
+  button.keycap {
+    border: 0;
+    min-height: 2.75rem;
+    background: linear-gradient(135deg, #fff2d952, transparent 35%, #0000007a),
+      var(--keycap-color, #62482e);
+  }
+
+  /* Use the plastic's highlights and shadows without its brown tint. */
+  button.keycap::before {
+    background-color: var(--keycap-color, #4b3522);
+    background-blend-mode: normal, normal, luminosity;
+  }
+
+  .keycap-label {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
   }
 
-  .clay-feature-cta::before {
+  .keycap::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -50,57 +73,54 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
     box-shadow: inset 0 1px 0 #efd6ae60, inset 1px 0 0 #efd6ae24, 0 2px 2px #0007;
   }
 
-  :global(.clay-feature-panel:focus-visible) .clay-feature-cta,
-  .clay-feature-cta:focus-visible {
+  :global(.clay-feature-panel:focus-visible) .keycap,
+  .keycap:focus-visible {
     color: var(--phosphor);
     text-shadow: 0 0 8px #ffbd5966, 0 1px 2px #211308;
   }
 
-  a.clay-feature-cta:focus-visible {
+  a.keycap:focus-visible {
     outline: 2px solid #502713;
     outline-offset: 3px;
   }
 
   @media (hover: hover) {
-    .clay-feature-cta:hover {
+    .keycap:hover {
       color: var(--phosphor);
       text-shadow: 0 0 8px #ffbd5966, 0 1px 2px #211308;
     }
   }
 
-  .clay-feature-cta:active::before {
-    box-shadow: inset 0 2px 3px #21130899, inset 1px 0 0 #efd6ae18;
+  .keycap:is(:active, [data-depressed])::before {
+    box-shadow: inset 0 3px 4px #211308aa, inset 1px 0 0 #efd6ae18;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .clay-feature-cta {
+    .keycap {
       transition: color 120ms ease, text-shadow 120ms ease;
     }
 
-    .clay-feature-cta::before {
+    .keycap::before,
+    .keycap-label {
       transition: background-position 340ms ease-out, box-shadow 120ms ease,
-        transform 150ms cubic-bezier(0.2, 1.55, 0.4, 1);
+        transform 185ms cubic-bezier(0.2, 1.65, 0.4, 1);
     }
 
-    .clay-feature-cta-label {
-      transition: transform 150ms cubic-bezier(0.2, 1.55, 0.4, 1);
-    }
-
-    :global(.clay-feature-panel:focus-visible) .clay-feature-cta::before,
-    .clay-feature-cta:focus-visible::before {
+    :global(.clay-feature-panel:focus-visible) .keycap::before,
+    .keycap:focus-visible::before {
       background-position: 0 0, 0 0, 50% 25%;
     }
 
     @media (hover: hover) {
-      .clay-feature-cta:hover::before {
+      .keycap:hover::before {
         background-position: 0 0, 0 0, 50% 25%;
       }
     }
 
-    .clay-feature-cta:active::before,
-    .clay-feature-cta:active .clay-feature-cta-label {
-      transform: translateY(3px);
-      transition: transform 40ms ease-out, box-shadow 40ms ease-out;
+    .keycap:is(:active, [data-depressed])::before,
+    .keycap:is(:active, [data-depressed]) .keycap-label {
+      transform: translateY(4px);
+      transition: background-position 340ms ease-out, transform 35ms ease-out, box-shadow 35ms ease-out;
     }
   }
 </style>
