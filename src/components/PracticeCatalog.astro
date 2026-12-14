@@ -358,7 +358,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
 
   .controls button:hover { border-color: var(--phosphor); }
   .controls button:active { transform: translateY(2px); }
-  button:focus-visible, .box:focus-visible {
+  button:focus-visible {
     outline: 2px solid var(--electric);
     outline-offset: 3px;
   }
@@ -410,8 +410,16 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
 
   .box[aria-selected="true"] .cover {
     transform: translateY(-0.75rem) rotate(-2deg);
-    outline: 2px solid var(--phosphor);
+    --box-outline: var(--phosphor);
     box-shadow: 0 0 18px #ffbd5940, 0 14px 10px #110702a6;
+  }
+
+  @media (forced-colors: none) {
+    .box:focus-visible { outline: none; }
+    .box:focus-visible .cover {
+      --box-outline: var(--electric);
+      --box-stroke: 8;
+    }
   }
 
   .box[aria-selected="true"]::after {

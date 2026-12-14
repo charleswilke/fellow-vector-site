@@ -42,6 +42,11 @@ const url = (name: string) => `url(#${art}-${name})`;
     </mask>
   </defs>
 
+  <!-- Draw behind the carton so only the outer half of the stroke shows.
+       The 16-unit spine drops 16 × tan(18°) ≈ 5.2 units at its outer edge. -->
+  <path d="M0 0H180V228H0L-16 233.2V5.2Z" fill="none" pointer-events="none"
+    vector-effect="non-scaling-stroke" stroke="var(--box-outline, none)" stroke-width="var(--box-stroke, 4)" />
+
   <!-- Printed board wraps around the left edge of the carton. -->
   <g transform="skewY(-18)">
     <path fill="#f4dda9" d="M-16 0H0v228h-16z" />
