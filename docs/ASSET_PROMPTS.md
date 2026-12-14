@@ -219,3 +219,92 @@ The original portrait is preserved.
 Prompt:
 
 > Use case: background-extraction. Edit target: the supplied original illustrated portrait of Charles Wilke with orange hexagon. Remove ONLY the cream canvas background OUTSIDE the silhouette of the person and orange hexagon. Keep the orange hexagon behind him fully intact and exactly as drawn. Keep all cream-colored areas INSIDE his face, hair, neck and shirt opaque and unchanged. Preserve the same face, glasses, hairstyle, expression, beard, ink strokes, orange shirt lines, original pose, proportions and framing. Isolate the UNION of the illustrated head-and-shoulders silhouette AND the orange hexagon on a genuinely transparent background. Do not redraw or restyle. No paper rectangle, border, frame, shadow, new objects or background. Retain the existing softly faded bottom shirt edges.
+
+## Friday Update print fair notes
+
+The built-in imagegen tool created the notebook page for the Practice Catalog.
+The final asset is `src/assets/print-fair-scratchpad.webp` (864 × 1080 with alpha).
+The first short page supplied the paper and handwriting reference for this prompt.
+
+```text
+Use case: photorealistic-natural
+Asset type: transparent cutout of a single page of handwritten meeting notes for a website lesson. Use the attached page only as a material and handwriting reference. Create a new taller, nearly square pocket notebook page with substantially more notes and a few charming pen doodles in the margins. Replace ALL prior text and layout.
+Show one full, flat sheet of warm ivory blue-ruled paper torn from a spiral notebook, viewed straight overhead, slight handling creases, irregular perforated torn top edge, a single thin red vertical line at the left margin. No desk, props or binding. Landscape lettering on a PORTRAIT page approximately 4:5. The page fills the canvas with only a tiny transparent margin. Completely legible large casual mixed-case dark navy ballpoint printing, confident with slight human variations. Ink fills the page top to bottom in neat loose clusters. Underline the meeting heading. Use different bullet marks and little checkboxes for tasks. Include THREE tiny lively hand-drawn ink doodles in the margins only: a stack of rolled posters, a loose sketch of an extension cord with a plug, and a pair of perforated tickets. Keep them small and off the writing. A little hand-drawn arrow linking the last two lines. No computer type or calligraphy. NO highlights or answer markings. Every line must remain easy to read on a phone.
+Letter the following EXACT text, one line per entry in this order, with the blank spaces grouping topics:
+"Print Fair — Wed. check-in"
+
+"200 posters arrived Tuesday"
+"12 artists confirmed"
+"2 booths need power"
+"Jo to check outlets"
+
+"Ticket sales"
+"Sam suggested Friday"
+"Still need venue approval"
+"Maya to call venue Thu at 10"
+
+"Email draft ready"
+"Hold until venue says yes"
+
+Only these words. No extra numbers, dates, watermark or signature. Preserve the authentic paper cutout with transparent space outside all four edges, no colored background.
+```
+
+The next imagegen edit used that page as the reference for the handwriting and added geometric doodles and personal reminders.
+
+```text
+Use case: precise-object-edit
+Asset type: transparent notebook page cutout for a lesson.
+Edit the supplied transparent print fair page. Keep the same warm ruled paper, exact handwriting of ALL existing meeting notes including names and times, navy ballpoint ink, torn perforated top and alpha background. Preserve the large legible scale. Extend the paper a little sideways and at bottom as needed for generous margins and a little more space.
+REMOVE the rolled posters, plug, tickets and bottom arrow drawings. Instead draw the kinds of abstract geometric pen doodles a creative designer idly makes during a long phone call, completely unrelated to the notes. Use much finer ballpoint lines than the writing. Four different small but richly detailed, hand-drawn margin studies in blue ink: a cluster of connected isometric cubes, with deeply crosshatched shadow faces, in the right margin; a meandering abstract zigzag chain of tessellated triangles with alternating scribbled-in facets traveling part way down the LEFT margin; a tiny nested angular staircase optical illusion near the lower right; and one loose patch of wavy parallel curves turning into a shaded ribbon. Let them be imperfect, asymmetric, offhand, slightly obsessive, tucked into different gaps, not a border. No illustrative objects. No overlap with text.
+Add THREE small informal handwritten personal reminders, exactly once each, scattered in odd spaces around the outside margins of the notes at different slants in thinner slightly lighter ink, clearly separate from the main meeting notes:
+"pick up coffee"
+"return library books"
+"AA batteries!"
+Preserve the exact existing text below, grouping and phrasing, no duplication:
+"Print Fair — Wed. check-in"
+"200 posters arrived Tuesday"
+"12 artists confirmed"
+"2 booths need power"
+"Jo to check outlets"
+"Ticket sales"
+"Sam suggested Friday"
+"Still need venue approval"
+"Maya to call venue Thu at 10"
+"Email draft ready"
+"Hold until venue says yes"
+Show the entire single notebook page from straight overhead, filling the frame. Genuine transparent background outside the page, no props, no watermark.
+```
+
+Another imagegen edit mixed everyday meeting tangents into the notes.
+
+```text
+Edit the supplied notebook page for a website lesson. Keep the torn spiral top, slightly worn ivory ruled notebook paper, real transparent background, blue ballpoint handwriting, the shaded cube cluster, faceted triangles, flowing curves, staircase doodle and all three tiny personal reminders in the margins. Straight overhead, one whole page, portrait aspect ratio 4:5, close crop. No props. The goal is a much more real, distracted, rambling page of handwritten notes taken during a meeting. Completely replace the main written contents with the text below. No separate "Ticket sales" section, no grouping by topic or importance. The copier, mugs, chairs etc are ordinary meeting tangents, give them the exact same size and weight as the other notes. All the notes in chronological order, switching subjects several times. Make the handwriting just a little smaller to fill more ruled lines. Keep it readable at small size. A mix of quick dashes, bullets, indents, arrows, checkboxes, varied line spacing. Relaxed and slightly uneven human printing. No highlights. Keep the drawings in the margins and do not overlap words.
+One underlined heading: "Print Fair — Wed. check-in"
+Then this exact list, one entry per line in order, no numbers before lines, don't omit, duplicate or paraphrase any, no extra headings:
+"200 posters arrived Tuesday"
+"Is the copier down?"
+"12 artists confirmed"
+"Sam suggested Friday for tickets"
+"Who took the folding chairs?"
+"2 booths need power"
+"Jo to check outlets"
+"Ticket email drafted"
+"Still need venue approval on date"
+"Please rinse your mugs!"
+"Maya to call venue Thu at 10"
+"Hold email until venue says yes"
+"Next week in room B?"
+Keep the smaller scribbled reminders "pick up coffee", "return library books" and "AA batteries!" around outer edges in distinct smaller writing. Keep a few lovely intricate shaded geometric doodles in whatever margin space is left. Preserve alpha transparency outside the entire sheet.
+```
+
+The final imagegen edit scattered the handwriting across the page and removed the list markers.
+
+```text
+Create a radically more haphazard layout for the supplied handwritten notebook page. Use reference ONLY for the paper and ink, handwriting and shaded geometric pen doodles. Erase the entire orderly list and rewrite from scratch on the same warm ivory torn spiral notebook sheet with almost invisible faint rules and transparent background. Imagine the private scratchpad of someone on a rambling phone call who keeps turning the page a little, jumping to a random empty spot, doodling, coming back to squeeze a thought between earlier ones. Wildly scattered yet legible.
+NO list. ZERO bullets, checkboxes, arrows, leading dashes, numbering, dividers, boxes, labels, underlines or section headings. No common left edge, no tidy rows or grid. Let some fragments run up at a 20 degree angle and others run downhill, some center-page, a couple almost vertical along an edge. Mix large loose dark navy ballpoint scrawl with smaller lighter cramped writing. Some lines broken awkwardly into two or three short lines. Change the slant, size and starting point of every jotting. Add the beautiful fine shaded abstract geometric doodles from the reference (tessellated triangles, cross-hatched isometric cube stack, wavy ribbon, little staircase) in random pockets between thoughts. No text overlapping. Fill whole page, informal, use the space unpredictably.
+Exact words below, each once, no quotation marks or other text. Place fragments independently in scattered pockets, interwoven, reading in many directions. These are placement directions only, never write directions.
+Near the top, off to one side, small quick "Print Fair — Wed. check-in" with no underline. Slant "Is the copier down?" in larger writing across upper right. Toward upper left "200 posters arrived Tuesday" on two uneven lines. Tiny "pick up coffee" squeezed in. Further in, "Sam suggested Friday for tickets" diagonally across the middle of the upper third. "12 artists confirmed" over to the side, "Who took the folding chairs?" at a different angle near a margin.
+Scatter in the middle in completely different positions "2 booths need power", "Ticket email drafted", "Please rinse your mugs!", "Jo to check outlets" and "AA batteries!" between doodles.
+Across the lower half scatter "Still need venue approval on date", "Next week in room B?", "Maya to call venue Thu at 10", "return library books" and "Hold email until venue says yes". Keep the related information separated by tangents. Keep words clear, especially names, days and numbers.
+Straight overhead, portrait 4:5. Entire single page with ragged torn perforated top, filling frame with narrow fully transparent space around all edges. No desk, props or background.
+```

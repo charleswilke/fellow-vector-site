@@ -9,6 +9,8 @@ These alpha assets are in `src/assets/` and retain genuine transparency:
 |------|-----|
 | `cw-bulb-amber.webp` | Character beside the footer navigation |
 | `nav-keycap.webp` | Blank plastic texture beneath live navigation link labels |
+| `practice-box-wear.webp` | Five transparent wear overlays in disk order, each 294 × 351 px including the spine. `PracticeCover.astro` selects the panel by illustration. |
+| `print-fair-scratchpad.webp` | Torn notebook page for Friday Update. The transcript and copy button in `PracticeCatalog.astro` share the same notes. |
 | `floppy-disk-note-flat-label.webp` | Full 5.25-inch floppy holding the live-text note and portrait on its paper label |
 | `floppy-label-flat-corner.webp` | Standalone note on mobile; also the paper texture reference |
 | `cw4.webp` | Existing illustrated portrait, blended into the paper note as an author portrait |

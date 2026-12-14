@@ -1,6 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import PracticeCover from './PracticeCover.astro';
+import fairNotes from '../assets/print-fair-scratchpad.webp';
+import portrait from '../assets/cw4-cutout-hexagon.webp';
 import paper from '../assets/about-ticket-stock.webp';
+
+const opening = 'We’re thrilled to announce';
+const description = 'a delightful array of freshly baked treats';
 
 const projects = [
   {
@@ -8,24 +14,88 @@ const projects = [
     color: '#903527',
     title: 'Second Draft',
     lesson: 'Keep your voice',
-    prompt: 'Read this opening as an editor. “By the time I got the keys to the bakery, I’d already burned the toast twice.” What makes you curious? Ask me two questions without rewriting it.',
-    check: 'Which question makes you want to write the next sentence? Try answering it in your own words.',
+    draft: [
+      { phrase: opening, rest: ' that our bakery will officially open its doors this Saturday at 7 a.m. Join us for ' },
+      { phrase: description, rest: ' made with love.' },
+    ],
+    question: 'What would you change first to make this sound less like AI?',
+    options: [
+      {
+        answer: `Cut “${opening}.”`,
+        note: 'I’d test it out by saying it to a neighbor over the fence. “We open Saturday at seven. Come by if you’re up.” How would you say it?',
+      },
+      {
+        answer: `Swap “${description}” for what’s actually in the oven.`,
+        note: 'I’d ask the baker what’s in the first batch. If it’s cinnamon rolls, try “Come early if you like your cinnamon rolls warm.”',
+      },
+    ],
   },
   {
     art: 'shop',
     color: '#23544c',
     title: 'Shop Tools',
     lesson: 'Build a packing checklist',
-    prompt: 'Make a reusable packing checklist for my pottery shop. Mugs ship in pairs. Gift orders get a handwritten note. Local customers can pick up orders. Keep it short enough to tape above the packing table.',
-    check: 'Walk through a gift order for pickup. What would you move, add, or cut before handing the list to a new employee?',
+    scenario: 'It’s Saturday at your pottery shop. A new hire just handed a customer a pair of mugs for a birthday gift. The handwritten note is still on the packing table.',
+    context: 'You sell mugs in pairs. Every gift gets a note, whether you ship it or the customer picks it up. You want a checklist you can tape above the table.',
+    question: 'How I’d build the prompt',
+    // Each prompt line is split around the words the teaching note calls out.
+    options: [
+      {
+        label: 'Name the task and the reader',
+        line: ['Write a packing checklist for a ', 'new hire', ' at my pottery shop.'],
+        note: 'I’d mention the new hire so AI spells out steps you and I might take for granted.',
+      },
+      {
+        label: 'Spell out the shop rules',
+        line: ['Pack mugs in pairs. For gifts, tuck in a ', 'handwritten note before sealing the box', ', even for local pickup.'],
+        note: 'I’d put the gift check before the box gets sealed. That’s the moment someone can still do something about the missing note.',
+      },
+      {
+        label: 'Describe the finished checklist',
+        line: ['Give me up to ', 'six short lines with a checkbox on each', '. It needs to be readable above the packing table.'],
+        note: 'I’d print the checklist out and walk through Saturday’s order. Could the new hire follow it and still leave the note on the table?',
+      },
+    ],
   },
   {
     art: 'clock',
     color: '#62412b',
-    title: 'Friday Files',
+    title: 'Friday Update',
     lesson: 'Write the weekly update',
-    prompt: 'Turn these notes into a two-sentence update for my team. The posters arrived Tuesday. Sam suggested a Friday launch. The venue still needs to approve the date.',
-    check: 'Did a suggestion turn into a promise? Underline the words that tell your team what’s still up in the air.',
+    prompt: 'Write a two-sentence update for the ticket team using these meeting notes. What’s ready, what’s on hold, and who’s following up?',
+    notes: [
+      'Print Fair — Wed. check-in',
+      '200 posters arrived Tuesday',
+      'Is the copier down?',
+      'pick up coffee',
+      '',
+      'Sam suggested Friday for tickets',
+      '12 artists confirmed',
+      'Who took the folding chairs?',
+      '2 booths need power',
+      'AA batteries!',
+      '',
+      'Jo to check outlets',
+      'Ticket email drafted',
+      'Still need venue approval on date',
+      'Please rinse your mugs!',
+      'Next week in room B?',
+      '',
+      'return library books',
+      'Maya to call venue Thu at 10',
+      'Hold email until venue says yes',
+    ].join('\n'),
+    question: 'Which AI output would you send as your update?',
+    options: [
+      {
+        answer: 'With 12 artists confirmed and the email drafted, we’re set to start ticket sales Friday. Maya will call the venue Thursday at 10 to confirm.',
+        note: 'I’d pause at “we’re set.” Sam suggested Friday. If someone skimmed that first sentence, would they know to hold the email?',
+      },
+      {
+        answer: 'The ticket email is ready, but hold it until the venue approves a date. Sam suggested Friday, and Maya will call the venue Thursday at 10.',
+        note: 'I’d send this one. The ticket team knows to wait and who’s making the call. If I were writing to the setup crew, I’d start with those two booths and Jo’s outlet check.',
+      },
+    ],
   },
   {
     art: 'conversation',
@@ -33,15 +103,35 @@ const projects = [
     title: 'Team Talk',
     lesson: 'Make room for another opinion',
     prompt: 'I lead a small team. Two people want a daily check-in. One wants fewer meetings. Three haven’t weighed in. Give me two ways to hear from everyone before I make a decision.',
-    check: 'Think of the quietest person on your team. Which approach would give them room to disagree?',
+    question: 'Which would help the quietest person on your team speak up?',
+    options: [
+      {
+        answer: 'Collect anonymous suggestions before the meeting.',
+        note: 'On a team of six, a single detail can give someone away. I’d group similar ideas and leave out names and direct quotes when sharing them.',
+      },
+      {
+        answer: 'Give everyone a minute to write, then go around the room.',
+        note: 'I like the quiet minute. I’d also let people pass. How could someone weigh in if the right words come to them on the walk home?',
+      },
+    ],
   },
   {
     art: 'computer',
     color: '#713448',
     title: 'First Steps',
     lesson: 'Teach it something you know',
-    prompt: 'Explain how to make a great grilled cheese sandwich in four short steps. Assume I’ve never made one before.',
-    check: 'How do you make yours? Tell AI one thing you do differently and ask it to try again. See what changed.',
+    prompt: 'I’m writing a grilled cheese recipe for a beginner. My first draft says “cook until done.” Give me two ways to explain when to flip the sandwich.',
+    question: 'Which tip would you give someone making their first grilled cheese?',
+    options: [
+      {
+        answer: 'Give it about three minutes per side over medium-low heat.',
+        note: 'A timer gives me a place to start. Say my skillet runs hot. How can I tell when to flip the sandwich if the timer hasn’t gone off yet?',
+      },
+      {
+        answer: 'Lift a corner. Look for golden bread and cheese starting to melt.',
+        note: 'Now I know what to look for. What would you do if the bread was golden and the cheese was still cold? Give AI that detail and ask for a new version.',
+      },
+    ],
   },
 ] as const;
 
@@ -52,7 +142,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   <div class="catalog-header">
     <div>
       <h2 id="practice-title">The practice catalog</h2>
-      <p class="text-muted">Pick a box. Paste the prompt into an AI chat.</p>
+      <p class="text-muted">Pick a box. Open any step or choice to see my notes.</p>
     </div>
     <div class="controls" hidden>
       <button type="button" data-step="-1" aria-label="Previous exercise">←</button>
@@ -73,17 +163,80 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   </div>
 
   {projects.map((project, i) => (
-    <div class="exercise" id={`practice-${project.art}`}>
+    <div class="exercise" id={`practice-${project.art}`} style={`--ink: ${project.color}`}>
       <div class="assignment">
         <p class="edition">{number(i)} / {project.title}</p>
         <h3>{project.lesson}</h3>
-        <button class="copy" type="button" hidden>Copy prompt</button>
-        <span class="copy-status" role="status"></span>
+        {'scenario' in project ? (
+          <>
+            <p><strong class="example-label">Scenario</strong> {project.scenario}</p>
+            <p>{project.context}</p>
+          </>
+        ) : 'notes' in project ? (
+          <>
+            <Image class="fair-notes" src={fairNotes} alt="Print Fair notes and personal reminders scattered around geometric doodles on a torn notebook page. Full text below."
+              widths={[432, 864]} sizes="(max-width: 700px) 85vw, 420px" loading="lazy" />
+            <details class="transcript">
+              <summary>View prompt and notes as text</summary>
+              <p class="example">{project.prompt + '\n\n' + project.notes}</p>
+            </details>
+          </>
+        ) : (
+          <>
+            <p>
+              <strong class="example-label">{'draft' in project ? 'Sample AI output' : 'AI prompt'}</strong>
+              <span class="example">{'draft' in project ? project.draft.map(({ phrase, rest }) => (
+                <><span class="phrase">{phrase}</span>{rest}</>
+              )) : project.prompt}</span>
+            </p>
+            <div class="copy-row">
+              <button class="copy" type="button" hidden>{'draft' in project ? 'Copy output' : 'Copy prompt'}</button>
+              <span class="copy-status" role="status"></span>
+            </div>
+          </>
+        )}
       </div>
       <div class="worksheet">
-        <p class="prompt">{project.prompt}</p>
-        <p class="check"><strong>Your call</strong> {project.check}</p>
+        {'notes' in project && (
+          <div class="brief">
+            <p class="edition">AI prompt</p>
+            <p>{project.prompt}</p>
+            <div class="copy-row">
+              <button class="copy" type="button" hidden>Copy prompt + notes</button>
+              <span class="copy-status" role="status"></span>
+            </div>
+          </div>
+        )}
+        <p class="edition">{'scenario' in project ? 'Step by step' : 'Your call'}</p>
+        <h4>{project.question}</h4>
+        {project.options.map((option, j) => (
+          <details name={`choice-${project.art}`}>
+            <summary>
+              <span class="letter">{'label' in option ? j + 1 : j === 0 ? 'A' : 'B'}</span>
+              <span>{'label' in option ? option.label : option.answer}</span>
+            </summary>
+            {'line' in option && <p class="excerpt">“{option.line.join('')}”</p>}
+            <div class="feedback">
+              <Image src={portrait} width={88} alt="" loading="lazy" />
+              <p><strong>Charles</strong> {option.note}</p>
+            </div>
+          </details>
+        ))}
       </div>
+      {'scenario' in project && (
+        <div class="full-prompt">
+          <div>
+            <p class="edition">Full prompt</p>
+            <p class="example">{project.options.map(({ line: [before, phrase, after] }, index) => (
+              <>{index > 0 && '\n'}{before}<span class="phrase">{phrase}</span>{after}</>
+            ))}</p>
+          </div>
+          <div class="copy-row">
+            <button class="copy" type="button" hidden>Copy full prompt</button>
+            <span class="copy-status" role="status"></span>
+          </div>
+        </div>
+      )}
     </div>
   ))}
 </section>
@@ -135,16 +288,18 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     });
 
     const copy = pages[i].querySelector<HTMLButtonElement>('.copy')!;
-    const prompt = pages[i].querySelector<HTMLElement>('.prompt')!;
+    const example = pages[i].querySelector<HTMLElement>('.example')!;
     const status = pages[i].querySelector<HTMLElement>('.copy-status')!;
     copy.hidden = false;
     let reset: number;
     copy.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(prompt.innerText);
-        status.textContent = 'Prompt copied.';
+        await navigator.clipboard.writeText(example.textContent ?? '');
+        status.textContent = 'Copied.';
       } catch {
-        window.getSelection()?.selectAllChildren(prompt);
+        const transcript = example.closest('details');
+        if (transcript) transcript.open = true;
+        window.getSelection()?.selectAllChildren(example);
         status.textContent = 'Use your device’s Copy command.';
       }
       clearTimeout(reset);
@@ -227,7 +382,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     position: relative;
     display: block;
     min-width: 0;
-    margin-left: 5%;
+    margin-left: 8%;
     color: inherit;
     text-shadow: none;
   }
@@ -240,29 +395,16 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     box-shadow: 0 6px 7px #110702b3, 5px 5px 9px #11070280;
   }
 
-  /* The folded spine, worn ink and highlights sit above the printed artwork. */
-  .cover::before, .cover::after {
+  /* A thin layer of paper grain over the printed front and spine. */
+  .cover::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 0 0 0 -8.89%;
+    clip-path: polygon(0 2.3%, 8.16% 0, 100% 0, 100% 100%, 0 100%);
     pointer-events: none;
-  }
-
-  .cover::before {
-    width: 6%;
-    left: -6%;
-    background:
-      linear-gradient(90deg, #39251899, transparent 35%, #39251866),
-      var(--stock) center / auto 100%;
-    transform-origin: right;
-    transform: skewY(-24deg);
-    box-shadow: inset 0 0 0 1px #35251866;
-  }
-
-  .cover::after {
     background: linear-gradient(120deg, #ffeec545, #ffffff08 35%, #38231430), var(--stock) center / cover;
     mix-blend-mode: hard-light;
-    opacity: 0.16;
+    opacity: 0.12;
     box-shadow: inset 2px 1px #fff0cdab, inset -1px -2px #301e1055;
   }
 
@@ -299,36 +441,122 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
 
   .exercise:not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
     gap: clamp(1.25rem, 3vw, 2rem);
   }
 
   .exercise:focus-visible { outline: 2px solid var(--electric); outline-offset: 6px; }
-  .edition, .check strong, .copy {
+  .edition, .copy, .feedback strong, .example-label {
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
-  .edition, .check strong { color: #8b371b; }
-  .assignment h3 { margin: 0.45rem 0 1rem; }
+  .edition, .feedback strong, .example-label { color: var(--ink); font-weight: bold; }
+  .example-label { margin-right: 0.4rem; }
+  .assignment p + p { margin-top: 1rem; }
+  .fair-notes {
+    display: block;
+    width: 100%;
+    max-width: 27rem;
+    height: auto;
+    margin: 0 auto 0.75rem;
+    transform: rotate(-1.5deg);
+    filter: drop-shadow(1px 3px 3px #47260640);
+  }
+  details.transcript { margin-top: 0.35rem; background: none; border: none; }
+  .transcript summary {
+    display: flex;
+    padding: 0.4rem 0;
+    line-height: 1.4;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font-size: 0.92rem;
+  }
+  .transcript summary::after { order: -1; }
+  .transcript .example { white-space: pre-line; padding: 0.8rem; background: #fff9e780; }
+  .brief { padding-bottom: 1.25rem; margin-bottom: 1.25rem; border-bottom: 1px dashed #714c3477; }
+  .brief .edition { margin-bottom: 0.4rem; }
+  .excerpt { padding: 0 0.75rem 0.75rem; color: var(--ink); }
+  .full-prompt {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    border-top: 1px dashed #714c3477;
+    padding-top: 1.25rem;
+  }
+  .full-prompt .example { margin-top: 0.45rem; max-width: 78ch; white-space: pre-line; }
+  /* Phrases follow the order of the choices or steps in each exercise. */
+  .exercise:has(details:nth-of-type(1)[open]) .phrase:nth-of-type(1),
+  .exercise:has(details:nth-of-type(2)[open]) .phrase:nth-of-type(2),
+  .exercise:has(details:nth-of-type(3)[open]) .phrase:nth-of-type(3) {
+    background: linear-gradient(-1deg, #ffbd49c9 4%, #ffd24ade 80%, #ffd24a70 100%);
+    box-shadow: inset 0 -2px var(--ink);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .full-prompt .copy-row { flex-direction: column; align-self: start; }
+  .exercise h3, .exercise h4 {
+    font-size: clamp(1.55rem, 2.5vw, 1.9rem);
+    margin: 0.4rem 0 1rem;
+  }
+  .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+  .copy-row:has(.copy:not([hidden])) { margin-top: 0.9rem; }
   .copy {
-    border: 1px solid #4a2b1c;
-    background: #452b1a;
-    color: #ffeac1;
+    border: 1px solid #432b1d;
+    background: var(--ink);
+    color: #fff5da;
     padding: 0.6rem 1rem;
     box-shadow: 0 2px #271508;
     min-height: 2.75rem;
   }
 
-  .copy:focus-visible { outline-color: #452b1a; }
-  .copy:hover { background: #63331a; }
-  .copy-status { display: block; font-size: 0.875rem; margin-top: 0.4rem; }
+  .copy:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .copy:hover { background: #432b1d; }
+  .copy-status { font-size: 0.875rem; }
   .worksheet { border-left: 1px dashed #714c3477; padding-left: clamp(1.25rem, 3vw, 2rem); }
-  .worksheet p { max-width: none; }
-  .prompt { user-select: all; }
-  .check { margin-top: 1rem; border-top: 1px solid #714c3455; padding-top: 0.85rem; }
-  .check strong { margin-right: 0.35rem; }
+  .example { user-select: all; }
+  details { border: 1px solid #714c3477; background: #fff9e747; }
+  details + details { margin-top: 0.65rem; }
+  details[open] { border-color: var(--ink); background: #fff9e780; }
+  summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    cursor: pointer;
+    line-height: 1.35;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+' / ''; color: var(--ink); font-size: 1.3rem; }
+  details[open] summary::after { content: '−' / ''; }
+  .letter {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-crt);
+    font-size: 1.5rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    line-height: 1;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+  }
+  details[open] .letter, summary:hover .letter { color: #fff5da; background: var(--ink); }
+  .feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    border-top: 1px dashed #714c3477;
+    margin: 0 0.75rem;
+    padding: 0.8rem 0;
+    line-height: 1.45;
+  }
+  .feedback img { width: 2.75rem; height: auto; }
+  .feedback strong { display: block; }
 
   @media (max-width: 700px) {
     .catalog-header { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; }
@@ -336,18 +564,13 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     .catalog-header p { grid-column: 1 / -1; margin: 0; text-wrap: balance; }
     .controls { grid-area: 1 / 2; }
     .shelf { grid-auto-columns: 8.5rem; padding-top: 2rem; }
-    .exercise:not([hidden]) { grid-template-columns: 1fr; gap: 0.9rem; }
-    .assignment { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; }
-    .assignment h3 { grid-column: 1; margin: 0; }
-    .worksheet { padding-left: 0; border: none; }
-    .copy { grid-area: 1 / 2 / span 2; align-self: center; padding-inline: 0.65rem; }
-    .copy-status { grid-column: 1 / -1; margin: 0; }
-    .copy-status:empty { display: none; }
-  }
-
-  @media (max-width: 374px) {
-    .assignment { display: block; }
-    .assignment h3 { margin: 0.25rem 0 0.75rem; }
+    .exercise:not([hidden]) { grid-template-columns: 1fr; gap: 1.25rem; }
+    .worksheet { padding: 1rem 0 0; border: none; border-top: 1px dashed #714c3477; }
+    .full-prompt { display: block; padding-top: 1rem; }
+    .full-prompt .copy-row { flex-direction: row; }
+    summary { gap: 0.55rem; padding: 0.65rem; }
+    .feedback { margin: 0 0.65rem; }
+    .feedback img { width: 2rem; }
   }
 
   @media (prefers-reduced-motion: no-preference) {

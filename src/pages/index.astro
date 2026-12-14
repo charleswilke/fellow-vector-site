@@ -35,7 +35,8 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
         <p class="hero-sub">
           I’m Charles Wilke. In one-to-one AI tutoring and hands-on team workshops,
           I’ll help you tackle a task you know by heart or build a tool you’ve
-          always wished you had.
+          always wished you had.{' '}
+          <a class="practice-link" href="#practice">Try a lesson <span aria-hidden="true">↓</span></a>
         </p>
         <div class="hero-cta">
           <a href="/book" class="btn btn-primary"><span class="hero-primary-label">Book a Free 30-Minute Call</span></a>
@@ -451,6 +452,12 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     color: var(--fg-muted);
     max-width: 52ch;
     text-wrap: pretty;
+  }
+
+  .practice-link {
+    display: inline-block;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .hero-cta {

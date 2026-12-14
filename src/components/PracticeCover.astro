@@ -1,4 +1,6 @@
 ---
+import boxWear from '../assets/practice-box-wear.webp';
+
 interface Props {
   art: 'typewriter' | 'shop' | 'clock' | 'conversation' | 'computer';
   number: string;
@@ -7,109 +9,224 @@ interface Props {
 }
 
 const { art, number, title, color } = Astro.props;
+// Each 196 × 234 panel includes the folded spine and follows its artwork.
+const wearPanel = { typewriter: 0, shop: 1, clock: 2, conversation: 3, computer: 4 };
+const stripes = ['#ffe087', '#ffae47', '#f56b32', '#ce3922'];
+const stars = [[19, 101, 3], [37, 82, 1.6], [149, 79, 3.8], [163, 127, 2], [25, 141, 1.4]];
+const url = (name: string) => `url(#${art}-${name})`;
 ---
 
-<!-- Two-color illustrations over a striped sunset, printed on a common box layout. -->
 <svg viewBox="0 0 180 228" aria-hidden="true" style={`--ink: ${color}`}>
-  <rect width="180" height="228" fill="var(--ink)" />
-  <g fill="currentColor">
-    <text x="11" y="17" font-size="10" letter-spacing="1.3">FELLOW VECTOR</text>
-    <text x="169" y="17" font-size="11" text-anchor="end">№ {number}</text>
-    <path d="M11 23h158v1H11z" />
-    <text class="cover-title" x="90" y="59" text-anchor="middle">{title}</text>
-  </g>
   <defs>
-    <clipPath id={`sun-${art}`}><circle cx="90" cy="137" r="63" /></clipPath>
+    <linearGradient id={`${art}-sky`} x2="0" y2="1">
+      <stop stop-color="#fff4ba" stop-opacity=".1" />
+      <stop offset=".35" stop-color="#110f21" stop-opacity=".05" />
+      <stop offset=".9" stop-color="#120e1d" stop-opacity=".87" />
+    </linearGradient>
+    <linearGradient id={`${art}-fold`}>
+      <stop stop-color="#170b04" stop-opacity=".43" />
+      <stop offset=".18" stop-color="#25130d" stop-opacity=".22" />
+      <stop offset=".8" stop-color="#2c1708" stop-opacity=".12" />
+      <stop offset=".94" stop-color="#321807" stop-opacity=".4" />
+      <stop offset="1" stop-color="#fff6d5" stop-opacity=".45" />
+    </linearGradient>
+    <pattern id={`${art}-dots`} width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".58" fill="#271324" opacity=".28" />
+    </pattern>
+    <clipPath id={`${art}-sun`}><circle cx="90" cy="132" r="59" /></clipPath>
+    <clipPath id={`${art}-floor`}><rect y="157" width="180" height="44" /></clipPath>
+    <mask id={`${art}-imprint`} maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="28">
+      <rect width="180" height="28" fill="white" />
+      <text x="107" y="15.95" text-anchor="middle" font-size="11.5" letter-spacing="2.1"
+        fill="black" stroke="black" stroke-width=".45">FELLOW VECTOR</text>
+    </mask>
   </defs>
-  <g clip-path={`url(#sun-${art})`}>
-    {['#fff0c0','#ffd16a','#ffad49','#f87735','#de4625','#a63022'].map((fill, i) => (
-      <rect x="25" y={74 + i * 21} width="130" height={20 - i * 0.45} {fill} />
+
+  <!-- Printed board wraps around the left edge of the carton. -->
+  <g transform="skewY(-18)">
+    <path fill="#f4dda9" d="M-16 0H0v228h-16z" />
+    <path fill="var(--ink)" d="M-16 0H0v25h-16zM-16 180H0v48h-16z" />
+    <text x="-8" y="17" font-size="10" text-anchor="middle">{number}</text>
+    <text transform="translate(-12 102) rotate(90)" text-anchor="middle" fill="var(--ink)"
+      font-family="var(--font-display)" font-size="12.5" letter-spacing=".45">{title}</text>
+    {stripes.map((fill, i) => <rect x="-16" y={188 + 4 * i} width="16" height="4" {fill} />)}
+    <rect x="-16" width="16" height="228" fill={url('fold')} />
+  </g>
+
+  <rect width="180" height="228" fill="var(--ink)" />
+  <rect width="180" height="228" fill={url('sky')} />
+  <rect width="180" height="228" fill={url('dots')} />
+
+  <!-- The name knocks out of the V stripes, revealing the carton ink. -->
+  <g mask={url('imprint')}>
+    <!-- At 45 degrees a 3-unit stripe spans 4.24 units along the top edge. -->
+    <path d="M0 0H4.24L28 23.76 36.16 15.6H180v3H37.4L28 28Z" fill="#f67c3b" />
+    <path d="M4.53 0H8.77L28 19.23 34.83 12.4H180v3H36.07L28 23.47Z" fill="#ffa743" />
+    <path d="M9.05 0H13.29L28 14.71 33.51 9.2H180v3H34.75L28 18.95Z" fill="#ffcf6c" />
+    <path d="M13.58 0H17.82L28 10.18 32.18 6H180v3H33.42L28 14.42Z" fill="#fff0bf" />
+  </g>
+  <text class="cover-title" x="90" y="59" text-anchor="middle"
+    textLength={art === 'clock' ? 156 : undefined} lengthAdjust="spacingAndGlyphs">{title}</text>
+
+  <!-- Striped horizon and perspective lines are common to all five jackets. -->
+  <g clip-path={url('sun')}>
+    {['#fff5c5','#ffe18b','#ffbf52','#ff953c','#ff6930','#ed4628','#c72e25','#99202b'].map((fill, i) => (
+      <rect x="30" y={73 + i * 15} width="120" height={15 - i * .57} {fill} />
     ))}
   </g>
-  <g stroke="#2e201a" stroke-width="3" fill="#ffedbf" stroke-linejoin="round" stroke-linecap="round">
+  {stars.map(([x, y, size]) => (
+    <path transform={`translate(${x} ${y}) scale(${size})`} d="M0-1 .18-.18 1 0 .18.18 0 1-.18.18-1 0-.18-.18Z" />
+  ))}
+  <path d="M0 157h180v71H0Z" fill="#130e19" opacity=".56"/>
+  <g clip-path={url('floor')} fill="none" stroke="#ffc383" opacity=".32" stroke-width=".65">
+    <path d="M0 157h180M0 160h180M0 165h180M0 172h180M0 182h180M0 196h180" />
+    {Array.from({length: 11}, (_, i) => (
+      <path d={`M${90+(i-5)*18} 157L${90+(i-5)*48} 201`} />
+    ))}
+  </g>
+  <ellipse cx="91" cy="184" rx="65" ry="6" fill="#120c18" opacity=".8" />
+  <g stroke="#271d20" stroke-width="2.25" fill="#fff0c9" stroke-linejoin="round" stroke-linecap="round">
     {art === 'typewriter' && (
       <g>
-        <path d="M36 127v-14h-8v-5h13v13m-6 9h110" fill="none"/>
-        <rect x="42" y="118" width="96" height="30" rx="5" fill="#493b32"/>
-        <path d="M58 134V85h52l12 12v37Z"/>
-        <path d="M110 85v12h12M69 98h29m-29 8h40m-40 8h30" fill="none" stroke-width="2"/>
-        <path d="M37 166h106v13H37Z" fill="#57413a"/>
-        <path d="M48 131h84l11 39H37Z" fill="#f78b4e"/>
-        <path d="M48 131h84l2 8H46Z"/>
-        <circle cx="90" cy="135" r="5" fill="#ffca55"/>
+        <path d="M31 116h120v8H31zM32 120v-14H19v-5h18v19" fill="#c29570"/>
+        <rect x="39" y="113" width="103" height="33" rx="6" fill="#433136"/>
+        <path d="M55 132V80h58l12 12v40Z"/>
+        <path d="M113 80v12h12m-60 1h36m-36 8h49m-49 8h38m-38 8h45" fill="none" stroke-width="1.7"/>
+        <path d="M77 97q-4 9 9 8t7-9q-11-2-16 1m23 19 5-6 4 6" fill="none" stroke="#d3412a"/>
+        <path d="M34 165h112v12q0 6-6 6H40q-6 0-6-6Z" fill="#286360"/>
+        <path d="M46 128h88l12 45H34Z" fill="#74c8b3"/>
+        <path d="M46 128h88l2 8H44Z"/>
+        <path d="M54 143h72l7 25H47Z" fill="#39262a"/>
+        <circle cx="90" cy="132" r="5.5" fill="#ffc34a"/>
         {[0,1,2].map(row => (
-          <path d={`M${55-row*2} ${146+row*6}h${70+row*4}`} stroke-width="4" stroke-dasharray="1 6"/>
+          <path d={`M${58-row*2} ${148+row*6}h${66+row*4}`} stroke="#ffe1a3" stroke-width="3.6" stroke-dasharray="1 6"/>
         ))}
-        <path d="M73 165h34" stroke-width="4"/>
+        <path d="M69 166h42" stroke="#ef6136" stroke-width="3"/>
+        <path d="M40 176h75" stroke="#b1f7ce" stroke-width="1.5"/>
       </g>
     )}
     {art === 'shop' && (
       <g>
-        <path d="M43 112h94v68H43Z"/>
-        <path d="M52 131h42v31H52zm52 0h24v49h-24Z" fill="#433129"/>
-        <path d="M57 135h32v21H57zm52 1h14v18h-14Z" fill="#9bc7b7" stroke="none"/>
-        <path d="m62 148 9-9m-5 13 13-13m33 7 6-6" stroke="#fff6d8" stroke-width="2"/>
-        <path d="M49 163h48m13 1h1M37 180h106"/>
-        <path d="M47 101h86v13H47Z" fill="#63352b"/>
+        <path d="M42 106h96v75H42Z" fill="#ffc976"/>
+        <path d="M42 112h96v22l-96-7Z" fill="#a75229" stroke="none"/>
+        <path d="M51 130h46v34H51zm54 0h24v51h-24Z" fill="#473431"/>
+        <path d="M54 133h40v27H54zm55 1h16v22h-16Z" fill="#73b7ac" stroke="none"/>
+        <path d="m58 143 7-7m-3 10 10-10m41 6 5-5" stroke="#fff6d8" stroke-width="1.6"/>
+        <g stroke-width="1.7">
+          <path d="M68 151q8-2 3 5h-3m17-5q8-2 3 5h-3" fill="none"/>
+          <path d="M58 149h11v8l-2 3h-7l-2-3Z"/>
+          <path d="M75 149h11v8l-2 3h-7l-2-3Z" fill="#ff7442"/>
+        </g>
+        <path d="M48 164h52m10 1h1M35 181h110" stroke-width="3"/>
+        <path d="M46 91h88v16H46Z" fill="#26584f"/>
+        <text x="90" y="102" text-anchor="middle" stroke="none" font-size="10" letter-spacing="2">POTTERY</text>
         {Array.from({length:7}, (_,i) => (
-          <path d={`M${48+i*12} 104h12L${50+i*16} 118v3a8 7 0 0 1-16 0v-3Z`} fill={i%2 ? '#ffedbf' : '#d94a27'} stroke-width="2"/>
+          <path d={`M${48+i*12} 106h12L${50+i*16} 117v3a8 6 0 0 1-16 0v-3Z`} fill={i%2 ? '#ffedbf' : '#ef5428'} stroke-width="1.8"/>
         ))}
-        <path d="M34 118h112" stroke-width="1.5"/>
+        <path d="M34 117h112" stroke-width="1.5"/>
+        <path d="M138 165q-17-16-2-13-1-24 8-6 18-11 4 9 13-2-4 11Z" fill="#539068"/>
+        <path d="M131 163h20l-4 18h-12Z" fill="#e76b42"/>
+        <path d="M131 168h19" stroke-width="1.5" />
       </g>
     )}
     {art === 'clock' && (
       <g>
-        <g transform="rotate(-12 90 134)">
-          <path d="M45 92h67l10 12v67H45Z"/>
-          <path d="M54 104h36m-36 8h50m-50 8h38m-38 8h37m-37 8h23m-23 8h15" stroke-width="2"/>
+        <g transform="translate(-5 -4) rotate(-12 90 134)">
+          <path d="M39 92h78v83H39Z" fill="#4d9f93"/>
+          <path d="M44 85h74v85H44Z"/>
+          <path d="M44 85h74v22H44Z" fill="#cc4829" />
+          <text x="59" y="102" text-anchor="middle" font-family="var(--font-crt)" font-size="16" letter-spacing="1" stroke="none">FRI</text>
+          {[55,72,89,106].map(x => <rect {x} y="80" width="4" height="10" rx="2" stroke-width="1.6"/>)}
+          <path d="M54 117h45m-45 9h38m-38 9h37m-37 9h23m-23 9h15" stroke-width="1.8"/>
         </g>
+        <path d="M76 119q-8-18-20-3m72 1q12-14 18-3" fill="none"/>
+        <path d="M61 119a15 15 0 0 1 24-18Zm63-18a15 15 0 0 1 24 18Z" fill="#f79439"/>
+        <path d="M100 104V97h8v7" fill="#f79439"/>
         <path d="m80 169-8 12h10l7-8m38-4 8 12h-10l-7-8" fill="#7b5140"/>
         <circle cx="104" cy="142" r="38" fill="#e66938"/>
         <circle cx="104" cy="142" r="32"/>
         {Array.from({length:12}, (_,i) => (
           <path transform={`rotate(${i*30} 104 142)`} d="M104 115v3" stroke-width="2"/>
         ))}
-        <path d="M90 134l14 8 10-16" fill="none" stroke-width="4"/>
-        <circle cx="104" cy="142" r="2"/>
+        <path d="M90 134l14 8 1-21" fill="none" stroke-width="4"/>
+        <path d="M104 142l15 16" stroke="#e24627" stroke-width="1.6"/>
+        <circle cx="104" cy="142" r="3" fill="#ffaf3e"/>
       </g>
     )}
     {art === 'conversation' && (
       <g>
-        <path d="M48 100h61a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12H70l-20 16v-16h-2a12 12 0 0 1-12-12v-26a12 12 0 0 1 12-12Z"/>
-        <path d="M53 115h48m-48 8h32m-32 8h19" fill="none"/>
-        <path d="M88 130h46a11 11 0 0 1 11 11v17a11 11 0 0 1-11 11h-4v13l-18-13H88a11 11 0 0 1-11-11v-17a11 11 0 0 1 11-11Z" fill="#93c8b8"/>
-        {[97,111,125].map(cx => <circle {cx} cy="150" r="3" fill="#2e201a"/>)}
+        <path d="M38 99h85v51H73l-20 17v-17H38Z" fill="#82432c"/>
+        <path d="M32 93h85v51H67l-20 17v-17H32Z"/>
+        <path d="M32 93h85v13H32Z" fill="#ef6837"/>
+        <path d="M38 97h6v5h-6Zm12 0h61m-61 5h61" stroke-width="1.6"/>
+        <path d="M45 116h58m-58 9h29m-29 9h19" stroke-width="3"/>
+        <path d="M80 128h74v47h-16v14l-19-14H80Z" fill="#2a716c"/>
+        <path d="M74 122h74v47h-16v14l-19-14H74Z" fill="#a5ddc9"/>
+        <path d="M74 122h74v13H74Z" fill="#509889"/>
+        <path d="M80 126h6v5h-6Zm12 0h50m-50 5h50" stroke-width="1.6"/>
+        {[95,111,127].map(cx => <circle {cx} cy="152" r="3.2" fill="#2e201a"/>)}
+        <path d="M125 104l6-10m0 16 11-6M57 169l-5 9m13-9 1 10" stroke="#ffedba" stroke-width="3"/>
       </g>
     )}
     {art === 'computer' && (
       <g>
-        <path d="M48 99h79l10 9v45l-10 7H48Z" fill="#a98561"/>
-        <rect x="43" y="95" width="85" height="63" rx="5"/>
-        <rect x="51" y="102" width="57" height="45" rx="6" fill="#342823"/>
-        <path d="m61 117 7 6-7 6m13 0h10" fill="none" stroke="#ffbd59"/>
-        <path d="M115 108h6m-6 5h6m-6 5h6" stroke-width="2"/>
-        <circle cx="118" cy="139" r="3" fill="#fd6843"/>
-        <path d="M52 158h76l13 19H39Z"/>
-        <path d="M39 177h102v5H39Z" fill="#ae8159"/>
-        <path d="M55 164h68m-73 6h79" stroke-dasharray="2 5"/>
+        <path d="M130 148q40 1 22 25" fill="none" stroke-width="3"/>
+        <path d="M142 167h10l5 16h-16Z"/>
+        <path d="M143 173h10m-6-5v5" stroke-width="1.5"/>
+        <path d="M48 90h74l13 10v40l-13 13H48Z" fill="#b78257"/>
+        <rect x="42" y="88" width="81" height="59" rx="5"/>
+        <rect x="49" y="94" width="57" height="44" rx="7" fill="#153b37"/>
+        <path d="M53 111v-8q0-5 5-5h28" fill="none" stroke="#527f6b"/>
+        <path d="m60 110 8 7-8 7m14 0h12" fill="none" stroke="#96ffab" stroke-width="3.5"/>
+        <path d="M112 102h5m-5 5h5m-5 5h5" stroke-width="2"/>
+        <circle cx="114" cy="132" r="3" fill="#fd6843"/>
+        <path d="M40 146h88v15H40Z" fill="#dcbb8b"/>
+        <path d="M128 146l8-7v13l-8 9Z" fill="#a57855"/>
+        <path d="M47 152h14m-14 4h14" stroke="#be4625" stroke-width="2"/>
+        <path d="M89 153h32" stroke-width="4"/>
+        <path d="M42 162h78l13 16H29Z"/>
+        <path d="M29 178h104v6H29Z" fill="#ae8159"/>
+        <path d="M45 167h72m-76 5h80" stroke-dasharray="2 5" stroke-width="3"/>
+        <path d="M67 175h27" stroke-width="1.8"/>
       </g>
     )}
   </g>
-  <path fill="#ffc055" d="M0 209h180v5H0z"/>
-  <path fill="#f5823d" d="M0 215h180v5H0z"/>
-  <path fill="#d4452b" d="M0 221h180v7H0z"/>
+
+  <!-- Diskette label and the series racing stripes. -->
+  <path fill="#ffedc3" d="M0 201h180v27H0z" />
+  <g transform="translate(11 206)" fill="#2c2021">
+    <path d="M0 0h17v4h-1v2h1v11H0z" />
+    <path fill="#ffedc3" d="M2 1h10v3H2zM7 12h3v4H7z" />
+    <circle cx="8.5" cy="8.25" r="2.35" fill="#ffedc3" />
+    <circle cx="12.5" cy="10.5" r=".8" fill="#ffedc3" />
+  </g>
+  <text x="34" y="219" fill="#2c2021" font-size="13" letter-spacing="1.2">DISK {number}</text>
+  {stripes.map((fill, i) => (
+    <path d={`M${87+i*10} 228l16-27h9l-16 27z`} {fill} />
+  ))}
+  <path d="M128 228l16-27h36v27Z" fill="var(--ink)" />
+  <path d="M149 211h22m-24 4h24m-26 4h26" stroke="#fff0cb" stroke-width="1.2" />
+  <path fill="none" stroke="#fff8d0" stroke-opacity=".4" d="M.5 228V.5h179" />
+  <svg x="-16" width="196" height="234" overflow="hidden"
+    viewBox={`${wearPanel[art] * 196} 0 196 234`} pointer-events="none">
+    <image href={boxWear.src} width="980" height="234" />
+  </svg>
 </svg>
 
 <style>
-  svg {
+  svg[aria-hidden] {
     display: block;
+    overflow: visible;
     width: 100%;
-    color: #fff1ce;
+    fill: #fff1ce;
     font-family: var(--font-mono);
   }
 
   .cover-title {
     font: 37px var(--font-display);
     letter-spacing: -0.5px;
+    stroke: #fff1ce;
+    stroke-width: 0.45px;
+    text-shadow: 1px 2px #1d101a80;
   }
 </style>

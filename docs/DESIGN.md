@@ -104,11 +104,32 @@ These should never be removed. They're the connective tissue of the aesthetic.
 ### Practice catalog (homepage)
 The shelf at `/#practice` sits between the service cards and Charles’s introduction.
 `PracticeCatalog.astro` pairs each illustrated software box with a short exercise.
-The prompt supplies its own example so a visitor can try it without sharing private
-work. End with “Your call” and a specific decision the learner can make about the result.
+Each exercise supplies a fictional example so visitors can practice without sharing
+private work. Second Draft shows sample AI output. Opening either edit
+highlights the words it would cut or replace in the original text. Shop Tools
+pairs a scenario with three parts of a prompt. Each step opens a teaching
+note and highlights the corresponding phrase in the assembled prompt below.
+Closing the step removes the highlight. “Copy full prompt” copies
+that visible text, including line breaks, without the labels or notes.
+Friday Update pairs a handwritten Print Fair page with a ticket team prompt.
+Leave meeting tangents and personal reminders mixed in with the ticket details
+so readers can see how AI sorts through unstructured notes.
+Keep the text transcript in sync with the artwork. “Copy prompt + notes”
+includes both, even with the transcript closed.
+“Your call” invites a decision between two edits or replies.
+Each opens a short note from Charles with a concrete detail to check
+or a next step to try. Give both choices useful feedback. Use the cover’s ink
+color on the worksheet and keep the example separate from its label so visitors
+can copy just the draft or prompt.
 
-`PracticeCover.astro` draws the printed covers in SVG. Keep the same title placement,
-sunset bands, and catalog numbers across the series. The selected box lifts off the
+The homepage’s “Try a lesson” link goes straight to the shelf. The choices
+use native grouped disclosures, so the lesson also works without JavaScript.
+Examples and notes are written in advance. No answers are submitted or saved.
+
+`PracticeCover.astro` draws the software boxes in SVG. The striped V runs from
+the top edge across the front, with the publisher’s name cut out of the ink.
+Keep the printed spines, title placement, sunset bands, and numbered floppy
+disk labels consistent across the series. The selected box lifts off the
 shelf. On narrow screens the shelf scrolls horizontally. Visitors can use the arrow
 buttons, the keyboard, or the boxes themselves. Without JavaScript the boxes link
 to the full list of exercises.
