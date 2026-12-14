@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c13">
+  <title>Join · Mind Reader Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/join.js"></script>
+  <script type="module" src="/button-sparks.js"></script>
+</head>
+<body>
+  <main class="join-shell">
+    <header class="page-heading join-heading">
+      <div class="wordmark-bar">
+        <svg class="lab-wordmark" role="img" aria-label="Fellow Vector" viewBox="18 38 590 140" width="590" height="140">
+          <defs>
+            <filter id="wordmark-recess">
+              <feDropShadow in="SourceGraphic" dx="0" dy="2.5" stdDeviation=".6" flood-color="#fff4d8" flood-opacity=".72" result="lower-rim" />
+              <feOffset in="SourceAlpha" dy="2" result="shifted-cut" />
+              <feComposite in="SourceAlpha" in2="shifted-cut" operator="out" result="upper-edge" />
+              <feFlood flood-color="#2e1c0d" flood-opacity=".44" result="shadow-color" />
+              <feComposite in="shadow-color" in2="upper-edge" operator="in" result="inner-shadow" />
+              <feMerge>
+                <feMergeNode in="lower-rim" />
+                <feMergeNode in="inner-shadow" />
+              </feMerge>
+            </filter>
+            <filter id="pen-contrast" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix" values=".9 0 0 0 0  0 .45 0 0 0  0 0 .48 0 0  0 0 0 1.35 0" />
+            </filter>
+          </defs>
+          <use href="/assets/fellow-vector-wordmark.svg#fellow-vector-wordmark" x="18" y="38" width="590" height="140" filter="url(#wordmark-recess)" />
+        </svg>
+        <p class="tape-title">Mind Reader Lab</p>
+      </div>
+      <div class="join-heading-copy">
+        <h1 class="terminal-title">Context <span class="terminal-title-end">Engineering 101<span class="terminal-cursor" aria-hidden="true">_</span></span></h1>
+        <div>
+          <ol class="join-steps">
+            <li>Run a bare-bones prompt in ChatGPT or Claude.</li>
+            <li>Try the same task again with more context.</li>
+            <li>Paste both answers below.</li>
+          </ol>
+          <p class="privacy-note">
+            <picture class="privacy-tape">
+              <source media="(max-width: 44rem)" srcset="/assets/embossed-privacy-tape-compact.webp" width="862" height="178">
+              <img src="/assets/embossed-privacy-tape.webp" width="1500" height="77" alt="Remove names and personal details before sharing">
+            </picture>
+          </p>
+        </div>
+        <label id="join-access" class="join-access">
+          <span class="join-access-title">Join code</span>
+          <input name="code" form="join-form" inputmode="numeric" autocomplete="off" pattern="[0-9]{8}" maxlength="8" required disabled>
+        </label>
+        <p class="notice" id="session-status" role="status">Checking whether submissions are open…</p>
+      </div>
+    </header>
+
+    <form id="join-form" class="panel">
+      <fieldset id="submission-fields" disabled>
+        <div class="response-paper">
+          <label>
+            <span class="paper-rule">Short task label</span>
+            <input name="taskLabel" maxlength="100" placeholder="e.g. Homepage intro for a locksmith" required>
+          </label>
+          <div class="pair output-fields">
+            <label>
+              <span class="paper-rule">Bare-bones output</span>
+              <textarea name="bareOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+            </label>
+            <label>
+              <span class="paper-rule">Context-rich output</span>
+              <textarea name="richOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+            </label>
+          </div>
+          <p class="hint paper-rule" id="answer-limit">
+            <img class="pen-note pen-note-limit" src="/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
+          </p>
+          <label>
+            <span class="paper-rule">What changed?
+              <img class="pen-note pen-note-optional" src="/assets/optional-ink.webp" width="192" height="70" alt="Optional">
+            </span>
+            <textarea name="observation" rows="3" maxlength="600"></textarea>
+          </label>
+        </div>
+        <div class="notebook-cover">
+          <label class="checkbox">
+            <input type="checkbox" name="consent" required>
+            <span>I agree that this example may be discussed and shown during the workshop.</span>
+          </label>
+          <p id="submit-error" class="error" role="alert" hidden></p>
+          <button class="primary spark-button" type="submit">Submit example</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="panel receipt" id="receipt" hidden>
+      <h2 tabindex="-1">Example received</h2>
+      <p>Your pair is ready for the facilitator to review.</p>
+      <button type="button" id="submit-another">Submit another example</button>
+    </section>
+  </main>
+  <canvas class="button-sparks" width="0" height="0" aria-hidden="true"></canvas>
+</body>
+</html>

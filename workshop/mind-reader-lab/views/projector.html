@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c13">
+  <title>Projector · Mind Reader Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/projector.js"></script>
+</head>
+<body class="projector">
+  <main class="projector-shell">
+    <header id="projection-header" class="projection-header">
+      <div id="projection-title" hidden>
+        <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+        <h1 id="projector-task"></h1>
+      </div>
+      <div id="invitation" class="invitation" hidden>
+        <img id="join-qr" alt="Scan to open the submission form with the join code filled in" width="160" height="160" hidden>
+        <div>
+          <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+          <p class="brand">Mind Reader Lab</p>
+          <p class="invite-heading">Share your two answers</p>
+          <a id="projector-join-url"></a>
+          <p class="join-code">Join code <strong id="projector-join-code"></strong></p>
+        </div>
+      </div>
+    </header>
+    <div id="projected-pair" class="pair projected-pair" hidden>
+      <article class="answer">
+        <h2>Bare-bones output</h2>
+        <p id="projected-bare" class="answer-text"></p>
+      </article>
+      <article class="answer">
+        <h2>Context-rich output</h2>
+        <p id="projected-rich" class="answer-text"></p>
+      </article>
+    </div>
+    <p class="projector-message" id="projector-message" role="status" hidden></p>
+  </main>
+</body>
+</html>

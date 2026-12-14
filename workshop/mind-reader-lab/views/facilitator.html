@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c13">
+  <title>Facilitator · Mind Reader Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/facilitator.js"></script>
+</head>
+<body>
+  <main class="facilitator-shell">
+    <header class="page-heading facilitator-heading">
+      <div>
+        <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+        <h1>Facilitator</h1>
+      </div>
+      <a class="button" href="/projector" target="mind-reader-projector" rel="noopener">Open projector</a>
+    </header>
+
+    <section class="panel session-panel" aria-labelledby="session-heading">
+      <div>
+        <h2 id="session-heading">Submissions</h2>
+        <p id="session-status">Connecting to the lab…</p>
+        <p id="invite-details" hidden><a id="join-link" target="_blank" rel="noopener"></a> · Code <strong id="join-code"></strong></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="toggle-submissions" disabled>Open submissions</button>
+        <button type="button" id="reset-session" class="danger" disabled>Clear session data</button>
+      </div>
+    </section>
+
+    <p id="facilitator-error" class="notice error" role="alert" hidden></p>
+    <p id="facilitator-feedback" class="sr-only" role="status"></p>
+
+    <div class="workspace">
+      <aside class="panel queue-panel" aria-labelledby="queue-heading">
+        <div class="queue-heading">
+          <h2 id="queue-heading">Queue <span class="queue-count" id="queue-count"></span></h2>
+          <button id="seed-example" type="button" disabled>Load fictional example</button>
+        </div>
+        <p id="queue-empty">Waiting for the lab…</p>
+        <ul class="queue-list" id="queue"></ul>
+      </aside>
+
+      <section class="panel preview-panel" aria-labelledby="preview-heading">
+        <header class="preview-header">
+          <div>
+            <h2 id="preview-heading">Preview</h2>
+            <p id="projector-status" role="status">Projector status unavailable.</p>
+          </div>
+          <button type="button" id="clear-projector" disabled>Clear projector</button>
+        </header>
+        <p id="preview-empty">Select an example from the queue to review it.</p>
+        <div id="preview-content" hidden>
+          <h3 class="task-title" id="task-label"></h3>
+          <div class="pair">
+            <article class="answer">
+              <h4>Bare-bones output</h4>
+              <p id="bare-output" class="answer-text"></p>
+            </article>
+            <article class="answer">
+              <h4>Context-rich output</h4>
+              <p id="rich-output" class="answer-text"></p>
+            </article>
+          </div>
+          <div class="observation" id="observation-panel" hidden>
+            <h4>What changed?</h4>
+            <p id="observation" class="answer-text"></p>
+          </div>
+          <div class="actions preview-actions">
+            <button type="button" id="show-example" class="primary" disabled>Show on projector</button>
+            <button type="button" id="remove-example" class="danger" disabled>Remove example</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
