@@ -308,3 +308,75 @@ Scatter in the middle in completely different positions "2 booths need power", "
 Across the lower half scatter "Still need venue approval on date", "Next week in room B?", "Maya to call venue Thu at 10", "return library books" and "Hold email until venue says yes". Keep the related information separated by tangents. Keep words clear, especially names, days and numbers.
 Straight overhead, portrait 4:5. Entire single page with ragged torn perforated top, filling frame with narrow fully transparent space around all edges. No desk, props or background.
 ```
+
+## Bakery notebook for one-on-one tutoring
+
+Built-in ImageGen with a transparent background. The original is in
+`output/imagegen/bakery-notebook-original.png` locally. The site uses
+`src/assets/bakery-notebook.webp` (quality 94).
+
+```text
+Use case: photorealistic-natural. Website cutout on transparent background. One very believable well-used spiral notebook laid flat, photographed straight overhead, a single visible portrait page, its metal double wire binding along the LEFT edge. Page proportions 4:5, fills canvas with narrow transparent margin, all outer edges fully visible. No tilt, no perspective, no table, no props. A slim edge of faded dark burnt orange cover peeking out behind cream yellowed pages with slightly rubbed corners, little creases and gently curled bottom corner. Warm tactile, real paper texture, faint blue horizontal rules and thin faded red vertical margin line. Soft upper left studio light.
+Most important: real, informal, slightly hasty but VERY legible LARGE dark navy ballpoint handwriting as if a friendly teacher was taking notes while listening. Use the entire page. Uneven personal mixed print, a little slanted, some natural variations. A tiny charming blue ink doodle of a layer cake on a stand in free space upper right. Draw three little hearts by hand as bullets. The following is all the text, copy exactly, preserving distinct groups:
+"Tuesday, 10:30 am
+Neighborhood bakery
+
+♡ Trying new flavors
+♡ Chatting with regulars
+♡ Teaching her daughter
+   to decorate cakes
+
+Sunday nights
+– Newsletter
+– Updating the menu
+– Catering emails
+
+No time for new recipes in months!
+
+Could we give her
+Sunday nights back?"
+Underline "Sunday nights" in the middle. Draw a slightly crooked amber-orange marker rectangle by hand around the final two-line question. Make the question big and expressive. No typesetting, no extra words, no watermark.
+```
+
+Bullet revision saved locally as `output/imagegen/bakery-notebook-dots.png`.
+
+```text
+Use case: precise-object-edit. Edit the original transparent notebook cutout. Replace ONLY the three hand-drawn heart-shaped bullets to the left of "Trying new flavors", "Chatting with regulars" and "Teaching her daughter" with small solid round navy blue ballpoint ink dots. One ordinary solid bullet dot per line, each about one third the height of the lowercase letters. Restore plain ruled paper behind each dot. Preserve everything else exactly as shown: all original handwritten text, letter shapes, line breaks, original sizes, doodle of cake, dashes, orange rectangle, worn edges, binding, original framing and the transparent background. No other edits.
+```
+
+Final edit saved locally as `output/imagegen/bakery-notebook-elena.png` before WebP export.
+
+```text
+Use case: precise-object-edit. Reference is a notebook art asset for a website. Keep the same transparent background cutout, entire worn spiral notebook, wire binding on left, cream aged paper, blue ruling, orange cover edge, framing, cake doodle, and informal handwritten navy pen style. Re-write the page with the more detailed notes below from a fictional interview. Make this feel like a journalist's actual notebook with candid details. Aim for realistic slightly uneven handwriting with strong legible letter shapes, use the width of the page. Large letters, even if it means less white space. Use solid navy INK DOTS as bullets. NO hearts. Reproduce this exact text, in this order, nothing else:
+"Tuesday, 10:30 am
+Elena Ruiz
+Little Comet Bakery
+
+• Opens at 6. Dad’s orange rolls
+  sell out by 8.
+• Saves a corner piece for Mr. Bell
+• Teaching her daughter, Luz,
+  to pipe frosting roses
+
+Sunday nights, 8–10 pm
+• Loves writing the newsletter!
+• Same six catering questions
+  over and over
+
+“I haven’t tried a new recipe
+since June.”
+
+Could we give her
+Sunday nights back?"
+Placement: date smaller, name and business under it near top left. Keep the charming little layer cake drawing top right in the space beside name. Use blue ballpoint underline under business name, and under "Loves" for emphasis. Hand-draw a slightly crooked amber marker rectangle around the final two-line question and ONLY around the final question. Preserve legibility especially of the words "Elena Ruiz", "Little Comet Bakery", "Luz" and "Mr. Bell". Notebook fills image, no other objects.
+```
+
+## Team workshop workbook
+
+Built-in ImageGen, transparent background. Character reference from `src/assets/cw-bulb-amber.webp`.
+Original saved locally as `output/imagegen/workbook-cw.png`. The site uses
+`src/assets/workbook-cw.webp` (384 pixels wide, quality 91).
+
+```text
+Use case: illustration-story. Create a single small spot illustration for a 1980s school workbook, isolated on transparent background. Reference image is the site's own smiling anthropomorphic lightbulb, CW, used as character reference. Keep this SAME face, smiling pie-cut eyes looking down left, eyebrows and distinctive CW monogram filament, globe and screw base. Redraw him as an analog TWO INK offset-printed vintage schoolbook cartoon in DARK PETROL BLUE outlines (#154850) with golden ochre color fills and subtle halftone shadows, cream paper highlights. Bold expressive blue lines, clear silhouette legible at tiny print size. Give him one little curved rubber hose arm with a white cartoon gloved hand on the viewer's LEFT holding an oversized sharpened yellow wooden pencil, with its tip pointed diagonally DOWN and LEFT towards the lower left corner of the image. The bulb is on the right and naturally floats in air leaning left, no legs. Two little energy ticks around its head. Compact composition, tightly framed, roughly square. No writing or text other than the CW filament. No background, no paper, no glow, no shadow, no other objects.
+```

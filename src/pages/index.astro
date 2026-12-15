@@ -20,7 +20,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
 
 <BaseLayout
   title="AI Readiness for Everyday Work"
-  description="Build AI readiness through one-to-one tutoring and hands-on team workshops with Charles Wilke in Omaha. Practice on real work and learn when AI helps."
+  description="Build AI readiness through one-on-one tutoring and hands-on team workshops with Charles Wilke in Omaha. Practice on real work and learn when AI helps."
 >
 
   <!-- ── Hero ── -->
@@ -33,13 +33,13 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
         </h1>
         <p class="hero-tagline">Get comfortable with AI. <span>Keep your judgment.</span></p>
         <p class="hero-sub">
-          I’m Charles Wilke. In one-to-one AI tutoring and hands-on team workshops,
+          I’m Charles Wilke. In one-on-one AI tutoring and hands-on team workshops,
           I’ll help you tackle a task you know by heart or build a tool you’ve
           always wished you had.{' '}
           <a class="practice-link" href="#practice">Try a lesson <span aria-hidden="true">↓</span></a>
         </p>
         <div class="hero-cta">
-          <a href="/book" class="btn btn-primary"><span class="hero-primary-label">Book a Free 30-Minute Call</span></a>
+          <a href="/book" class="btn btn-primary booking-button"><span>Book a Free 30-Minute Call</span></a>
           <a href="/services#services" class="btn btn-ghost">Explore Services</a>
         </div>
       </div>
@@ -147,7 +147,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M11 1h2v1h1v1h1v2h-1v1h-1V5h-1V4h-1V3h-1V2h1zM9 4h1v1h1v1h1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v-1H4v-1H3v-1h1V9h1V8h1V7h1V6h1V5h1zM2 11h1v1h1v1h1v1H3v1H1v-2h1zM8 14h7v1H8z"/>
             </svg>
-            One-to-One AI Tutoring
+            One-on-One AI Tutoring
           </span>
           <span id="tutoring-example">Bring a draft. Which AI edits still sound like you?</span>
         </a>
@@ -224,17 +224,18 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   </section>
 
   <!-- ── CTA ── -->
-  <section class="cta-section">
+  <section id="contact" class="cta-section" aria-labelledby="contact-title">
     <div class="cta-bg" aria-hidden="true">
       <Image src={signal} alt="" class="cta-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
     </div>
     <div class="container cta-inner">
-      <h2 class="closing-cta-title text-phosphor glow-phosphor">What would you like to try?</h2>
+      <h2 id="contact-title" class="closing-cta-title text-phosphor glow-phosphor">What would you like more time for?</h2>
       <p class="text-muted">
-        Bring a task, a rough idea, or just a question.
+        You already know what makes your work meaningful.<br />
+        Let’s make more room for it.
       </p>
       <div class="cta-buttons">
-        <a href="/book" class="btn btn-primary">Book a Free 30-Minute Call</a>
+        <a href="/book" class="btn btn-primary booking-button"><span>Book a Free 30-Minute Call</span></a>
         <a href="mailto:cwilke@fellowvector.com" class="btn btn-ghost">Send an Email</a>
       </div>
     </div>
@@ -475,13 +476,17 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     letter-spacing: 0.08em;
   }
 
-  .hero-cta .btn-primary {
+  .booking-button {
+    --btn-inline-space: 1rem;
     padding-inline: calc(var(--btn-inline-space) + 0.625em);
   }
 
-  .hero-primary-label { transition: transform 0.15s ease-out; }
+  .booking-button > span {
+    display: block;
+    transition: transform 0.15s ease-out;
+  }
 
-  .hero-cta .btn-primary:is(:hover, :focus-visible) .hero-primary-label {
+  .booking-button:is(:hover, :focus-visible) > span {
     transform: translateX(-0.625em);
   }
 
@@ -750,8 +755,12 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     align-items: center;
     text-align: center;
     gap: var(--sp-lg);
-    max-width: 60%;
+    max-width: 62rem;
     margin: 0 auto;
+  }
+
+  #contact p {
+    text-wrap: balance;
   }
 
   .cta-buttons {
@@ -761,15 +770,12 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     justify-content: center;
   }
 
-  .cta-buttons .btn-primary { --btn-inline-space: 1rem; }
-
   .services-cta {
     margin-top: clamp(1.5rem, 3vw, 2rem);
     padding-block: clamp(1.25rem, 2.5vw, 2rem);
   }
 
   .services-cta .cta-inner {
-    max-width: 62rem;
     gap: var(--sp-sm);
   }
 

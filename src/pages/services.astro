@@ -1,8 +1,10 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkshopWorkbook from '../components/WorkshopWorkbook.astro';
 import PageHero from '../components/PageHero.astro';
 import drivingSimulatorHero from '../assets/services-driving-simulator.webp';
+import bakeryNotebook from '../assets/bakery-notebook.webp';
 import charlesSpeaking from '../assets/charles-speaking.jpg';
 import clayChin from '../assets/clay-chin.svg?url';
 import clayHeaderFaceplate from '../assets/clay-header-faceplate.webp';
@@ -13,40 +15,11 @@ import { clayEvenings } from '../data/clay-evenings';
 import '../styles/clay-feature.css';
 
 const faceplate = await getImage({ src: clayHeaderFaceplate, width: 1080, quality: 80 });
-
-// Keep the existing IDs so links from the homepage and saved bookmarks still work.
-const services = [
-  {
-    id: 'consulting',
-    title: 'One-to-One AI Tutoring',
-    description: 'Show me how you do something today. I’ll help you try it with AI, check the result against your own standards, and practice until you can do it on your own. Opening an AI tool for the first time? I’ll start there with you.',
-    examples: [
-      'Ask for feedback on a draft without handing over the writing',
-      'Trace an answer back to its sources and check what they actually say',
-      'Build a small tool to handle a repetitive task in your business',
-    ],
-  },
-  {
-    id: 'webinars',
-    title: 'Team Workshops',
-    description: 'Pick a task your team knows well. I’ll build a hands-on workshop around it, in person or live online. Everyone gets to try the tools and help decide where AI belongs in the work.',
-    examples: [
-      'Decide what information is appropriate to share with the tool',
-      'Compare an AI summary with the original notes and flag missing decisions',
-      'Agree on what a teammate should check before sending an update',
-    ],
-  },
-  {
-    id: 'speaking',
-    title: 'Speaking & Keynotes',
-    description: 'I speak about learning by doing, where human judgment matters, and how automation can give people more room to do meaningful work. I bring examples from the kinds of decisions your audience faces and make room for honest questions.',
-  },
-];
 ---
 
 <BaseLayout
   title="AI Readiness Through Tutoring & Workshops"
-  description="Build AI readiness with Charles Wilke through one-to-one AI tutoring, role-focused team workshops, and talks. Practice on real tasks and learn to judge the results."
+  description="Build AI readiness with Charles Wilke through one-on-one AI tutoring, role-focused team workshops, and talks. Practice on real tasks and learn to judge the results."
 >
   <PageHero
     class="services-hero"
@@ -62,7 +35,7 @@ const services = [
       on a real task. You’ll learn to spot where AI helps and where the work needs your judgment.
     </p>
     <p class="text-muted page-hero-sub">
-      I’m Charles Wilke, based in Omaha. I offer one-to-one AI tutoring,
+      I’m Charles Wilke, based in Omaha. I offer one-on-one AI tutoring,
       hands-on workshops for teams, and talks.
     </p>
     <div class="hero-booking">
@@ -142,48 +115,106 @@ const services = [
     <div class="container">
       <h2 id="services-title">Three ways to work together</h2>
       <div class="services-list">
-        {services.map(({ id, title, description, examples }) => (
-          <section class="service-detail" id={id} aria-labelledby={`${id}-title`} tabindex="-1">
-            <div class="service-copy">
-              <h3 id={`${id}-title`}>{title}</h3>
-              <p class="text-muted">{description}</p>
-              {id === 'speaking' && (
-                <p>Keynotes, conference panels, and talks for teams, associations, and communities.</p>
-              )}
-              {id === 'webinars' && (
-                <figure class="recommendation">
-                  <blockquote>
-                    <p>“He was always proactively experimenting … spearheading an AI education project to ensure our entire team was up to date and proficient in new tools.”</p>
-                  </blockquote>
-                  <figcaption class="text-muted">Estella Aditirto, Technical Writer, GoDaddy</figcaption>
-                </figure>
-              )}
-            </div>
-            {examples && (
+        <section class="service-detail tutoring" id="consulting" aria-labelledby="consulting-title" tabindex="-1">
+          <div class="service-copy">
+            <h3 id="consulting-title">One-on-One AI Tutoring</h3>
+            <p class="opening-question">“What’s a typical Tuesday look like for you?”</p>
+            <p>That’s one of the first things I’ll ask. I like hearing how you got into your work.
+              I especially like hearing your voice change when you get to the part you love.</p>
+            <p>What do you wish you had more time for? What would you happily spend a little less time doing?</p>
+            <p class="text-muted">Here’s a page from my notebook for an imaginary session with Elena Ruiz of Little Comet Bakery.</p>
+          </div>
+          <figure class="notebook">
+            <Image
+              src={bakeryNotebook}
+              alt="Handwritten notes about Elena, with a little sketch of a cake. A text version follows."
+              width={880}
+              widths={[440, 720, 880]}
+              sizes="(max-width: 700px) min(88vw, 440px), min(43vw, 440px)"
+              format="webp"
+              quality={76}
+              loading="lazy"
+            />
+            <figcaption>
+              <details>
+                <summary>Read the notes as text</summary>
+                <p>Tuesday, 10:30 am<br />Elena Ruiz<br />Little Comet Bakery</p>
+                <ul>
+                  <li>Opens at 6. Dad’s orange rolls sell out by 8.</li>
+                  <li>Saves a corner piece for Mr. Bell</li>
+                  <li>Teaching her daughter, Luz, to pipe frosting roses</li>
+                </ul>
+                <p>Sunday nights, 8–10 pm</p>
+                <ul>
+                  <li><em>Loves</em> writing the newsletter!</li>
+                  <li>Same six catering questions over and over</li>
+                </ul>
+                <p>“I haven’t tried a new recipe since June.”</p>
+                <p>Could we give her Sunday nights back?</p>
+              </details>
+            </figcaption>
+          </figure>
+          <div class="service-copy session-example">
+            <h4>Where we might start</h4>
+            <p>Elena loves writing her newsletter. We’ll leave that alone and try a catering email.</p>
+            <p>“Can I pick up four dozen orange rolls Saturday morning?”</p>
+            <p>We ask AI to draft a reply using her menu. It says yes. Elena laughs. That’s the whole first batch.</p>
+            <p>Elena adds a line to her prompt. “Check with me before you promise a quantity or a pickup time.” Then she tries the next email herself.</p>
+            <details>
+              <summary>Other things we could try</summary>
               <ul class="service-examples">
-                {examples.map((example) => <li>{example}</li>)}
+                <li>Ask for feedback on a draft without handing over the writing</li>
+                <li>Trace an answer back to its sources and check what they actually say</li>
+                <li>Build a small tool to handle a repetitive task in your business</li>
               </ul>
-            )}
-            {id === 'speaking' && (
-              <figure class="speaking-photo">
-                <a class="speaking-photo-link" href={charlesSpeaking.src} aria-label="View the full-size photo of Charles presenting Spectator to Initiator">
-                  <Image
-                    src={charlesSpeaking}
-                    alt="Charles Wilke presenting Spectator to Initiator, with the projected talk and seated audience visible."
-                    widths={[480, 800, 1200]}
-                    sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1200px) 45vw, 460px"
-                    format="webp"
-                    loading="lazy"
-                  />
-                </a>
-                <figcaption>
-                  <cite>Spectator to Initiator</cite>
-                  <a class="text-link" href="https://charleswilke.com/s2i">Explore the talk deck <span aria-hidden="true">↗</span></a>
-                </figcaption>
-              </figure>
-            )}
-          </section>
-        ))}
+            </details>
+          </div>
+        </section>
+        <section class="service-detail workshop" id="webinars" aria-labelledby="webinars-title" tabindex="-1">
+          <div class="service-copy">
+            <h3 id="webinars-title">Team Workshops</h3>
+            <p>Pick a task your team knows well. I’ll build a hands-on workshop around it, in person or live online.
+              Everyone gets to try the tools and help decide where AI belongs in the work.</p>
+          </div>
+          <figure class="recommendation">
+            <blockquote>
+              <p>“He was always proactively experimenting … spearheading an AI education project to ensure our entire team was up to date and proficient in new tools.”</p>
+            </blockquote>
+            <figcaption class="text-muted">Estella Aditirto, Technical Writer, GoDaddy</figcaption>
+          </figure>
+          <WorkshopWorkbook />
+          <details>
+            <summary>Other things your team could try</summary>
+            <ul class="service-examples">
+              <li>Decide what information is appropriate to share with an AI tool</li>
+              <li>Compare an AI summary with the original notes and flag missing decisions</li>
+              <li>Agree on what a teammate should check before sending an update</li>
+            </ul>
+          </details>
+        </section>
+        <section class="service-detail" id="speaking" aria-labelledby="speaking-title" tabindex="-1">
+          <div class="service-copy">
+            <h3 id="speaking-title">Speaking &amp; Keynotes</h3>
+            <p class="text-muted">I speak about learning by doing, where human judgment matters, and how automation can give people more room to do meaningful work. I bring examples from the kinds of decisions your audience faces and make room for honest questions.</p>
+            <p>Keynotes, conference panels, and talks for teams, associations, and communities.</p>
+          </div>
+          <figure class="speaking-photo">
+            <a class="speaking-photo-link" href={charlesSpeaking.src} aria-label="View the full-size photo of Charles presenting Spectator to Initiator">
+              <Image
+                src={charlesSpeaking}
+                alt="Charles Wilke presenting Spectator to Initiator, with the projected talk and seated audience visible."
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1200px) 45vw, 460px"
+                format="webp"
+                loading="lazy"
+              />
+            </a>
+            <figcaption>
+              <cite>Spectator to Initiator</cite>
+              <a class="text-link" href="https://charleswilke.com/s2i">Explore the talk deck <span aria-hidden="true">↗</span></a>
+            </figcaption>
+          </figure>
+        </section>
       </div>
       <a class="btn btn-primary services-booking" href="/book">Book a free 30-minute call</a>
     </div>
@@ -353,6 +384,64 @@ const services = [
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   }
 
+  .workshop,
+  .tutoring {
+    row-gap: var(--sp-md);
+    line-height: 1.55;
+  }
+
+  .opening-question,
+  .session-example h4 {
+    font-family: var(--font-crt);
+    font-size: clamp(1.45rem, 2.25vw, 1.85rem);
+    line-height: 1.1;
+    text-wrap: balance;
+    color: var(--phosphor);
+  }
+
+  .notebook {
+    width: min(95%, 27.5rem);
+    place-self: center;
+  }
+
+  @media (min-width: 701px) {
+    .notebook {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+
+  .notebook img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: rotate(2deg);
+    filter: drop-shadow(3px 9px 8px #10090499);
+  }
+
+  .service-detail summary {
+    cursor: pointer;
+    color: var(--phosphor);
+    padding-block: 0.65rem;
+    font-size: 0.9375rem;
+  }
+
+  .service-detail summary:hover {
+    color: var(--electric);
+  }
+
+  .notebook summary {
+    margin-top: var(--sp-sm);
+    text-align: center;
+  }
+
+  .notebook ul {
+    padding-left: 1.25rem;
+  }
+
+  .notebook details > :not(summary) {
+    margin-top: var(--sp-sm);
+  }
+
   .service-examples {
     display: grid;
     gap: var(--sp-sm);
@@ -375,8 +464,10 @@ const services = [
     margin-top: var(--sp-md);
   }
 
+  .workshop > details { grid-column: 1 / -1; }
+
   .recommendation {
-    margin-top: var(--sp-sm);
+    align-self: center;
     padding-inline-start: var(--sp-md);
     border-inline-start: 1px solid var(--phosphor-dim);
     font-size: 0.9rem;
@@ -703,6 +794,8 @@ const services = [
   }
 
   @media (max-width: 700px) {
+    .recommendation { order: 1; }
+
     .service-detail {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--sp-md);

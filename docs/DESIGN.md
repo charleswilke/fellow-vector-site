@@ -74,12 +74,13 @@ Defined in `src/styles/global.css` as CSS custom properties:
 --font-display: 'Instrument Serif', Georgia, serif       /* editorial headings */
 ```
 
-All four fonts are self-hosted under `public/fonts/`.
+All fonts are self-hosted under `public/fonts/`.
 
 - VT323 sets the main terminal headlines and closing calls to action.
 - Instrument Serif sets most secondary headings and the homepage tagline.
 - Share Tech Mono sets body copy, labels, navigation and buttons.
 - Besley sets the About page name alongside the custom SVG letters.
+- Caveat sets the handwritten teaching notes in the Team Workshops workbook.
 - Heading sizes scale with `clamp()` — responsive without breakpoints.
 - Letter-spacing on labels: `0.14–0.18em`. On headings: `0.04–0.08em`.
 

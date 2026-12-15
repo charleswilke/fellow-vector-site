@@ -1,0 +1,372 @@
+---
+import { Image } from 'astro:assets';
+import bulb from '../assets/workbook-cw.webp';
+import stock from '../assets/about-ticket-stock.webp';
+
+const questions = [
+  {
+    question: 'What did Sam agree to?',
+    answer: 'Nothing yet. “Possibly” isn’t a promise. Even if the research arrives tomorrow, Friday is still a maybe.',
+  },
+  {
+    question: 'Who might act on the summary?',
+    answer: 'A teammate might book a Friday demo because “will deliver” makes the prototype sound like a sure thing.',
+  },
+  {
+    question: 'What would you send instead?',
+    answer: '“If the research arrives tomorrow, the prototype might be ready Friday. Let’s check back Wednesday.” That keeps the condition and the next step.',
+  },
+];
+---
+
+<div class="workbook" style={`--stock: url("${stock.src}")`}>
+  <div class="controls">
+    <p id="edition-hint">Try it, then switch editions to see how I got my answers.</p>
+    <label class="edition">
+      <span class="student">Student Edition</span>
+      <input type="checkbox" role="switch" aria-labelledby="teacher-label" aria-describedby="edition-hint" aria-controls="workshop-lesson" />
+      <span id="teacher-label">Teacher’s Edition</span>
+    </label>
+  </div>
+
+  <div class="spread" id="workshop-lesson">
+    <div class="page reading">
+      <div class="running-head"><span>Lesson 04</span> 15 minutes</div>
+      <h4>Did we agree to that?</h4>
+      <p>Someone on your team asked AI to summarize a meeting. Compare the meeting transcript with the AI-generated summary.</p>
+      <h5>Meeting transcript</h5>
+      <dl>
+        <dt>Dana</dt><dd>Could we have a prototype ready by Friday?</dd>
+        <dt>Sam</dt><dd><span class="circled">Possibly<svg aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none">
+          <path d="M83 5C52 -2 2 4 2 22S92 45 98 18Q99 2 60 4" />
+        </svg></span>, if the research comes back tomorrow.</dd>
+        <dt>Dana</dt><dd>Okay, let’s revisit this <span class="marked">Wednesday.</span></dd>
+      </dl>
+      <div class="summary">
+        <h5>AI-generated summary</h5>
+        <p>Sam <span class="marked">will deliver</span> a prototype by Friday.</p>
+      </div>
+      <p class="pen aside">Who made that promise?</p>
+      <div class="folio" aria-hidden="true">8 <span>Fellow Vector</span></div>
+    </div>
+
+    <div class="page discussion">
+      <div class="running-head"><span>Group activity</span> Work in pairs</div>
+      <div class="intro">
+        <h4>Talk it over</h4>
+        <Image src={bulb} alt="" width={240} loading="lazy" />
+      </div>
+      <ol>
+        {questions.map(({question, answer}) => (
+          <li>
+            {question}
+            <div class="lines"><p class="pen">{answer}</p></div>
+          </li>
+        ))}
+      </ol>
+      <div class="folio" aria-hidden="true"><span>Team Workshops</span> 9</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @font-face {
+    font-family: Caveat;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/caveat-semibold-latin.woff2') format('woff2');
+  }
+
+  .workbook {
+    grid-column: 1 / -1;
+    container-type: inline-size;
+    --blue: #13464b;
+    --red: #a2261c;
+    --gold: #db902d;
+  }
+
+  .controls, .edition, .running-head, .folio, .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .controls {
+    padding-bottom: 0.85rem;
+    color: var(--fg-muted);
+    line-height: 1.4;
+  }
+
+  .edition {
+    flex: none;
+    cursor: pointer;
+    min-height: 2.8rem;
+    color: var(--fg-muted);
+    font-size: clamp(0.8rem, 1.65cqi, 1rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    user-select: none;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .edition:not(:has(:checked)) .student,
+  .edition:has(:checked) #teacher-label {
+    color: var(--phosphor);
+    text-shadow: var(--glow-phosphor);
+  }
+
+  .edition input {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 4.5rem;
+    height: 2rem;
+    border: 1px solid #674c32;
+    border-radius: 4px;
+    background: #160f0a;
+    box-shadow: 0 1px #ab825b94, inset 0 3px 5px #090605;
+    cursor: pointer;
+  }
+
+  @property --edition-travel {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .edition input::before {
+    content: '';
+    --edition-travel: 0;
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    width: calc(50% - 2px);
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, #82471d99 0 1px, #ffe8aa99 1px 2px, transparent 2px 4px) center / 48% 66% no-repeat,
+      linear-gradient(#ffd486, #e89534 90%, #9e4c1e 92%);
+    box-shadow: inset 0 1px #fff2c3, 0 2px 4px #000a;
+    translate: calc(100% * var(--edition-travel));
+  }
+
+  .edition input:checked::before { --edition-travel: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .edition input::before {
+      /* Stretch midway. On overshoot, compress against the end of the track. */
+      --gap: min(var(--edition-travel), 1 - var(--edition-travel));
+      --stretch: min(0.64 * var(--gap), 2 * var(--gap));
+      scale: calc(1 + var(--stretch)) calc(1 - 0.46 * var(--stretch));
+      transition: --edition-travel 270ms linear(
+        0, 0.04 12%, 0.5 34%, 0.92 53%, 1.1 65%, 1.075 72%, 1.01 90%, 1
+      );
+    }
+  }
+
+  .edition:hover input { border-color: var(--phosphor); }
+  .edition input:focus-visible { outline: 2px solid var(--phosphor); outline-offset: 3px; }
+
+  .spread {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+    isolation: isolate;
+    font: 1.05rem/1.4 Georgia, serif;
+    color: #302919;
+    margin-bottom: 0.6rem;
+    filter: drop-shadow(0 9px 7px #10090570);
+  }
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1rem, 3cqi, 2rem) clamp(1.125rem, 4cqi, 2.6rem) 1rem;
+    background:
+      linear-gradient(105deg, #fff8e6ab, #f7e9ce85),
+      var(--stock) center / cover;
+    border-radius: 3px 6px 6px 3px;
+    box-shadow: 0 1px #927959, 0 3px #eddbba, 0 4px #8b7556, 0 5px #c9b28d, 0 8px var(--blue);
+  }
+
+  .reading { border-radius: 6px 3px 3px 6px; }
+  .spread::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 42%, #fffcda1f 45%, #6c4a1d38 49.6%,
+      #4d351eb0 50%, #64411636 50.4%, #fffcda1f 55%, transparent 59%);
+  }
+
+  .running-head, .folio, h5, dt {
+    color: var(--blue);
+    font: bold 0.82rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .running-head {
+    border-bottom: 2px solid var(--blue);
+    margin-bottom: 1.1rem;
+  }
+
+  .running-head span {
+    padding: 0.26rem 0.55rem;
+    color: #fff2d1;
+    background: var(--blue);
+  }
+
+  h4 {
+    color: var(--blue);
+    font: 600 clamp(1.55rem, 3.5cqi, 2.25rem)/1.18 Besley, Georgia, serif;
+    letter-spacing: -0.045em;
+  }
+
+  .reading > p:first-of-type { margin-top: 0.75rem; }
+  .reading > h5 { margin: 1.25rem 0 0.55rem; }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.55rem 0.85rem;
+    align-items: baseline;
+  }
+
+  dt { text-transform: none; font-size: 1rem; letter-spacing: 0; }
+
+  .summary {
+    margin-top: 1rem;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid var(--gold);
+    background: #d5952f26;
+  }
+
+  .summary h5 { margin-bottom: 0.3rem; }
+  .intro { position: relative; margin-block: 0.4rem 2rem; }
+  .intro img {
+    position: absolute;
+    right: 0;
+    width: min(26%, 7.2rem);
+    height: auto;
+    top: -1rem;
+    mix-blend-mode: multiply;
+  }
+
+  ol {
+    list-style: none;
+    counter-reset: question;
+    display: grid;
+    gap: 1rem;
+    margin-block: auto;
+  }
+
+  li {
+    counter-increment: question;
+    padding-left: 2rem;
+    position: relative;
+    font-weight: bold;
+  }
+
+  li::before {
+    content: counter(question);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    color: #fff1cb;
+    background: var(--blue);
+    width: 1.5rem;
+    border-radius: 50%;
+    font: bold 1rem/1.5rem var(--font-mono);
+    text-align: center;
+  }
+
+  .lines {
+    --rule: 1.65rem;
+    margin-top: 0.25rem;
+    min-height: calc(2 * var(--rule));
+    background: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #214e5347 calc(var(--rule) - 1px) var(--rule));
+  }
+
+  .pen {
+    font: 600 clamp(1.23rem, 2.2cqi, 1.45rem)/var(--rule, 1.25) Caveat, cursive;
+    color: var(--red);
+    transform: rotate(-1deg);
+  }
+
+  li:nth-child(2) .pen { transform: rotate(0.7deg); }
+  .aside { text-align: right; padding: 0.25rem 0 0.75rem; transform: rotate(-2deg); }
+
+  .circled, .marked { position: relative; white-space: nowrap; }
+  .circled svg {
+    position: absolute;
+    width: 125%;
+    left: -13%;
+    height: 155%;
+    top: -22%;
+    stroke: var(--red);
+    stroke-width: 2;
+    fill: none;
+    transform: rotate(-6deg);
+  }
+
+  .marked::after {
+    content: '';
+    position: absolute;
+    inset: 88% -2% auto;
+    border-top: 2px solid var(--red);
+    border-radius: 50%;
+    transform: rotate(-2deg);
+  }
+
+  /* Reserve the same writing space in both editions. */
+  .workbook:not(:has(:checked)) :is(.pen, .circled svg),
+  .workbook:not(:has(:checked)) .marked::after { visibility: hidden; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .workbook:has(:checked) .circled path {
+      stroke-dasharray: 240;
+      animation: circle 320ms ease-out;
+    }
+
+    @keyframes circle {
+      from { stroke-dashoffset: 240; }
+      to { stroke-dashoffset: 0; }
+    }
+  }
+
+  .folio {
+    margin-top: auto;
+    padding-top: 0.45rem;
+    border-top: 1px solid #13464b80;
+  }
+
+  .discussion .folio { margin-top: 1.3rem; }
+
+  @container (max-width: 48rem) {
+    .spread { grid-template-columns: 1fr; gap: 0.9rem; }
+    .spread::after { display: none; }
+    .controls { display: contents; }
+    .controls p {
+      margin-inline: auto;
+      color: var(--fg-muted);
+      text-align: center;
+      text-wrap: balance;
+    }
+    .edition {
+      position: sticky;
+      top: var(--nav-height);
+      z-index: 1;
+      justify-content: center;
+      gap: clamp(0.5rem, 3cqi, 1rem);
+      padding-block: 0.75rem;
+      background: var(--bg);
+      font-size: clamp(0.8rem, 3.4cqi, 1rem);
+    }
+    .intro { margin-bottom: 2.25rem; }
+    .intro img { top: -1rem; width: min(26%, 5.6rem); }
+    .page { padding-inline: clamp(1rem, 5cqi, 2.5rem); }
+    .folio { margin-top: 1rem; }
+    .running-head, .folio { font-size: 0.75rem; }
+  }
+</style>
