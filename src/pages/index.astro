@@ -136,10 +136,10 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
       <Image src={focus} alt="" class="cta-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
     </div>
     <div class="container cta-inner">
-      <h2 id="services-title" class="closing-cta-title text-phosphor glow-phosphor">Your focus. My wheelhouse.</h2>
+      <h2 id="services-title" class="closing-cta-title text-phosphor glow-phosphor">Bring your expertise. I’ll bring mine.</h2>
       <p class="services-intro">
-        At Toast, I design the instructions behind Toast&nbsp;IQ.
-        I’ll show you how to guide AI and check its work.
+        At Toast, I design the system instructions behind Toast&nbsp;IQ, our agentic AI platform.
+        <span>I’ll show you how to use AI for your work and verify its output.</span>
       </p>
       <div class="service-options">
         <a href="/services#consulting" aria-labelledby="tutoring-label" aria-describedby="tutoring-example">
@@ -195,30 +195,30 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
           <span class="portrait-corner br" aria-hidden="true"></span>
         </div>
         <figcaption>
-          <span class="label">// the operator</span>
           <span class="portrait-name">Charles Wilke</span>
-          <span class="text-muted">Writer. Designer. AI tutor.</span>
+          <span class="label">Writer // Designer // AI tutor</span>
         </figcaption>
       </figure>
 
       <div class="why-text">
-        <h2>A familiar place to begin.</h2>
+        <h2>A familiar memory to start our journey.</h2>
         <p>
-          I came to AI by way of games at Insomniac, writing at GoDaddy,
-          and product design at Toast. Along the way, I’ve kept a soft spot
-          for the school computer room.
+          I came to AI by way of video game development at Insomniac,
+          technical writing at GoDaddy, and conversational design at Toast.
+          Along the way, I’ve kept a soft spot
+          for my elementary school computer room.
         </p>
         <p>
           If you grew up with an Apple II, Math Blaster, or The Oregon Trail,
-          this glow might feel familiar. I call it the C-prompt lifestyle.
-          Try something, see what happens, and learn your way forward.
+          this amber glow might feel familiar. I like to call it the C-prompt lifestyle.
+          That freedom to try something, see what happens, and learn your way forward.
         </p>
         <p>
-          I believe the people doing the work should have a say in how it
-          changes. Sometimes that means building a tool of your own.
-          Sometimes it means deciding a job is worth doing by hand.
+          I believe the people doing the work should have a say in how AI
+          changes that work. Sometimes that means building a unique tool for your workflow.
+          Sometimes it means deciding a job is still worth doing by hand.
         </p>
-        <a href="/about" class="btn btn-ghost">More About Charles</a>
+        <a href="/about" class="btn btn-ghost">More about me</a>
       </div>
     </div>
   </section>
@@ -229,7 +229,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
       <Image src={signal} alt="" class="cta-splash" widths={[480, 800, 1200, 1600]} sizes="100vw" loading="lazy" />
     </div>
     <div class="container cta-inner">
-      <h2 id="contact-title" class="closing-cta-title text-phosphor glow-phosphor">What would you like more time for?</h2>
+      <h2 id="contact-title" class="closing-cta-title text-phosphor glow-phosphor">What would you do with an extra hour?</h2>
       <p class="text-muted">
         You already know what makes your work meaningful.<br />
         Let’s make more room for it.
@@ -704,13 +704,12 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     display: flex;
     flex-direction: column;
     gap: var(--sp-xs);
-    font-size: 0.85rem;
   }
 
   .portrait-name {
     font-family: var(--font-display);
-    font-size: 1.75rem;
-    line-height: 1.15;
+    font-size: var(--font-size-h2);
+    line-height: 1.08;
   }
 
   /* ── CTA ── */
@@ -780,9 +779,14 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   }
 
   .services-intro {
+    max-width: 78ch;
     line-height: 1.4;
     text-wrap: balance;
     margin-bottom: var(--sp-sm);
+  }
+
+  .services-intro span {
+    display: block;
   }
 
   .service-options {
@@ -852,6 +856,10 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     .operator-portrait {
       width: 240px;
       max-width: 100%;
+    }
+
+    .operator-portrait .label {
+      letter-spacing: 0.14em;
     }
   }
 </style>
