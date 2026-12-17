@@ -4,6 +4,7 @@ const header = byId('projection-header');
 const title = byId('projection-title');
 const pair = byId('projected-pair');
 const wall = byId('wall');
+const chart = byId('chart');
 const invite = byId('invitation');
 const qr = byId('join-qr');
 const url = byId('projector-join-url');
@@ -35,22 +36,53 @@ function renderInvitation(invitation, presenting, count) {
   }
 }
 
-// Fit each note independently. Keep the two answers at the same reading size.
+// Notes fit independently. Choices and paired answers each share a reading size.
 function fitText() {
   const groups = [...wall.querySelectorAll('p')].map(note => [note]);
+  if (!chart.hidden) groups.push([...chart.querySelectorAll('span')]);
   if (!pair.hidden) groups.push([...pair.querySelectorAll('.answer-text')]);
   if (!byId('revealed').hidden) groups.push([byId('projected-note')]);
   for (const group of groups) {
     for (const text of group) text.style.removeProperty('font-size');
     let size = parseFloat(getComputedStyle(group[0]).fontSize);
-    while (size > 12 && group.some(text => text.scrollHeight > text.clientHeight + 1)) {
+    while (size > 12 && group.some(text => text.tagName === 'SPAN'
+      ? text.clientHeight > text.parentElement.clientHeight
+      : text.scrollHeight > text.clientHeight + 1)) {
       size -= 1;
       for (const text of group) text.style.fontSize = `${size}px`;
     }
   }
 }
 
-function renderWall(notes, open) {
+function renderChart(results) {
+  chart.hidden = !results;
+  if (!results) {
+    chart.replaceChildren();
+    delete chart.dataset.id;
+    return;
+  }
+  const { id, choices, counts, total } = results;
+  if (chart.dataset.id !== String(id)) {
+    chart.dataset.id = id;
+    chart.replaceChildren(...choices.map(choice => {
+      const row = document.createElement('div');
+      const label = document.createElement('span');
+      label.textContent = choice;
+      const track = document.createElement('div');
+      track.append(document.createElement('div'));
+      row.append(label, track, document.createElement('strong'));
+      return row;
+    }));
+  }
+  counts.forEach((count, index) => {
+    const row = chart.children[index];
+    const percent = total ? Math.round(100 * count / total) : 0;
+    row.children[1].firstElementChild.style.width = `${percent}%`;
+    row.lastElementChild.textContent = `${percent}%`;
+  });
+}
+
+function renderWall(notes, open, pageSize) {
   wall.replaceChildren();
   if (!notes.length) {
     const empty = document.createElement('div');
@@ -59,7 +91,7 @@ function renderWall(notes, open) {
     wall.append(empty);
     return;
   }
-  for (const { id, observation } of notes.slice(wallPage * 4, wallPage * 4 + 4)) {
+  for (const { id, observation } of notes.slice(wallPage * pageSize, (wallPage + 1) * pageSize)) {
     const paper = document.createElement('article');
     const number = document.createElement('span');
     const note = document.createElement('p');
@@ -71,8 +103,9 @@ function renderWall(notes, open) {
 }
 
 function render(data) {
-  const { mode, entry, wall: notes, invitation, count } = data;
-  const pages = Math.ceil(notes.length / 4);
+  const { mode, entry, wall: notes, invitation, count, results } = data;
+  const pageSize = results ? 2 : 4;
+  const pages = Math.ceil(notes.length / pageSize);
   const now = Date.now();
   if (notes[0]?.id !== latestId || wallPage >= pages) {
     latestId = notes[0]?.id;
@@ -82,26 +115,33 @@ function render(data) {
     wallPage = (wallPage + 1) % pages;
     rotateAt = now + 12000;
   }
-  const next = JSON.stringify([mode, entry, notes, invitation, mode === 'example' ? null : count, wallPage]);
+  const next = JSON.stringify([mode, entry, notes, results, invitation, mode === 'example' ? null : count, wallPage]);
   if (next === lastRender) return;
   lastRender = next;
 
-  const presenting = mode === 'wall' || mode === 'example';
+  const presenting = mode === 'wall' || mode === 'example' || mode === 'results';
   const total = `${count} contribution${count === 1 ? '' : 's'}`;
   title.hidden = !presenting;
   pair.hidden = !entry;
-  wall.hidden = mode !== 'wall';
+  wall.hidden = mode !== 'wall' && !(results && notes.length);
+  renderChart(results);
   byId('revealed').hidden = !entry?.observation;
   header.classList.toggle('presenting', presenting);
   renderInvitation(invitation, presenting, total);
-  byId('projector-task').textContent = entry?.taskLabel ?? 'What changed when you added context?';
+  byId('projector-task').textContent = entry?.taskLabel ?? results?.prompt ?? 'What did you notice?';
   byId('screen-detail').textContent = entry
     ? (entry.pageCount > 1 ? `Page ${entry.page + 1} / ${entry.pageCount}` : '')
     : `${invitation ? '● LIVE' : 'Submissions closed'} · ${total}${pages > 1 ? ` · Wall ${wallPage + 1} / ${pages}` : ''}`;
+  if (results) {
+    const state = results.live ? '● LIVE' : 'Final results';
+    const type = results.multiple ? 'Multiple choices allowed' : 'One choice';
+    byId('screen-detail').textContent =
+      `${state} · ${results.total} response${results.total === 1 ? '' : 's'} · ${type}`;
+  }
   byId('projected-bare').textContent = entry ? entry.bareOutput || '—' : '';
   byId('projected-rich').textContent = entry ? entry.richOutput || '—' : '';
   byId('projected-note').textContent = entry?.observation ?? '';
-  if (!wall.hidden) renderWall(notes, Boolean(invitation));
+  if (!wall.hidden) renderWall(notes, Boolean(invitation), pageSize);
   else wall.replaceChildren();
   fitText();
   document.fonts.ready.then(fitText);

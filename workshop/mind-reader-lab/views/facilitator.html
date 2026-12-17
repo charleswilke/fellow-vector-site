@@ -23,6 +23,7 @@
       </div>
       <div class="modes">
         <button id="join" disabled>Join</button>
+        <button id="results" disabled>Results</button>
         <button id="wall" disabled>Wall</button>
         <button id="clear" disabled>Blank</button>
       </div>
@@ -36,6 +37,55 @@
       </div>
       <p id="facilitator-error" class="notice error" role="alert" hidden></p>
     </section>
+
+    <section class="panel poll-panel" aria-label="Workshop questions">
+      <div id="live" hidden>
+        <p class="brand" id="live-count"></p>
+        <h2 id="live-prompt"></h2>
+      </div>
+      <div class="actions">
+        <button id="ask" class="primary" disabled>Launch a question</button>
+        <button id="end" hidden>End question</button>
+      </div>
+      <details id="history" hidden>
+        <summary>Previous results</summary>
+        <div id="past"></div>
+      </details>
+    </section>
+
+    <dialog id="picker" class="panel" aria-labelledby="picker-heading">
+      <form id="question-form">
+        <header class="preview-header">
+          <h2 id="picker-heading">Workshop questions</h2>
+          <button id="close-picker" type="button">Cancel</button>
+        </header>
+        <div class="preview-body">
+          <label>Choose a question
+            <select id="preset"></select>
+          </label>
+          <section id="question-preview">
+            <h3 id="next-prompt"></h3>
+            <p class="hint" id="pick-type"></p>
+            <ul id="next-options"></ul>
+          </section>
+          <fieldset id="custom" disabled hidden>
+            <label>Question
+              <input name="prompt" maxlength="96" required>
+            </label>
+            <label>Choices, one per line
+              <textarea name="options" rows="6" maxlength="320" required></textarea>
+              <span class="hint">2–8 choices, up to 38 characters each</span>
+            </label>
+            <label class="checkbox"><input type="checkbox" name="multiple">Allow multiple answers</label>
+          </fieldset>
+          <p id="picker-error" role="alert" class="error" hidden></p>
+        </div>
+        <footer>
+          <p class="hint" id="launch-hint"></p>
+          <button class="primary" id="launch">Launch question</button>
+        </footer>
+      </form>
+    </dialog>
 
     <section class="panel session-panel" aria-label="Session controls">
       <div class="session-row">

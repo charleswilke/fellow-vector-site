@@ -48,7 +48,7 @@ test('paging preserves the full text, including unbroken words', () => {
 async function startLab(t) {
   // Exercise the real HTTP routes without using .env.local or the rehearsal database.
   const dir = tempFolder(t);
-  for (const file of ['example.mjs', 'server.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
+  for (const file of ['example.mjs', 'questions.mjs', 'server.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
     cpSync(new URL(file, import.meta.url), join(dir, file), { recursive: true });
   }
   const probe = createServer().listen(0, '127.0.0.1');
@@ -71,14 +71,15 @@ async function startLab(t) {
 
   const origin = `http://127.0.0.1:${port}`;
   const cookies = {};
-  async function request(path, { body, role, status = 200 } = {}) {
+  async function request(path, { body, role, code, status = 200 } = {}) {
     const headers = { origin, 'Content-Type': 'application/json' };
-    if (role) headers.cookie = cookies[role];
+    if (role && cookies[role]) headers.cookie = cookies[role];
+    if (code) headers['X-Lab-Code'] = code;
     const response = await fetch(origin + '/api/' + path, {
       method: body ? 'POST' : 'GET', headers, body: JSON.stringify(body),
     });
     const cookie = response.headers.get('set-cookie');
-    if (cookie) cookies[path.split('/').at(-1)] = cookie.split(';')[0];
+    if (cookie) cookies[role ?? path.split('/').at(-1)] = cookie.split(';')[0];
     const data = await response.json();
     assert.equal(response.status, status, `${path} returned ${response.status} (${data.error || 'success'})`);
     return data;
@@ -149,4 +150,83 @@ test('live wall, review, private preview, reveal and reset', { timeout: 15000 },
   await act('reset');
   assert.deepEqual((await controls()).entries, []);
   assert.equal((await project()).mode, 'blank');
+});
+
+test('one audience code follows multiple questions and keeps votes private', { timeout: 15000 }, async t => {
+  const request = await startLab(t);
+  const act = (action, options = {}, status) =>
+    request('facilitator', { role: 'facilitator', body: { action, ...options }, status });
+  const display = () => request('projector', { role: 'projector' });
+  const state = () => request('facilitator', { role: 'facilitator' });
+  const first = { preset: 0, previousId: null };
+  await act('launch', first, 409);
+  await act('open');
+  const { code } = (await display()).invitation;
+  const join = role => request('join', { role, code });
+  const vote = (role, roundId, picks, status = 201) =>
+    request('join', { role, body: { code, kind: 'reaction', roundId, picks }, status });
+  assert.equal((await join('alice')).question, null);
+  await request('facilitator', { role: 'alice', body: { action: 'launch', ...first }, status: 401 });
+  await act('launch', first);
+  await act('launch', first, 409);
+  assert.deepEqual(await request('join', { code: 'wrong' }), { open: true, joined: false });
+  const { question } = await join('bob');
+  const id = question.id;
+  assert.equal(question.multiple, false);
+  assert.equal((await join('alice')).question.id, id);
+  await vote('anonymous', id, [1], 403);
+  await vote('alice', id, [0, 1], 400);
+  await vote('alice', id, ['1'], 400);
+  await vote('alice', id, [], 400);
+  await vote('alice', id, [0]);
+  await vote('alice', id, [1]);
+  assert.equal((await join('bob')).picks, null);
+  assert.deepEqual((await join('alice')).picks, [1]);
+  await vote('bob', id, [2]);
+  const { results } = await display();
+  assert.equal(results.total, 2);
+  assert.deepEqual(results.counts, [0, 1, 1, 0, 0]);
+  assert.equal(results.live, true);
+  assert.equal(results.voter, undefined);
+  assert.equal((await join('bob')).question.counts, undefined);
+  assert.deepEqual((await state()).entries, []);
+
+  await act('launch', { previousId: id, preset: 2 });
+  const next = (await join('alice')).question;
+  assert.notEqual(next.id, id);
+  assert.equal(next.multiple, true);
+  assert.equal((await display()).invitation.code, code);
+  assert.equal((await display()).results.total, 0);
+  await vote('alice', id, [0], 409);
+  await vote('alice', next.id, [0, 0], 400);
+  await vote('alice', next.id, [0, 99], 400);
+  await vote('alice', next.id, [0, 2]);
+  await vote('bob', next.id, [0, 3]);
+  assert.deepEqual((await display()).results.counts.slice(0, 4), [2, 0, 1, 1]);
+  await act('review');
+  const body = { code, kind: 'note', consent: true, observation: 'Draft', roundId: id };
+  await request('join', { body, status: 201 });
+  const [draft] = (await state()).entries;
+  await act('publish', { id: draft.id });
+  assert.deepEqual((await display()).wall, []);
+  await act('results', { id });
+  assert.equal((await display()).wall[0].observation, 'Draft');
+  assert.equal((await display()).results.live, false);
+  assert.equal((await join('alice')).question.id, next.id);
+  await act('end', { id }, 409);
+  await act('end', { id: next.id });
+  assert.equal((await join('alice')).question, null);
+  await vote('bob', next.id, [1], 409);
+
+  const questionData = { prompt: 'Which one?', choices: ['A', 'B'], multiple: false };
+  await act('launch', { previousId: null, question: { ...questionData, choices: ['A', 'a '] } }, 400);
+  await act('launch', { previousId: null, question: questionData });
+  assert.equal((await join('bob')).question.prompt, 'Which one?');
+  await act('close');
+  assert.equal((await display()).results.live, false);
+  await act('open');
+  assert.equal((await state()).liveId, null);
+  await act('reset');
+  assert.deepEqual((await state()).rounds, []);
+  assert.deepEqual((await state()).entries, []);
 });

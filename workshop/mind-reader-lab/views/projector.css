@@ -124,3 +124,45 @@
 #revealed h2 { flex: none; color: #7d4227; }
 #projected-note { max-height: 15vh; font-size: min(2.1vw, 3.9vh); }
 .projector-message { position: absolute; inset: 45% 0 auto; text-align: center; color: var(--muted); }
+
+#chart {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  container-type: size;
+  padding-inline: 1vw;
+}
+#chart > div {
+  display: grid;
+  align-items: center;
+  gap: 1.5vw;
+  grid-template-columns: 42% 1fr 7%;
+  font: min(2.25vw, 4vh, 9.5cqh)/1 'IBM Plex Sans Condensed', var(--reading);
+  border-bottom: 1px solid #68503a80;
+}
+#chart span { line-height: 1.12; overflow-wrap: anywhere; }
+#chart strong { font: 400 1.05em var(--mono); color: var(--amber); text-align: right; }
+#chart > div > div {
+  position: relative;
+  height: min(1em, 60%);
+  background: var(--raised);
+}
+#chart > div > div > div { height: 100%; background: linear-gradient(90deg, #dc7c2f, #ffd079); }
+#chart > div > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(2.5% - 2px), #1b150f calc(2.5% - 2px) 2.5%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #chart > div > div > div { transition: width .45s ease; }
+}
+#chart:not([hidden]) + #wall {
+  flex: 0 0 22vh;
+  grid-template-rows: minmax(0, 1fr);
+}
+#chart:not([hidden]) + #wall p { font-size: min(2vw, 3.65vh); }
+#chart:not([hidden]) + #wall article { padding: 3.6vh 2vw 1.5vh; }
+#chart:not([hidden]) + #wall article:only-child { grid-column: 1 / -1; }
+.projector-shell:has(#chart:not([hidden])) .projection-header h1 { font-size: min(3.5vw, 5.9vh); }

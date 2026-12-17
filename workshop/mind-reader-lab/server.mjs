@@ -1,4 +1,4 @@
-import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -6,6 +6,7 @@ import { isIPv4 } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { fictionalExample } from './example.mjs';
+import { questions, customQuestion, validResponse } from './questions.mjs';
 import { comparison } from './presentation.mjs';
 import { openStore } from './store.mjs';
 import { QrCode } from './vendor/qrcodegen.mjs';
@@ -50,6 +51,7 @@ const attendeeFiles = [
   ['/join', 'join.html'],
   ['/common.js', 'common.js'],
   ['/join.js', 'join.js'],
+  ['/join.css', 'join.css'],
   ['/button-sparks.js', 'button-sparks.js'],
   ['/lab.css', 'lab.css'],
   ['/assets/answer-limit-ink.webp', 'assets/answer-limit-ink.webp'],
@@ -72,6 +74,7 @@ const remoteFiles = [
   ['/remote', 'facilitator.html'],
   ['/controls.css', 'controls.css'],
   ['/remote.js', 'remote.js'],
+  ['/questions.js', 'questions.js'],
   ['/facilitator.js', 'facilitator.js'],
 ];
 const files = new Map([
@@ -92,6 +95,7 @@ const lanFiles = new Set([...attendeeFiles, ...remoteFiles].map(([route]) => rou
 
 let store;
 let invitation;
+let live = null;
 let pairing;
 let phone;
 let screen = { mode: 'blank' };
@@ -134,7 +138,11 @@ function respond(response, status, body, type = 'application/json') {
 }
 
 function activeInvitation() {
-  return invitation?.expiresAt > Date.now() ? invitation : null;
+  if (invitation && Date.now() >= invitation.expiresAt) {
+    invitation = null;
+    live = null;
+  }
+  return invitation;
 }
 
 function openSubmissions() {
@@ -142,6 +150,7 @@ function openSubmissions() {
   invitation = {
     code,
     expiresAt: Date.now() + JOIN_DURATION,
+    rounds: new Set(),
     url: joinUrl,
     qr: lanHost ? qrSvg(`${joinUrl}#${code}`) : null,
   };
@@ -178,10 +187,14 @@ function matches(value, secret) {
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
-function hasRole(request, role) {
-  const name = `mind_reader_${role}=`;
+function cookie(request, key) {
+  const name = `mind_reader_${key}=`;
   const cookies = (request.headers.cookie ?? '').split(';').map(cookie => cookie.trim());
-  const token = cookies.find(cookie => cookie.startsWith(name))?.slice(name.length);
+  return cookies.find(cookie => cookie.startsWith(name))?.slice(name.length);
+}
+
+function hasRole(request, role) {
+  const token = cookie(request, role);
   if (role === 'remote') return activePhone() && matches(token, phone.token);
   return matches(token, roles[role].token);
 }
@@ -225,10 +238,42 @@ function field(data, key, label, limit, required = true) {
   return raw.trim();
 }
 
-function submit(data) {
+// A cookie lets a browser revise its vote. Only a per-question digest reaches SQLite.
+function voterId(token, roundId) {
+  return createHash('sha256').update(`${roundId}:${token}`).digest('hex');
+}
+
+function joinState(request, response) {
+  const invite = activeInvitation();
+  if (!invite || !matches(request.headers['x-lab-code'], invite.code)) {
+    return { open: Boolean(invite), joined: false };
+  }
+  let token = cookie(request, 'voter');
+  if (!token) {
+    token = randomBytes(24).toString('base64url');
+    response.setHeader('Set-Cookie', `mind_reader_voter=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=7200`);
+  }
+  return {
+    open: true, joined: true, question: live,
+    picks: live ? store.picks(live.id, voterId(token, live.id)) : null,
+  };
+}
+
+function submit(data, request) {
   const invite = activeInvitation();
   if (!invite) throw new RequestError(409, 'Submissions are closed.');
   if (!matches(data.code, invite.code)) throw new RequestError(403, 'Enter the current join code.');
+  if (data.kind === 'reaction') {
+    if (!live || data.roundId !== live.id) throw new RequestError(409, 'This question has ended.');
+    const token = cookie(request, 'voter');
+    if (!token) throw new RequestError(403, 'Allow cookies and rejoin to respond.');
+    if (!validResponse(live, data.picks)) throw new RequestError(400, 'Choose a valid response.');
+    store.vote(live.id, voterId(token, live.id), data.picks);
+    return;
+  }
+  if (data.roundId != null && !invite.rounds.has(data.roundId)) {
+    throw new RequestError(409, 'This draft belongs to another session.');
+  }
   if (data.consent !== true) {
     throw new RequestError(400, 'Confirm that your example can be discussed and shown.');
   }
@@ -240,7 +285,7 @@ function submit(data) {
     bareOutput: field(data, 'bareOutput', 'the bare-bones output', 3200),
     richOutput: field(data, 'richOutput', 'the context-rich output', 3200),
     observation,
-  }, !reviewFirst);
+  }, !reviewFirst, data.roundId ?? null);
 }
 
 function validId(id) {
@@ -248,8 +293,8 @@ function validId(id) {
   return id;
 }
 
-function facilitatorAction({ action, id, page }, remote) {
-  const phoneActions = ['open', 'close', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear'];
+function facilitatorAction({ action, id, page, question, preset, previousId }, remote) {
+  const phoneActions = ['open', 'close', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear', 'launch', 'end', 'results'];
   if (remote && !phoneActions.includes(action)) {
     throw new RequestError(403, 'Use the laptop for this action.');
   }
@@ -260,7 +305,28 @@ function facilitatorAction({ action, id, page }, remote) {
         if (screen.mode === 'blank') screen = { mode: 'join' };
       }
       break;
+    case 'launch': {
+      const invite = activeInvitation();
+      if (!invite) throw new RequestError(409, 'Open submissions first.');
+      if (previousId !== (live?.id ?? null)) throw new RequestError(409, 'The live question changed. Please try again.');
+      const next = Number.isInteger(preset) ? questions[preset] : customQuestion(question ?? {});
+      if (!next) throw new RequestError(400, 'Enter a question and 2–8 different choices of up to 38 characters each.');
+      const roundId = store.launch(next);
+      invite.rounds.add(roundId);
+      live = { ...next, id: roundId };
+      screen = { mode: 'results', roundId };
+      break;
+    }
+    case 'end':
+      if (!live || live.id !== id) throw new RequestError(409, 'The live question changed.');
+      live = null;
+      break;
+    case 'results':
+      if (!store.results(validId(id))) throw new RequestError(404, 'Question not found.');
+      screen = { mode: 'results', roundId: id };
+      break;
     case 'close':
+      live = null;
       invitation = null;
       if (screen.mode === 'join') screen = { mode: 'blank' };
       break;
@@ -326,6 +392,7 @@ function facilitatorAction({ action, id, page }, remote) {
       break;
     case 'reset':
       store.reset();
+      live = null;
       screen = { mode: 'blank' };
       pairing = phone = null;
       reviewFirst = false;
@@ -357,6 +424,7 @@ function controls(request, response, path, remote, data) {
   }
   return respond(response, 200, {
     entries: store.list(), screen: currentScreen(), invitation: inviteDetails(), reviewFirst,
+    questions, liveId: live?.id ?? null, rounds: store.rounds(),
     lanEnabled: Boolean(lanHost),
     paired: activePhone(),
     pairingExpires: !remote && pairing?.expiresAt > Date.now() ? pairing.expiresAt : null,
@@ -373,10 +441,10 @@ async function handle(request, response, host, lan) {
   }
 
   if (method === 'GET' && path === '/api/join') {
-    return respond(response, 200, { open: Boolean(activeInvitation()) });
+    return respond(response, 200, joinState(request, response));
   }
   if (method === 'POST' && path === '/api/join') {
-    submit(await readJson(request));
+    submit(await readJson(request), request);
     return respond(response, 201, { ok: true });
   }
 
@@ -425,13 +493,15 @@ async function handle(request, response, host, lan) {
       if (!qr) throw new RequestError(404, 'The invitation is unavailable.');
       return respond(response, 200, qr, 'image/svg+xml');
     }
-    const { mode } = currentScreen();
+    const { mode, roundId } = currentScreen();
+    const invite = inviteDetails();
     return respond(response, 200, {
       mode,
       entry: mode === 'example' ? screen.project() : null,
-      wall: mode === 'wall' ? store.wall() : [],
+      wall: mode === 'wall' || mode === 'results' ? store.wall(roundId) : [],
+      results: mode === 'results' ? { ...store.results(roundId), live: roundId === live?.id } : null,
       count: mode === 'blank' ? 0 : store.count(),
-      invitation: mode === 'blank' ? null : inviteDetails(),
+      invitation: mode === 'blank' ? null : invite,
     });
   }
   throw new RequestError(404, 'Page not found.');

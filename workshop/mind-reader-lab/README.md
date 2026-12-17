@@ -15,16 +15,33 @@ The server finds a single private IPv4 address. If you have multiple adapters or
 1. Before sharing your screen, open [Facilitator](http://127.0.0.1:3210/facilitator) on the laptop. Enter the facilitator key printed in the terminal.
 2. Choose **Pair phone** and scan the private QR with your own phone. It works once for two minutes. The laptop should confirm **Phone paired**. Pairing another phone replaces the previous one. Use **Disconnect phone** to revoke access. The remote expires after two hours or a server restart.
 3. Choose **Open projector** and enter the separate projector key. Share **only the projector window**. Keep the terminal and facilitator view private. The projector starts blank.
-4. On the phone, optionally check **Review new observations before posting**, then tap **Open submissions**. The audience QR opens the form with a join code filled in. The invitation lasts 75 minutes. Closing and reopening issues a new code.
-5. Tap **Wall**. People can share an observation alone or choose **Compare answers** to add a task and two outputs. Observations are limited to 180 characters. Each answer can be up to 3,200 characters. Consent is required.
+4. Optionally check **Review new observations before posting**, then tap **Open submissions**. Ask attendees to scan the audience QR once and keep the page open. Anyone without a camera can enter the displayed address and code manually.
+5. Tap **Launch a question**, preview the choices, then tap **Launch question**. Joined phones and the projector update automatically. People joining late see the current question.
+
+## Run the polls
+
+| Moment | Question | Response |
+| --- | --- | --- |
+| Opening | How often does AI give you something you can use? | Pick one |
+| Locksmith demo | Which intro would you put on the locksmith’s website? | Pick one |
+| Your experiment | What changed when you added context? | Pick any |
+| Closing | What will you do differently next time you use AI? | Pick any |
+
+**Next question** previews the following preset. Pick any other question from the menu or choose **Write my own**. Enter a prompt of up to 96 characters and 2–8 distinct choices of up to 38 characters each, one per line. Launching starts a fresh tally and ends voting on the previous question. **End question** stops voting and keeps the audience connected. Keep submissions open between questions. Closing them, restarting the server or reaching the 75-minute invitation limit requires a new invitation.
+
+Attendees choose an answer and tap **Share my reaction**. No typing or AI account is required. A browser cookie lets them change their answer without increasing the response count. Separate browsers count separately. Percentages use the number of responses as the denominator, so totals can exceed 100% on multi-select questions.
+
+**Results** returns to the latest chart from an example, the wall or the join screen. It shows up to two approved notes for that question at a time. **Previous results** can show an earlier chart while the current question stays live on phones. Responses and notes are stored separately. The projector gets aggregate counts and published notes.
+
+**Add a note** and **Share an example** are optional. People can paste short excerpts, leave the task label blank and skip the note when sharing an example. Notes allow 180 characters and each answer allows 3,200. Sharing text requires consent. If the next question arrives mid-draft, the form stays below the new question and keeps the original question attached.
 
 ## Run the discussion
 
 - **Join** shows the large audience QR and live contribution count. **Wall** displays up to four handwritten notes at once. More notes rotate every 12 seconds. Match the number on a note to the same number on the remote.
 - Observations post automatically by default. Use **Hide from wall** or **Post to wall** at any time. Review mode holds new observations until you post them. Changing the setting leaves earlier decisions intact.
-- Tap **Examples** to filter out standalone observations. **Preview** opens both answers privately. **Show example** puts the answers side by side on the projector. Use the arrows to page through long answers. **Reveal observation** shows the contributor’s note beneath the answers, independently of its wall status. Tap **Back to wall** to return. The audience QR stays up while submissions are open.
+- Tap **Examples** to filter out standalone observations. **Preview** opens both answers privately. **Show example** puts the answers side by side on the projector. Use the arrows to page through long answers. **Reveal observation** shows the contributor’s note beneath the answers, independently of its wall status. Tap **Wall** or **Results** to return. The audience QR stays up while submissions are open.
 - **Blank** hides everything while leaving submissions unchanged. **Close submissions** stops intake and removes the invitation. You can still discuss existing examples.
-- The laptop can also load a fictional example or remove a contribution. **Clear session data** deletes the queue, closes submissions, disconnects the phone, resets review mode and blanks the projector. Otherwise the queue and wall selections survive a restart. Stop the server with Ctrl+C.
+- The laptop can also load a fictional example or remove a contribution. **Clear session data** deletes the queue, questions and reactions, closes submissions, disconnects the phone, resets review mode and blanks the projector. The queue, wall selections and past results survive a restart until cleared. Stop the server with Ctrl+C.
 
 ## Rehearsal and limits
 
@@ -32,6 +49,6 @@ Use fictional data. The local network listener uses HTTP. There is no public or 
 
 For a laptop-only rehearsal, omit `--wifi` and leave `LAB_LAN_IP` unset. Use the facilitator's join link on that computer. For an offline fallback use **Load fictional example**, then **Show example**. The fictional example follows the same wall rules as a contribution.
 
-Run the isolated tests with `node --test workshop/mind-reader-lab/lab.test.mjs`. They use a temporary database on loopback. To check the network setup, pair the phone, submit a fictional example from a different browser via the audience QR, and confirm that the example stays private until shown. Confirm **Disconnect phone** returns the remote to the pairing instructions.
+Run the isolated tests with `node --test workshop/mind-reader-lab/lab.test.mjs`. They use a temporary database on loopback. To check the network setup, pair the phone, join from a different browser via the audience QR and launch two questions in a row. Check the same browser gets both. Submit a fictional example and confirm that the comparison stays private until shown. Confirm **Disconnect phone** returns the remote to the pairing instructions.
 
 The QR encoder is the MIT-licensed [Project Nayuki v1.8.0 ES6 release](https://github.com/nayuki/QR-Code-generator/releases/tag/v1.8.0), bundled locally with an ES module export.

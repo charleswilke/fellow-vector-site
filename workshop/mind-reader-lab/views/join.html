@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#241c13">
   <title>Join · Mind Reader Lab</title>
   <link rel="stylesheet" href="/lab.css">
+  <link rel="stylesheet" href="/join.css">
   <script type="module" src="/join.js"></script>
   <script type="module" src="/button-sparks.js"></script>
 </head>
@@ -34,78 +35,92 @@
         </svg>
         <p class="tape-title">Mind Reader Lab</p>
       </div>
-      <div class="join-heading-copy">
-        <h1 class="terminal-title">Context <span class="terminal-title-end">Engineering 101<span class="terminal-cursor" aria-hidden="true">_</span></span></h1>
-        <div>
-          <ol class="join-steps">
-            <li>Run a bare-bones prompt in ChatGPT or Claude.</li>
-            <li>Try the same task again with more context.</li>
-            <li>Share what changed, or paste both answers.</li>
-          </ol>
-          <p class="privacy-note">
-            <picture class="privacy-tape">
-              <source media="(max-width: 44rem)" srcset="/assets/embossed-privacy-tape-compact.webp" width="862" height="178">
-              <img src="/assets/embossed-privacy-tape.webp" width="1500" height="77" alt="Remove names and personal details before sharing">
-            </picture>
-          </p>
-        </div>
-        <label id="join-access" class="join-access">
-          <span class="join-access-title">Join code</span>
-          <input name="code" form="join-form" inputmode="numeric" autocomplete="off" pattern="[0-9]{8}" maxlength="8" required disabled>
-        </label>
-        <p class="notice" id="session-status" role="status">Checking whether submissions are open…</p>
+      <div class="question-heading" aria-live="polite">
+        <p class="brand" id="stage">Mind Reader Lab</p>
+        <h1 id="prompt" tabindex="-1">Connecting…</h1>
+        <p id="instructions"></p>
       </div>
     </header>
 
-    <form id="join-form" class="panel">
-      <fieldset id="submission-fields" disabled>
-        <div class="response-paper">
-          <div class="share-mode" role="group" aria-label="What would you like to share?">
-            <button type="button" id="note" aria-pressed="true">Observation</button>
-            <button type="button" id="pair" aria-pressed="false">Compare answers</button>
-          </div>
-          <fieldset class="pair-fields" id="pair-fields" hidden disabled>
-            <label>
-              <span class="paper-rule">Short task label</span>
-              <input name="taskLabel" maxlength="100" placeholder="e.g. Homepage intro for a locksmith" required>
-            </label>
-            <div class="pair output-fields">
-              <label>
-                <span class="paper-rule">Bare-bones output</span>
-                <textarea name="bareOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
-              </label>
-              <label>
-                <span class="paper-rule">Context-rich output</span>
-                <textarea name="richOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
-              </label>
-            </div>
-            <p class="hint paper-rule" id="answer-limit">
-              <img class="pen-note pen-note-limit" src="/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
-            </p>
-          </fieldset>
-          <label>
-            <span class="paper-rule">What changed when you added context?
-              <img id="optional" hidden class="pen-note pen-note-optional" src="/assets/optional-ink.webp" width="192" height="70" alt="Optional">
-            </span>
-            <textarea name="observation" rows="3" maxlength="180" required placeholder="It finally sounded like something I’d say."></textarea>
-            <span class="paper-rule">Up to 180 characters</span>
-          </label>
-        </div>
-        <div class="notebook-cover">
-          <label class="checkbox">
-            <input type="checkbox" name="consent" required>
-            <span>My observation may appear immediately on the live wall. I agree that what I share can be shown and discussed during the workshop.</span>
-          </label>
-          <p id="submit-error" class="error" role="alert" hidden></p>
-          <button class="primary spark-button" type="submit">Share observation</button>
-        </div>
-      </fieldset>
+    <p class="notice" id="session-status" role="status" hidden></p>
+    <form id="access" class="panel" hidden>
+      <label class="join-access">
+        <span class="join-access-title">Join code</span>
+        <input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{8}" maxlength="8" required>
+      </label>
+      <button class="primary" type="submit">Join</button>
     </form>
 
-    <section class="panel receipt" id="receipt" hidden>
-      <h2 tabindex="-1">Contribution received</h2>
-      <p>Thank you for sharing with the room.</p>
-      <button type="button" id="submit-another">Share another</button>
+    <section id="room" hidden>
+      <form id="reaction" class="panel" hidden>
+        <fieldset id="choices" class="response-paper" aria-labelledby="prompt" aria-describedby="instructions"></fieldset>
+        <div class="notebook-cover">
+          <p id="vote-error" role="alert" class="error" hidden></p>
+          <button type="submit" class="primary spark-button" id="vote" disabled>Share my reaction</button>
+          <p>Only group totals appear on screen.</p>
+        </div>
+      </form>
+      <div id="voted" class="panel" hidden>
+        <span role="status">✓ Reaction received</span>
+        <button id="edit-vote">Change answer</button>
+      </div>
+      <p id="feedback" role="status" hidden></p>
+      <p id="stay">Keep this page open. The next question will appear here.</p>
+      <div id="extras">
+        <p id="follow-up"></p>
+        <button id="note" type="button">Add a note</button>
+        <button id="pair" type="button">Share an example</button>
+      </div>
+      <form id="join-form" class="panel" hidden>
+        <fieldset id="submission-fields">
+          <div class="response-paper">
+            <div class="form-heading">
+              <h2 id="editor-title">Add a note</h2>
+              <button type="button" id="cancel">Cancel</button>
+            </div>
+            <p id="draft-source" class="paper-rule" hidden></p>
+            <fieldset class="pair-fields" id="pair-fields" hidden disabled>
+              <label>
+                <span class="paper-rule">Task label (optional)</span>
+                <input name="taskLabel" maxlength="100" placeholder="e.g. Homepage intro for a locksmith">
+              </label>
+              <div class="pair output-fields">
+                <label>
+                  <span class="paper-rule">First answer or excerpt</span>
+                  <textarea name="bareOutput" rows="4" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+                </label>
+                <label>
+                  <span class="paper-rule">Answer with context or excerpt</span>
+                  <textarea name="richOutput" rows="4" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+                </label>
+              </div>
+              <p class="hint paper-rule" id="answer-limit">
+                <img class="pen-note pen-note-limit" src="/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
+              </p>
+            </fieldset>
+            <label>
+              <span class="paper-rule"><span id="note-label"></span>
+                <img id="optional" hidden class="pen-note pen-note-optional" src="/assets/optional-ink.webp" width="192" height="70" alt="Optional">
+              </span>
+              <textarea name="observation" rows="3" maxlength="180" required></textarea>
+              <span class="paper-rule">Up to 180 characters</span>
+            </label>
+          </div>
+          <div class="notebook-cover">
+            <picture class="privacy-tape">
+              <source media="(max-width: 44rem)" srcset="/assets/embossed-privacy-tape-compact.webp">
+              <img src="/assets/embossed-privacy-tape.webp" width="1500" height="77" alt="Remove names and personal details before sharing">
+            </picture>
+            <label class="checkbox">
+              <input type="checkbox" name="consent" required>
+              <span>I agree to share this with the room. My note may appear on the wall immediately.</span>
+            </label>
+            <p id="submit-error" class="error" role="alert" hidden></p>
+            <button class="primary spark-button" type="submit">Share observation</button>
+          </div>
+        </fieldset>
+      </form>
+
     </section>
   </main>
   <canvas class="button-sparks" width="0" height="0" aria-hidden="true"></canvas>

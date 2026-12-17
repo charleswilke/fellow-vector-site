@@ -23,7 +23,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.modes { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: .5rem; }
+.modes { display: grid; grid-template-columns: 1fr 1.22fr 1fr 1fr; gap: .5rem; }
 .modes button { font-size: 1.2rem; min-height: 3.1rem; padding-inline: .25rem; }
 .modes button[aria-pressed=true] { color: var(--input); background: var(--amber); border-color: var(--amber); }
 #example-tools, .deck .notice { margin: .65rem 0 0; }
@@ -62,18 +62,44 @@
 .queue-list .actions { grid-column: 2; grid-row: 1 / span 3; }
 .queue-list button[data-action=publish] { color: var(--amber); }
 #reset { margin-top: 2rem; }
-#preview {
+#preview, #picker {
   width: min(95vw, 64rem);
   max-height: 90dvh;
   color: var(--text);
   padding: 0;
 }
-#preview[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-#preview::backdrop { background: #0f0a05ce; }
-.preview-header, .preview-body, #preview footer { padding: .85rem var(--panel-inset); }
+#preview[open], #question-form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+dialog::backdrop { background: #0f0a05ce; }
+.preview-header, .preview-body, dialog footer { padding: .85rem var(--panel-inset); }
 .preview-body { overflow: auto; overscroll-behavior: contain; }
 .preview-header { border-bottom: 1px solid var(--line); }
 #preview footer { border-top: 1px solid var(--line); justify-content: space-between; }
+.poll-panel { border-top: 0; }
+.poll-panel button { flex: auto; }
+.poll-panel #ask { padding-inline: .85rem; }
+#live h2 { font: 1.25rem/1.25 'IBM Plex Sans Condensed', var(--reading); margin-bottom: .85rem; overflow-wrap: anywhere; }
+#history { margin-top: .85rem; }
+#history summary { color: var(--muted); font: 1rem var(--mono); cursor: pointer; padding-block: .45rem; }
+#past { display: grid; gap: .35rem; margin-top: .5rem; }
+#past button { text-align: left; justify-content: start; overflow-wrap: anywhere; }
+#picker { width: min(95vw, 32rem); }
+#question-form { max-height: 89dvh; }
+#preset {
+  display: block;
+  margin-top: .3rem;
+  width: 100%;
+  min-height: 3rem;
+  padding-inline: .4rem;
+  font: 1.08rem var(--mono);
+  border: 1px solid var(--line);
+  background: var(--input);
+  color: var(--amber);
+}
+#next-prompt { margin-block: 1.1rem .6rem; }
+#next-options { padding-left: 1.3rem; margin: .6rem 0 0; font: 1.15rem/1.4 'IBM Plex Sans Condensed', var(--reading); }
+#next-options li::marker { color: var(--amber); }
+#custom label { margin-top: .85rem; }
+#question-form footer { display: grid; gap: .65rem; border-top: 1px solid var(--line); }
 .task-title { margin-bottom: .85rem; overflow-wrap: anywhere; }
 .answer { border: 1px solid var(--line); background: var(--input); padding: .9rem; }
 .answer h3, .observation h3 { color: var(--amber); font: 1.15rem var(--mono); }

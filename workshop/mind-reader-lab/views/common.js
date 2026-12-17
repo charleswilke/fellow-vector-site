@@ -7,8 +7,8 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { body, timeout = 4500 } = {}) {
-  const options = { cache: 'no-store', signal: AbortSignal.timeout(timeout) };
+export async function api(path, { body, timeout = 4500, headers } = {}) {
+  const options = { cache: 'no-store', headers, signal: AbortSignal.timeout(timeout) };
   if (body !== undefined) {
     options.method = 'POST';
     options.headers = { 'Content-Type': 'application/json' };
