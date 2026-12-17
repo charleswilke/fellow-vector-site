@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c13">
+  <title>Join · Mind Reader Lab</title>
+  <link rel="stylesheet" href="/lab/lab.css">
+  <link rel="stylesheet" href="/lab/join.css">
+  <script type="module" src="/lab/join.js"></script>
+  <script type="module" src="/lab/button-sparks.js"></script>
+</head>
+<body>
+  <main class="join-shell">
+    <header class="page-heading join-heading">
+      <div class="wordmark-bar">
+        <svg class="lab-wordmark" role="img" aria-label="Fellow Vector" viewBox="18 38 590 140" width="590" height="140">
+          <defs>
+            <filter id="wordmark-recess">
+              <feDropShadow in="SourceGraphic" dx="0" dy="2.5" stdDeviation=".6" flood-color="#fff4d8" flood-opacity=".72" result="lower-rim" />
+              <feOffset in="SourceAlpha" dy="2" result="shifted-cut" />
+              <feComposite in="SourceAlpha" in2="shifted-cut" operator="out" result="upper-edge" />
+              <feFlood flood-color="#2e1c0d" flood-opacity=".44" result="shadow-color" />
+              <feComposite in="shadow-color" in2="upper-edge" operator="in" result="inner-shadow" />
+              <feMerge>
+                <feMergeNode in="lower-rim" />
+                <feMergeNode in="inner-shadow" />
+              </feMerge>
+            </filter>
+            <filter id="pen-contrast" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix" values=".9 0 0 0 0  0 .45 0 0 0  0 0 .48 0 0  0 0 0 1.35 0" />
+            </filter>
+          </defs>
+          <use href="/lab/assets/fellow-vector-wordmark.svg#fellow-vector-wordmark" x="18" y="38" width="590" height="140" filter="url(#wordmark-recess)" />
+        </svg>
+        <p class="tape-title">Mind Reader Lab</p>
+      </div>
+      <div class="question-heading" aria-live="polite">
+        <p class="brand" id="stage">Mind Reader Lab</p>
+        <h1 id="prompt" tabindex="-1">Connecting…</h1>
+        <p id="instructions"></p>
+      </div>
+    </header>
+
+    <p class="notice" id="session-status" role="status" hidden></p>
+    <a id="learn" class="button" href="https://fellowvector.com/services/" hidden>Explore AI workshops ↗</a>
+    <form id="access" class="panel" hidden>
+      <label class="join-access">
+        <span class="join-access-title">Workshop word</span>
+        <input name="word" autocapitalize="characters" autocomplete="off" spellcheck="false" autocorrect="off" maxlength="16" required>
+      </label>
+      <button class="primary" type="submit">Join</button>
+    </form>
+
+    <section id="room" hidden>
+      <form id="reaction" class="panel" hidden>
+        <fieldset id="choices" class="response-paper" aria-labelledby="prompt" aria-describedby="instructions"></fieldset>
+        <div class="notebook-cover">
+          <p id="vote-error" role="alert" class="error" hidden></p>
+          <button type="submit" class="primary spark-button" id="vote" disabled>Share my reaction</button>
+          <p>Only group totals appear on screen.</p>
+        </div>
+      </form>
+      <div id="voted" class="panel" hidden>
+        <span role="status">✓ Reaction received</span>
+        <button id="edit-vote">Change answer</button>
+      </div>
+      <p id="feedback" role="status" hidden></p>
+      <p id="stay">Keep this page open. The next question will appear here.</p>
+      <div id="extras">
+        <p id="follow-up"></p>
+        <button id="note" type="button">Add a note</button>
+        <button id="pair" type="button">Share an example</button>
+      </div>
+      <form id="join-form" class="panel" hidden>
+        <fieldset id="submission-fields">
+          <div class="response-paper">
+            <div class="form-heading">
+              <h2 id="editor-title">Add a note</h2>
+              <button type="button" id="cancel">Cancel</button>
+            </div>
+            <p id="draft-source" class="paper-rule" hidden></p>
+            <fieldset class="pair-fields" id="pair-fields" hidden disabled>
+              <label>
+                <span class="paper-rule">Task label (optional)</span>
+                <input name="taskLabel" maxlength="100" placeholder="e.g. Homepage intro for a locksmith">
+              </label>
+              <div class="pair output-fields">
+                <label>
+                  <span class="paper-rule">First answer or excerpt</span>
+                  <textarea name="bareOutput" rows="4" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+                </label>
+                <label>
+                  <span class="paper-rule">Answer with context or excerpt</span>
+                  <textarea name="richOutput" rows="4" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+                </label>
+              </div>
+              <p class="hint paper-rule" id="answer-limit">
+                <img class="pen-note pen-note-limit" src="/lab/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
+              </p>
+            </fieldset>
+            <label>
+              <span class="paper-rule"><span id="note-label"></span>
+                <img id="optional" hidden class="pen-note pen-note-optional" src="/lab/assets/optional-ink.webp" width="192" height="70" alt="Optional">
+              </span>
+              <textarea name="observation" rows="3" maxlength="180" required></textarea>
+              <span class="paper-rule">Up to 180 characters</span>
+            </label>
+          </div>
+          <div class="notebook-cover">
+            <picture class="privacy-tape">
+              <source media="(max-width: 44rem)" srcset="/lab/assets/embossed-privacy-tape-compact.webp">
+              <img src="/lab/assets/embossed-privacy-tape.webp" width="1500" height="77" alt="Remove names and personal details before sharing">
+            </picture>
+            <label class="checkbox">
+              <input type="checkbox" name="consent" required>
+              <span>I agree to share this with the room. My note may appear on the wall immediately.</span>
+            </label>
+            <p id="submit-error" class="error" role="alert" hidden></p>
+            <button class="primary spark-button" type="submit">Share observation</button>
+          </div>
+        </fieldset>
+      </form>
+
+    </section>
+  </main>
+  <canvas class="button-sparks" width="0" height="0" aria-hidden="true"></canvas>
+</body>
+</html>

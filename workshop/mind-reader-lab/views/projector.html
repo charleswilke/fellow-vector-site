@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c13">
+  <title>Projector · Mind Reader Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <link rel="stylesheet" href="/projector.css">
+  <script type="module" src="/projector.js"></script>
+</head>
+<body class="projector">
+  <main class="projector-shell">
+    <header id="projection-header" class="projection-header">
+      <div id="projection-title" hidden>
+        <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+        <h1 id="projector-task"></h1>
+        <p id="screen-detail"></p>
+      </div>
+      <div id="invitation" class="invitation" hidden>
+        <div class="invitation-masthead">
+          <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+          <p class="brand">Mind Reader Lab</p>
+        </div>
+        <div class="invitation-body">
+          <div class="join-ticket">
+            <img id="join-qr" alt="Scan once to join the workshop" width="160" height="160" hidden>
+            <span aria-hidden="true">Scan to join</span>
+          </div>
+          <div class="invitation-copy">
+            <p class="invite-heading" id="invite-heading">Join the conversation</p>
+            <a id="projector-join-url"></a>
+            <p id="scan-hint">Scan once. Stay connected.</p>
+            <p class="workshop-word" hidden>Workshop word <strong id="workshop-word"></strong></p>
+            <p id="join-count"></p>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section id="chart" aria-label="Reaction results" hidden></section>
+    <section id="wall" hidden aria-label="Observation wall"></section>
+    <div id="projected-pair" class="pair projected-pair" hidden>
+      <article class="answer">
+        <h2>Bare-bones output</h2>
+        <p id="projected-bare" class="answer-text"></p>
+      </article>
+      <article class="answer">
+        <h2>Context-rich output</h2>
+        <p id="projected-rich" class="answer-text"></p>
+      </article>
+    </div>
+    <section id="revealed" hidden><h2>What changed?</h2><p id="projected-note"></p></section>
+    <p class="projector-message" id="projector-message" role="status" hidden></p>
+  </main>
+</body>
+</html>

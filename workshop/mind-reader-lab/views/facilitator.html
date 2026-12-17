@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c13">
+  <title>Facilitator · Mind Reader Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <link rel="stylesheet" href="/controls.css">
+  <script type="module" src="/facilitator.js"></script>
+</head>
+<body>
+  <main class="facilitator-shell">
+    <header class="wordmark-bar">
+      <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+      <h1 class="tape-title">Lab remote</h1>
+    </header>
+
+    <section class="deck panel" aria-label="Projector controls">
+      <div class="screen-status">
+        <p class="brand">On screen</p>
+        <p id="projector-status" role="status">Connecting…</p>
+      </div>
+      <div class="modes">
+        <button id="join" disabled>Join</button>
+        <button id="results" disabled>Results</button>
+        <button id="wall" disabled>Wall</button>
+        <button id="clear" disabled>Blank</button>
+      </div>
+      <div id="example-tools" hidden>
+        <div id="pages" hidden>
+          <button id="previous" aria-label="Previous page">←</button>
+          <span id="page"></span>
+          <button id="next" aria-label="Next page">→</button>
+        </div>
+        <button id="reveal" hidden>Reveal observation</button>
+      </div>
+      <p id="facilitator-error" class="notice error" role="alert" hidden></p>
+    </section>
+
+    <section class="panel poll-panel" aria-label="Workshop questions">
+      <div id="live" hidden>
+        <p class="brand" id="live-count"></p>
+        <h2 id="live-prompt"></h2>
+      </div>
+      <div class="actions">
+        <button id="ask" class="primary" disabled>Launch a question</button>
+        <button id="end" hidden>End question</button>
+      </div>
+      <details id="history" hidden>
+        <summary>Previous results</summary>
+        <div id="past"></div>
+      </details>
+    </section>
+
+    <dialog id="picker" class="panel" aria-labelledby="picker-heading">
+      <form id="question-form">
+        <header class="preview-header">
+          <h2 id="picker-heading">Workshop questions</h2>
+          <button id="close-picker" type="button">Cancel</button>
+        </header>
+        <div class="preview-body">
+          <label>Choose a question
+            <select id="preset"></select>
+          </label>
+          <section id="question-preview">
+            <h3 id="next-prompt"></h3>
+            <p class="hint" id="pick-type"></p>
+            <ul id="next-options"></ul>
+          </section>
+          <fieldset id="custom" disabled hidden>
+            <label>Question
+              <input name="prompt" maxlength="96" required>
+            </label>
+            <label>Choices, one per line
+              <textarea name="options" rows="6" maxlength="320" required></textarea>
+              <span class="hint">2–8 choices, up to 38 characters each</span>
+            </label>
+            <label class="checkbox"><input type="checkbox" name="multiple">Allow multiple answers</label>
+          </fieldset>
+          <p id="picker-error" role="alert" class="error" hidden></p>
+        </div>
+        <footer>
+          <p class="hint" id="launch-hint"></p>
+          <button class="primary" id="launch">Launch question</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <section class="panel session-panel" aria-label="Session controls">
+      <div class="session-row">
+        <p id="session-status">Connecting…</p>
+        <button id="toggle-room" disabled>Open room</button>
+      </div>
+      <div id="room-tools" hidden>
+        <div class="actions">
+          <button id="toggle-lock">Lock room</button>
+          <button id="toggle-pause">Pause submissions</button>
+        </div>
+        <div id="backup" class="session-row">
+          <p>Workshop word<br><strong id="room-word"></strong></p>
+          <button id="toggle-word">Show word for 30s</button>
+        </div>
+      </div>
+      <label class="checkbox"><input type="checkbox" id="review" disabled>Review new observations before posting</label>
+      <div id="laptop-tools" hidden>
+        <div class="actions">
+          <a class="button" href="/projector" target="_blank" rel="noopener">Open projector ↗</a>
+          <button id="pair" disabled>Pair phone</button>
+          <button id="revoke" hidden>Disconnect phone</button>
+          <button id="seed" disabled>Load fictional example</button>
+        </div>
+        <p id="phone-status" class="hint"></p>
+        <div id="pairing" hidden>
+          <img id="pair-qr" width="210" height="210" alt="Private phone pairing code">
+          <p>Scan privately on the same Wi-Fi. This single-use code expires in two minutes. Pairing replaces any previous phone.</p>
+        </div>
+        <p id="invite-details" hidden><a id="join-link" target="_blank" rel="noopener"></a></p>
+      </div>
+    </section>
+
+    <section class="queue-panel" aria-labelledby="queue-heading">
+      <div class="queue-heading">
+        <h2 id="queue-heading">Contributions <span id="queue-count"></span></h2>
+        <span class="hint" id="wall-count"></span>
+      </div>
+      <div class="queue-filters" role="group" aria-label="Filter contributions">
+        <button id="all" aria-pressed="true">All</button>
+        <button id="examples" aria-pressed="false">Examples</button>
+      </div>
+      <p id="queue-empty" class="panel">Waiting for the lab…</p>
+      <ul class="queue-list" id="queue"></ul>
+    </section>
+    <button id="reset" class="danger" hidden disabled>Clear session data</button>
+    <dialog id="preview" class="panel" aria-labelledby="task-label">
+      <header class="preview-header">
+        <p class="brand">Private preview</p>
+        <button id="dismiss" autofocus>Close</button>
+      </header>
+      <section class="preview-body">
+        <h2 class="task-title" id="task-label"></h2>
+        <div id="preview-pair" class="pair">
+          <article class="answer">
+            <h3>Bare-bones output</h3>
+            <p id="bare-output" class="answer-text"></p>
+          </article>
+          <article class="answer">
+            <h3>Context-rich output</h3>
+            <p id="rich-output" class="answer-text"></p>
+          </article>
+        </div>
+        <div class="observation" id="observation-panel" hidden>
+          <h3>What changed?</h3>
+          <p id="observation" class="answer-text"></p>
+        </div>
+        <p id="preview-error" role="alert" class="error" hidden></p>
+      </section>
+      <footer class="actions">
+        <button id="show" class="primary" disabled>Show example</button>
+        <button id="remove" class="danger" hidden>Remove</button>
+      </footer>
+    </dialog>
+  </main>
+</body>
+</html>
