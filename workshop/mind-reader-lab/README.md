@@ -1,13 +1,13 @@
 # Mind Reader Lab
 
-Use a laptop as the projector and a phone as the remote for **AI Isn’t a Mind Reader**. This branch runs a standalone Node 24 rehearsal server. No install or site deployment is needed.
+Use a laptop as the projector and a phone as the remote for **AI Isn’t a Mind Reader**. The lab runs a standalone Node 24 rehearsal server. No install or site deployment is needed.
 
 ## Start with a phone
 
-Connect the laptop and phones to the same trusted private Wi-Fi. From the repository root on the `mind-reader-lab` branch, run
+Connect the laptop and phones to the same trusted private Wi-Fi. From the repository root, run
 
 ```sh
-node workshop/mind-reader-lab/server.mjs --wifi
+npm run lab
 ```
 
 The server finds a single private IPv4 address. If you have multiple adapters or a VPN, specify the Wi-Fi address, for example `LAB_LAN_IP=192.168.1.23 node workshop/mind-reader-lab/server.mjs`. You can also put `LAB_LAN_IP=192.168.1.23` in `workshop/mind-reader-lab/.env.local`. An explicit address enables network access even without the flag.
@@ -15,8 +15,14 @@ The server finds a single private IPv4 address. If you have multiple adapters or
 1. Before sharing your screen, open [Facilitator](http://127.0.0.1:3210/facilitator) on the laptop. Enter the facilitator key printed in the terminal.
 2. Choose **Pair phone** and scan the private QR with your own phone. It works once for two minutes. The laptop should confirm **Phone paired**. Pairing another phone replaces the previous one. Use **Disconnect phone** to revoke access. The remote expires after two hours or a server restart.
 3. Choose **Open projector** and enter the separate projector key. Share **only the projector window**. Keep the terminal and facilitator view private. The projector starts blank.
-4. Optionally check **Review new observations before posting**, then tap **Open submissions**. Ask attendees to scan the audience QR once and keep the page open. Anyone without a camera can enter the displayed address and code manually.
+4. Optionally check **Review new observations before posting**, then tap **Open room**. Ask attendees to scan once and keep that browser tab open. If someone types the displayed `/lab` address, give them the **Workshop word** on your remote or tap **Show word for 30s** to display it briefly.
 5. Tap **Launch a question**, preview the choices, then tap **Launch question**. Joined phones and the projector update automatically. People joining late see the current question.
+
+## Manage the room
+
+- **Lock room** hides the QR and blocks new arrivals. Everyone already in can keep participating. **Unlock room** issues a fresh QR and word. The QR rotates every two minutes with 20 seconds of overlap for scans in progress. Five wrong words in one minute pause word entry for the room. Scanning still works.
+- **Pause submissions** stops votes, notes and examples without removing anyone. Resume to continue. The connected count tracks browsers seen in the last 20 seconds. A sleeping phone can drop from the count and return with its pass.
+- **End room** stops the live question and revokes browser passes. Stored contributions and results stay available until cleared. The room also ends after 75 minutes or a restart. With the server running and no room open, `/lab` shows a standby page and waits for the next session.
 
 ## Run the polls
 
@@ -27,7 +33,7 @@ The server finds a single private IPv4 address. If you have multiple adapters or
 | Your experiment | What changed when you added context? | Pick any |
 | Closing | What will you do differently next time you use AI? | Pick any |
 
-**Next question** previews the following preset. Pick any other question from the menu or choose **Write my own**. Enter a prompt of up to 96 characters and 2–8 distinct choices of up to 38 characters each, one per line. Launching starts a fresh tally and ends voting on the previous question. **End question** stops voting and keeps the audience connected. Keep submissions open between questions. Closing them, restarting the server or reaching the 75-minute invitation limit requires a new invitation.
+**Next question** previews the following preset. Pick any other question from the menu or choose **Write my own**. Enter a prompt of up to 96 characters and 2–8 distinct choices of up to 38 characters each, one per line. Launching starts a fresh tally and ends voting on the previous question. **End question** stops voting and keeps the audience connected. Keep the room open between questions.
 
 Attendees choose an answer and tap **Share my reaction**. No typing or AI account is required. A browser cookie lets them change their answer without increasing the response count. Separate browsers count separately. Percentages use the number of responses as the denominator, so totals can exceed 100% on multi-select questions.
 
@@ -37,18 +43,24 @@ Attendees choose an answer and tap **Share my reaction**. No typing or AI accoun
 
 ## Run the discussion
 
-- **Join** shows the large audience QR and live contribution count. **Wall** displays up to four handwritten notes at once. More notes rotate every 12 seconds. Match the number on a note to the same number on the remote.
+- **Join** shows the large audience QR and connected browser count. **Wall** displays up to four handwritten notes at once. More notes rotate every 12 seconds. Match the number on a note to the same number on the remote.
 - Observations post automatically by default. Use **Hide from wall** or **Post to wall** at any time. Review mode holds new observations until you post them. Changing the setting leaves earlier decisions intact.
-- Tap **Examples** to filter out standalone observations. **Preview** opens both answers privately. **Show example** puts the answers side by side on the projector. Use the arrows to page through long answers. **Reveal observation** shows the contributor’s note beneath the answers, independently of its wall status. Tap **Wall** or **Results** to return. The audience QR stays up while submissions are open.
-- **Blank** hides everything while leaving submissions unchanged. **Close submissions** stops intake and removes the invitation. You can still discuss existing examples.
+- Tap **Examples** to filter out standalone observations. **Preview** opens both answers privately. **Show example** puts the answers side by side on the projector. Use the arrows to page through long answers. **Reveal observation** shows the contributor’s note beneath the answers, independently of its wall status. Tap **Wall** or **Results** to return. The audience QR stays up while joining is unlocked.
+- **Blank** hides everything while leaving submissions unchanged. **End room** stops intake and removes the invitation. You can still discuss existing examples.
 - The laptop can also load a fictional example or remove a contribution. **Clear session data** deletes the queue, questions and reactions, closes submissions, disconnects the phone, resets review mode and blanks the projector. The queue, wall selections and past results survive a restart until cleared. Stop the server with Ctrl+C.
 
 ## Rehearsal and limits
 
-Use fictional data. The local network listener uses HTTP. There is no public or cellular access. The facilitator and projector stay on the laptop. A paired phone can read submissions, moderate the wall and control the show. It cannot erase the queue or pair another phone. Test with a second device before a session because some venues block connections between devices.
+Use fictional data. The local network listener uses HTTP. The default setup has no public or cellular access. The facilitator and projector stay on the laptop. A paired phone can read submissions, moderate the wall and control the show. It cannot erase the queue or pair another phone. Test with a second device before a session because some venues block connections between devices.
 
 For a laptop-only rehearsal, omit `--wifi` and leave `LAB_LAN_IP` unset. Use the facilitator's join link on that computer. For an offline fallback use **Load fictional example**, then **Show example**. The fictional example follows the same wall rules as a contribution.
 
 Run the isolated tests with `node --test workshop/mind-reader-lab/lab.test.mjs`. They use a temporary database on loopback. To check the network setup, pair the phone, join from a different browser via the audience QR and launch two questions in a row. Check the same browser gets both. Submit a fictional example and confirm that the comparison stays private until shown. Confirm **Disconnect phone** returns the remote to the pairing instructions.
+
+## Optional hosted attendee address
+
+The workshop runs separately from the Astro build. A merge alone does not connect `fellowvector.com/lab`. For an HTTPS integration, route only `/lab` and `/lab/*` to the dedicated loopback listener at `127.0.0.1:3211` through a trusted reverse proxy. Preserve the path, query, browser Origin and cookies. Set the upstream Host to `127.0.0.1:3211`, bypass caching, and keep the staff and pairing listener on port 3210 private.
+
+Set `LAB_PUBLIC_ORIGIN=https://fellowvector.com` only when that route is available. This enables the attendee listener and changes the projected link and QR. Adjust `LAB_PUBLIC_PORT` if needed. The word is a convenience for a supervised room. Keep testing private and use fictional data.
 
 The QR encoder is the MIT-licensed [Project Nayuki v1.8.0 ES6 release](https://github.com/nayuki/QR-Code-generator/releases/tag/v1.8.0), bundled locally with an ES module export.

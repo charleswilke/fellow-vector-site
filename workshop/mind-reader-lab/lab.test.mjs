@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { Room } from './room.mjs';
 import { openStore } from './store.mjs';
 import { comparison } from './presentation.mjs';
 
@@ -45,20 +46,26 @@ test('paging preserves the full text, including unbroken words', () => {
   assert.equal(text.replace(/\s/g, ''), richOutput.replace(/\s/g, ''));
 });
 
-async function startLab(t) {
-  // Exercise the real HTTP routes without using .env.local or the rehearsal database.
-  const dir = tempFolder(t);
-  for (const file of ['example.mjs', 'questions.mjs', 'server.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
-    cpSync(new URL(file, import.meta.url), join(dir, file), { recursive: true });
-  }
+async function freePort() {
   const probe = createServer().listen(0, '127.0.0.1');
   await once(probe, 'listening');
   const { port } = probe.address();
   probe.close();
   await once(probe, 'close');
+  return port;
+}
+
+async function startLab(t, proxyPort) {
+  // Exercise the real HTTP routes without using .env.local or the rehearsal database.
+  const dir = tempFolder(t);
+  for (const file of ['example.mjs', 'questions.mjs', 'server.mjs', 'room.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
+    cpSync(new URL(file, import.meta.url), join(dir, file), { recursive: true });
+  }
+  const port = await freePort();
   const child = spawn(process.execPath, ['server.mjs'], {
     cwd: dir,
-    env: { ...process.env, LAB_PORT: String(port), LAB_LAN_IP: '' },
+    env: { ...process.env, LAB_PORT: String(port), LAB_LAN_IP: '',
+      LAB_PUBLIC_ORIGIN: proxyPort ? 'https://fellowvector.com' : '', LAB_PUBLIC_PORT: String(proxyPort) },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   t.after(async () => {
@@ -71,11 +78,11 @@ async function startLab(t) {
 
   const origin = `http://127.0.0.1:${port}`;
   const cookies = {};
-  async function request(path, { body, role, code, status = 200 } = {}) {
+  async function request(path, { body, role, status = 200 } = {}) {
     const headers = { origin, 'Content-Type': 'application/json' };
     if (role && cookies[role]) headers.cookie = cookies[role];
-    if (code) headers['X-Lab-Code'] = code;
-    const response = await fetch(origin + '/api/' + path, {
+    const prefix = path === 'join' || path === 'admit' ? '/lab/api/' : '/api/';
+    const response = await fetch(origin + prefix + path, {
       method: body ? 'POST' : 'GET', headers, body: JSON.stringify(body),
     });
     const cookie = response.headers.get('set-cookie');
@@ -105,10 +112,11 @@ test('live wall, review, private preview, reveal and reset', { timeout: 15000 },
   await act('pair', null, 409);
   assert.equal((await project()).mode, 'blank');
   await act('open');
-  const { invitation, mode } = await project();
+  const { mode } = await project();
+  await request('admit', { role: 'guest', body: { word: (await controls()).invitation.word } });
   assert.equal(mode, 'join');
   const submit = (fields, status = 201) => request('join', {
-    body: { code: invitation.code, consent: true, kind: 'note', ...fields }, status,
+    role: 'guest', body: { consent: true, kind: 'note', ...fields }, status,
   });
   await submit({ observation: 'test', consent: false }, 400);
   await submit({ observation: 'x'.repeat(181) }, 400);
@@ -152,7 +160,7 @@ test('live wall, review, private preview, reveal and reset', { timeout: 15000 },
   assert.equal((await project()).mode, 'blank');
 });
 
-test('one audience code follows multiple questions and keeps votes private', { timeout: 15000 }, async t => {
+test('one browser pass follows multiple questions and keeps votes private', { timeout: 15000 }, async t => {
   const request = await startLab(t);
   const act = (action, options = {}, status) =>
     request('facilitator', { role: 'facilitator', body: { action, ...options }, status });
@@ -161,15 +169,16 @@ test('one audience code follows multiple questions and keeps votes private', { t
   const first = { preset: 0, previousId: null };
   await act('launch', first, 409);
   await act('open');
-  const { code } = (await display()).invitation;
-  const join = role => request('join', { role, code });
+  const { word } = (await state()).invitation;
+  for (const role of ['alice', 'bob']) await request('admit', { role, body: { word } });
+  const join = role => request('join', { role });
   const vote = (role, roundId, picks, status = 201) =>
-    request('join', { role, body: { code, kind: 'reaction', roundId, picks }, status });
+    request('join', { role, body: { kind: 'reaction', roundId, picks }, status });
   assert.equal((await join('alice')).question, null);
   await request('facilitator', { role: 'alice', body: { action: 'launch', ...first }, status: 401 });
   await act('launch', first);
   await act('launch', first, 409);
-  assert.deepEqual(await request('join', { code: 'wrong' }), { open: true, joined: false });
+  assert.deepEqual(await request('join'), { open: true, locked: false, joined: false });
   const { question } = await join('bob');
   const id = question.id;
   assert.equal(question.multiple, false);
@@ -195,7 +204,7 @@ test('one audience code follows multiple questions and keeps votes private', { t
   const next = (await join('alice')).question;
   assert.notEqual(next.id, id);
   assert.equal(next.multiple, true);
-  assert.equal((await display()).invitation.code, code);
+  assert.equal((await display()).invitation.connected, 2);
   assert.equal((await display()).results.total, 0);
   await vote('alice', id, [0], 409);
   await vote('alice', next.id, [0, 0], 400);
@@ -204,8 +213,8 @@ test('one audience code follows multiple questions and keeps votes private', { t
   await vote('bob', next.id, [0, 3]);
   assert.deepEqual((await display()).results.counts.slice(0, 4), [2, 0, 1, 1]);
   await act('review');
-  const body = { code, kind: 'note', consent: true, observation: 'Draft', roundId: id };
-  await request('join', { body, status: 201 });
+  const body = { kind: 'note', consent: true, observation: 'Draft', roundId: id };
+  await request('join', { role: 'alice', body, status: 201 });
   const [draft] = (await state()).entries;
   await act('publish', { id: draft.id });
   assert.deepEqual((await display()).wall, []);
@@ -229,4 +238,82 @@ test('one audience code follows multiple questions and keeps votes private', { t
   await act('reset');
   assert.deepEqual((await state()).rounds, []);
   assert.deepEqual((await state()).entries, []);
+});
+
+test('rotation allows scans in flight, limits word guesses and ages out idle tabs', () => {
+  const room = new Room();
+  const { token, expiresAt } = room.currentTicket();
+  assert.notEqual(room.currentTicket(expiresAt).token, token);
+  assert.equal(room.acceptsTicket(token, expiresAt + 1000), true);
+  assert.equal(room.acceptsTicket(token, expiresAt + 20000), false);
+  for (let i = 0; i < 5; i++) assert.equal(room.checkWord('wrong', 0), false);
+  assert.equal(room.checkWord(room.word, 55000), 'limited');
+  assert.equal(room.checkWord(room.word, 60000), true);
+  const pass = room.admit();
+  assert.equal(room.connected(Date.now() + 30000), 0);
+  assert.equal(room.present(pass), true);
+  assert.equal(room.connected(), 1);
+});
+
+test('locking blocks newcomers, pausing blocks submissions and ending revokes passes', async t => {
+  const request = await startLab(t);
+  const act = action => request('facilitator', { role: 'facilitator', body: { action } });
+  const invite = async (role = 'facilitator') => (await request(role, { role })).invitation;
+  const note = status => request('join', { role: 'guest', status,
+    body: { kind: 'note', observation: 'Hello', consent: true } });
+  await act('open');
+  const { link, word } = await invite();
+  const ticket = new URL(link).hash.slice(1);
+  assert.equal((await invite('projector')).word, null);
+  assert.equal((await invite('projector')).link, undefined);
+  await act('showWord');
+  assert.equal((await invite('projector')).word, word);
+  await act('hideWord');
+  assert.equal((await invite('projector')).word, null);
+  await request('admit', { role: 'guest', body: { ticket } });
+  await request('admit', { role: 'guest', body: { ticket } });
+  assert.equal((await invite()).connected, 1);
+  await act('lock');
+  assert.equal((await invite()).url, null);
+  await request('admit', { body: { ticket }, status: 403 });
+  await request('admit', { body: { word }, status: 403 });
+  await note(201);
+  await act('pause');
+  await note(409);
+  await act('unlock');
+  assert.notEqual((await invite()).word, word);
+  await request('admit', { body: { ticket }, status: 403 });
+  await request('admit', { body: { word: (await invite()).word.toLowerCase() }, role: 'late' });
+  assert.equal((await request('join', { role: 'late' })).paused, true);
+  await act('resume');
+  await note(201);
+  await act('close');
+  await note(409);
+  await act('open');
+  await note(403);
+  assert.equal((await invite()).connected, 0);
+});
+
+test('optional HTTPS proxy serves only the attendee routes', async t => {
+  const port = await freePort();
+  const request = await startLab(t, port);
+  const target = 'http://127.0.0.1:' + port;
+  const origin = 'https://fellowvector.com';
+  await request('facilitator', { role: 'facilitator', body: { action: 'open' } });
+  const { invitation } = await request('facilitator', { role: 'facilitator' });
+  assert.equal(invitation.url, origin + '/lab');
+  for (const path of ['/lab', '/lab/', '/lab/join.js', '/lab/api/join']) {
+    assert.equal((await fetch(target + path)).status, 200);
+  }
+  for (const path of ['/', '/api/facilitator', '/lab/api/remote', '/lab/remote', '/lab/projector', '/lab/facilitator.js']) {
+    assert.equal((await fetch(target + path)).status, 404);
+  }
+  const admit = from => fetch(target + '/lab/api/admit', {
+    method: 'POST', headers: { origin: from, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ word: invitation.word }),
+  });
+  assert.equal((await admit(target)).status, 403);
+  const response = await admit(origin);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('set-cookie'), /HttpOnly; SameSite=Strict; Path=\/lab; Secure/);
 });

@@ -90,7 +90,17 @@
     <section class="panel session-panel" aria-label="Session controls">
       <div class="session-row">
         <p id="session-status">Connecting…</p>
-        <button id="toggle-submissions" disabled>Open submissions</button>
+        <button id="toggle-room" disabled>Open room</button>
+      </div>
+      <div id="room-tools" hidden>
+        <div class="actions">
+          <button id="toggle-lock">Lock room</button>
+          <button id="toggle-pause">Pause submissions</button>
+        </div>
+        <div id="backup" class="session-row">
+          <p>Workshop word<br><strong id="room-word"></strong></p>
+          <button id="toggle-word">Show word for 30s</button>
+        </div>
       </div>
       <label class="checkbox"><input type="checkbox" id="review" disabled>Review new observations before posting</label>
       <div id="laptop-tools" hidden>
@@ -105,7 +115,7 @@
           <img id="pair-qr" width="210" height="210" alt="Private phone pairing code">
           <p>Scan privately on the same Wi-Fi. This single-use code expires in two minutes. Pairing replaces any previous phone.</p>
         </div>
-        <p id="invite-details" hidden><a id="join-link" target="_blank" rel="noopener"></a> · Code <strong id="join-code"></strong></p>
+        <p id="invite-details" hidden><a id="join-link" target="_blank" rel="noopener"></a></p>
       </div>
     </section>
 

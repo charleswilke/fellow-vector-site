@@ -63,7 +63,7 @@ export function questionControls(act) {
     byId('ask').textContent = live ? 'Next question' : 'Launch a question';
     byId('end').hidden = !live;
     if (live) {
-      byId('live-count').textContent = `● Live · ${live.total} response${live.total === 1 ? '' : 's'}`;
+      byId('live-count').textContent = `${invitation?.paused ? 'Paused' : '● Live'} · ${live.total} response${live.total === 1 ? '' : 's'}`;
       byId('live-prompt').textContent = live.prompt;
     }
     byId('launch-hint').textContent = live

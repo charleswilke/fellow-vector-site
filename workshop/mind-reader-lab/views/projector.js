@@ -8,7 +8,7 @@ const chart = byId('chart');
 const invite = byId('invitation');
 const qr = byId('join-qr');
 const url = byId('projector-join-url');
-const code = byId('projector-join-code');
+const word = byId('workshop-word');
 const status = byId('projector-message');
 
 let revision = 0;
@@ -17,23 +17,21 @@ let wallPage = 0;
 let rotateAt = 0;
 let latestId;
 
-function renderInvitation(invitation, presenting, count) {
-  invite.hidden = !invitation || (presenting && !invitation.qrUrl);
-  if (!invitation) {
-    qr.hidden = true;
-    qr.removeAttribute('src');
-    url.removeAttribute('href');
-    url.textContent = code.textContent = '';
-    return;
-  }
-  url.href = `${invitation.url}#${invitation.code}`;
-  url.textContent = invitation.url;
-  code.textContent = invitation.code;
-  byId('join-count').textContent = count;
-  qr.hidden = !invitation.qrUrl;
-  if (invitation.qrUrl && qr.getAttribute('src') !== invitation.qrUrl) {
-    qr.src = invitation.qrUrl;
-  }
+function renderInvitation(invitation, presenting) {
+  invite.hidden = !invitation || (presenting && invitation.locked);
+  qr.hidden = !invitation?.qrUrl;
+  if (qr.hidden) qr.removeAttribute('src');
+  else if (qr.getAttribute('src') !== invitation.qrUrl) qr.src = invitation.qrUrl;
+  url.hidden = !invitation?.url;
+  if (url.hidden) url.removeAttribute('href');
+  else url.href = invitation.url;
+  url.textContent = invitation?.url?.split('://')[1] ?? '';
+  word.parentElement.hidden = !invitation?.word;
+  word.textContent = invitation?.word ?? '';
+  byId('scan-hint').hidden = qr.hidden || Boolean(invitation?.word);
+  byId('invite-heading').textContent = invitation?.locked ? 'Room locked' : 'Join the conversation';
+  byId('join-count').textContent = invitation
+    ? `${invitation.connected} connected${invitation.paused ? ' · Submissions paused' : ''}` : '';
 }
 
 // Notes fit independently. Choices and paired answers each share a reading size.
@@ -127,13 +125,13 @@ function render(data) {
   renderChart(results);
   byId('revealed').hidden = !entry?.observation;
   header.classList.toggle('presenting', presenting);
-  renderInvitation(invitation, presenting, total);
+  renderInvitation(invitation, presenting);
   byId('projector-task').textContent = entry?.taskLabel ?? results?.prompt ?? 'What did you notice?';
   byId('screen-detail').textContent = entry
     ? (entry.pageCount > 1 ? `Page ${entry.page + 1} / ${entry.pageCount}` : '')
-    : `${invitation ? '● LIVE' : 'Submissions closed'} · ${total}${pages > 1 ? ` · Wall ${wallPage + 1} / ${pages}` : ''}`;
+    : `${invitation?.paused ? 'Paused' : invitation ? '● LIVE' : 'Room closed'} · ${total}${pages > 1 ? ` · Wall ${wallPage + 1} / ${pages}` : ''}`;
   if (results) {
-    const state = results.live ? '● LIVE' : 'Final results';
+    const state = !results.live ? 'Final results' : results.paused ? 'Paused' : '● LIVE';
     const type = results.multiple ? 'Multiple choices allowed' : 'One choice';
     byId('screen-detail').textContent =
       `${state} · ${results.total} response${results.total === 1 ? '' : 's'} · ${type}`;
@@ -141,7 +139,7 @@ function render(data) {
   byId('projected-bare').textContent = entry ? entry.bareOutput || '—' : '';
   byId('projected-rich').textContent = entry ? entry.richOutput || '—' : '';
   byId('projected-note').textContent = entry?.observation ?? '';
-  if (!wall.hidden) renderWall(notes, Boolean(invitation), pageSize);
+  if (!wall.hidden) renderWall(notes, Boolean(invitation && !invitation.paused), pageSize);
   else wall.replaceChildren();
   fitText();
   document.fonts.ready.then(fitText);

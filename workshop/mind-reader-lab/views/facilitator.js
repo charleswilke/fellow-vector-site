@@ -26,7 +26,7 @@ function controls() {
   const { screen, lanEnabled, invitation } = state;
   byId('pair').disabled = !lanEnabled;
   byId('join').disabled = !invitation;
-  byId('ask').disabled = byId('launch').disabled = !invitation;
+  byId('ask').disabled = byId('launch').disabled = !invitation || invitation.paused;
   byId('results').disabled = !state.rounds.length;
   byId('previous').disabled = screen.page === 0;
   byId('next').disabled = screen.page === screen.pageCount - 1;
@@ -36,15 +36,13 @@ function controls() {
 
 function renderLaptop() {
   const { invitation, paired, pairingExpires, lanEnabled } = state;
-  byId('invite-details').hidden = !invitation;
-  if (invitation) {
-    const link = byId('join-link');
-    link.href = `${invitation.url}#${invitation.code}`;
-    link.textContent = invitation.url;
-    byId('join-code').textContent = invitation.code;
-  }
+  const link = byId('join-link');
+  byId('invite-details').hidden = !invitation?.link;
+  if (invitation?.link) link.href = invitation.link;
+  else link.removeAttribute('href');
+  link.textContent = invitation?.url ?? '';
   byId('phone-status').textContent = !lanEnabled
-    ? 'This computer only. Set LAB_LAN_IP in .env.local and restart to enable the phone and audience QR codes.'
+    ? 'Restart with --wifi to enable phone pairing.'
     : paired ? 'Phone paired' : 'Pair privately before sharing the projector window.';
   byId('revoke').hidden = !paired && !pairingExpires;
   byId('revoke').textContent = paired ? 'Disconnect phone' : 'Cancel pairing';
@@ -72,8 +70,16 @@ function renderScreen() {
   byId('reveal').textContent = revealed ? 'Hide observation' : 'Reveal observation';
   byId('pages').hidden = !(pageCount > 1);
   byId('page').textContent = pageCount ? `${page + 1} / ${pageCount}` : '';
-  byId('session-status').textContent = invitation ? `Open until ${time.format(invitation.expiresAt)}` : 'Submissions closed';
-  byId('toggle-submissions').textContent = invitation ? 'Close submissions' : 'Open submissions';
+  byId('session-status').textContent = invitation
+    ? `${invitation.connected} connected\n${invitation.locked ? 'Locked' : 'Open'} · Ends ${time.format(invitation.expiresAt)}`
+    : 'Room closed';
+  byId('toggle-room').textContent = invitation ? 'End room' : 'Open room';
+  byId('room-tools').hidden = !invitation;
+  byId('toggle-lock').textContent = invitation?.locked ? 'Unlock room' : 'Lock room';
+  byId('toggle-pause').textContent = invitation?.paused ? 'Resume submissions' : 'Pause submissions';
+  byId('backup').hidden = !invitation?.word;
+  byId('room-word').textContent = invitation?.word ?? '';
+  byId('toggle-word').textContent = invitation?.showing ? 'Hide word' : 'Show word for 30s';
   byId('review').checked = reviewFirst;
 }
 
@@ -211,7 +217,13 @@ for (const filter of ['all', 'examples']) {
   });
 }
 byId('review').addEventListener('change', event => act(event.target.checked ? 'review' : 'auto'));
-byId('toggle-submissions').addEventListener('click', () => act(state.invitation ? 'close' : 'open'));
+byId('toggle-room').addEventListener('click', () => {
+  if (!state.invitation) act('open');
+  else if (confirm('End the room? Everyone will need to join again. Saved contributions and results will stay here.')) act('close');
+});
+byId('toggle-lock').addEventListener('click', () => act(state.invitation.locked ? 'unlock' : 'lock'));
+byId('toggle-pause').addEventListener('click', () => act(state.invitation.paused ? 'resume' : 'pause'));
+byId('toggle-word').addEventListener('click', () => act(state.invitation.showing ? 'hideWord' : 'showWord'));
 byId('reveal').addEventListener('click', () => act(state.screen.revealed ? 'conceal' : 'reveal', state.screen.id));
 byId('previous').addEventListener('click', () => act('page', state.screen.id, { page: state.screen.page - 1 }));
 byId('next').addEventListener('click', () => act('page', state.screen.id, { page: state.screen.page + 1 }));

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#241c13">
   <title>Join · Mind Reader Lab</title>
-  <link rel="stylesheet" href="/lab.css">
-  <link rel="stylesheet" href="/join.css">
-  <script type="module" src="/join.js"></script>
-  <script type="module" src="/button-sparks.js"></script>
+  <link rel="stylesheet" href="/lab/lab.css">
+  <link rel="stylesheet" href="/lab/join.css">
+  <script type="module" src="/lab/join.js"></script>
+  <script type="module" src="/lab/button-sparks.js"></script>
 </head>
 <body>
   <main class="join-shell">
@@ -31,7 +31,7 @@
               <feColorMatrix type="matrix" values=".9 0 0 0 0  0 .45 0 0 0  0 0 .48 0 0  0 0 0 1.35 0" />
             </filter>
           </defs>
-          <use href="/assets/fellow-vector-wordmark.svg#fellow-vector-wordmark" x="18" y="38" width="590" height="140" filter="url(#wordmark-recess)" />
+          <use href="/lab/assets/fellow-vector-wordmark.svg#fellow-vector-wordmark" x="18" y="38" width="590" height="140" filter="url(#wordmark-recess)" />
         </svg>
         <p class="tape-title">Mind Reader Lab</p>
       </div>
@@ -43,10 +43,11 @@
     </header>
 
     <p class="notice" id="session-status" role="status" hidden></p>
+    <a id="learn" class="button" href="https://fellowvector.com/services/" hidden>Explore AI workshops ↗</a>
     <form id="access" class="panel" hidden>
       <label class="join-access">
-        <span class="join-access-title">Join code</span>
-        <input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{8}" maxlength="8" required>
+        <span class="join-access-title">Workshop word</span>
+        <input name="word" autocapitalize="characters" autocomplete="off" spellcheck="false" autocorrect="off" maxlength="16" required>
       </label>
       <button class="primary" type="submit">Join</button>
     </form>
@@ -95,12 +96,12 @@
                 </label>
               </div>
               <p class="hint paper-rule" id="answer-limit">
-                <img class="pen-note pen-note-limit" src="/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
+                <img class="pen-note pen-note-limit" src="/lab/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
               </p>
             </fieldset>
             <label>
               <span class="paper-rule"><span id="note-label"></span>
-                <img id="optional" hidden class="pen-note pen-note-optional" src="/assets/optional-ink.webp" width="192" height="70" alt="Optional">
+                <img id="optional" hidden class="pen-note pen-note-optional" src="/lab/assets/optional-ink.webp" width="192" height="70" alt="Optional">
               </span>
               <textarea name="observation" rows="3" maxlength="180" required></textarea>
               <span class="paper-rule">Up to 180 characters</span>
@@ -108,8 +109,8 @@
           </div>
           <div class="notebook-cover">
             <picture class="privacy-tape">
-              <source media="(max-width: 44rem)" srcset="/assets/embossed-privacy-tape-compact.webp">
-              <img src="/assets/embossed-privacy-tape.webp" width="1500" height="77" alt="Remove names and personal details before sharing">
+              <source media="(max-width: 44rem)" srcset="/lab/assets/embossed-privacy-tape-compact.webp">
+              <img src="/lab/assets/embossed-privacy-tape.webp" width="1500" height="77" alt="Remove names and personal details before sharing">
             </picture>
             <label class="checkbox">
               <input type="checkbox" name="consent" required>

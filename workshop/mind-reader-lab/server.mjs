@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { fictionalExample } from './example.mjs';
 import { questions, customQuestion, validResponse } from './questions.mjs';
 import { comparison } from './presentation.mjs';
+import { Room } from './room.mjs';
 import { openStore } from './store.mjs';
 import { QrCode } from './vendor/qrcodegen.mjs';
 
 const LOCAL_HOST = '127.0.0.1';
-const JOIN_DURATION = 75 * 60 * 1000;
 const MAX_BODY_BYTES = 48 * 1024;
 const envFile = new URL('./.env.local', import.meta.url);
 if (existsSync(envFile)) process.loadEnvFile(fileURLToPath(envFile));
@@ -34,7 +34,14 @@ function privateAddress() {
 
 const lanHost = privateAddress();
 
-const joinUrl = `http://${lanHost ?? LOCAL_HOST}:${port}/join`;
+// Optional TLS proxy target. Only the /lab attendee surface can reach this listener.
+const publicOrigin = process.env.LAB_PUBLIC_ORIGIN;
+const publicPort = Number(process.env.LAB_PUBLIC_PORT ?? 3211);
+if (publicOrigin && (new URL(publicOrigin).origin !== publicOrigin || !publicOrigin.startsWith('https://') ||
+    !Number.isInteger(publicPort) || publicPort < 1 || publicPort > 65535 || publicPort === port)) {
+  throw new Error('Use an HTTPS origin without a path and a separate LAB_PUBLIC_PORT.');
+}
+const joinUrl = `${publicOrigin || `http://${lanHost ?? LOCAL_HOST}:${port}`}/lab`;
 const roles = Object.fromEntries(['facilitator', 'projector'].map(role => [role, {
   code: randomBytes(12).toString('base64url'),
   token: randomBytes(32).toString('base64url'),
@@ -48,7 +55,7 @@ const types = {
   woff2: 'font/woff2',
 };
 const attendeeFiles = [
-  ['/join', 'join.html'],
+  ['/lab', 'join.html'],
   ['/common.js', 'common.js'],
   ['/join.js', 'join.js'],
   ['/join.css', 'join.css'],
@@ -91,10 +98,12 @@ const files = new Map([
 }]));
 const signIn = readFileSync(new URL('./views/sign-in.html', import.meta.url), 'utf8');
 const pairPage = readFileSync(new URL('./views/remote.html', import.meta.url));
+const audienceFiles = new Set(attendeeFiles.map(([route]) => route));
 const lanFiles = new Set([...attendeeFiles, ...remoteFiles].map(([route]) => route));
 
 let store;
 let invitation;
+let lastWord;
 let live = null;
 let pairing;
 let phone;
@@ -145,15 +154,11 @@ function activeInvitation() {
   return invitation;
 }
 
-function openSubmissions() {
-  const code = String(randomInt(10_000_000, 100_000_000));
-  invitation = {
-    code,
-    expiresAt: Date.now() + JOIN_DURATION,
-    rounds: new Set(),
-    url: joinUrl,
-    qr: lanHost ? qrSvg(`${joinUrl}#${code}`, { ticket: true }) : null,
-  };
+function audienceTicket() {
+  const ticket = activeInvitation()?.currentTicket();
+  if (!ticket || !(lanHost || publicOrigin)) return null;
+  ticket.svg ??= qrSvg(`${joinUrl}#${ticket.token}`, { ticket: true });
+  return ticket;
 }
 
 // The audience ticket uses rounded ink dots. Keep the three finder patterns
@@ -196,14 +201,21 @@ function qrSvg(url, { ticket = false } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${modules}"/></svg>`;
 }
 
-function inviteDetails() {
+function inviteDetails(staff = false) {
   const invite = activeInvitation();
   if (!invite) return null;
+  const ticket = audienceTicket();
+  const showing = !invite.locked && invite.showUntil > Date.now();
   return {
-    code: invite.code,
     expiresAt: invite.expiresAt,
-    url: invite.url,
-    qrUrl: invite.qr ? `/api/projector/qr?v=${invite.expiresAt}` : null,
+    locked: invite.locked,
+    paused: invite.paused,
+    connected: invite.connected(),
+    showing,
+    word: !invite.locked && (staff || showing) ? invite.word : null,
+    url: invite.locked ? null : joinUrl,
+    link: staff && !invite.locked ? `${joinUrl}#${invite.currentTicket().token}` : undefined,
+    qrUrl: ticket ? `/api/projector/qr?v=${ticket.expiresAt}` : null,
   };
 }
 
@@ -270,30 +282,43 @@ function voterId(token, roundId) {
   return createHash('sha256').update(`${roundId}:${token}`).digest('hex');
 }
 
-function joinState(request, response) {
+function admit(request, response, data, secure) {
   const invite = activeInvitation();
-  if (!invite || !matches(request.headers['x-lab-code'], invite.code)) {
-    return { open: Boolean(invite), joined: false };
+  if (!invite) throw new RequestError(409, 'No workshop is in session.');
+  if (invite.present(cookie(request, 'guest'))) return;
+  if (invite.locked) throw new RequestError(403, 'The room is locked.');
+  if (data.ticket !== undefined) {
+    if (!invite.acceptsTicket(data.ticket)) throw new RequestError(403, 'Scan the current ticket or enter the workshop word.');
+  } else {
+    const valid = invite.checkWord(data.word);
+    if (valid === 'limited') throw new RequestError(429, 'Try again in a minute or scan the ticket.');
+    if (!valid) throw new RequestError(403, 'Check the workshop word and try again.');
   }
-  let token = cookie(request, 'voter');
-  if (!token) {
-    token = randomBytes(24).toString('base64url');
-    response.setHeader('Set-Cookie', `mind_reader_voter=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=7200`);
+  const remaining = Math.ceil((invite.expiresAt - Date.now()) / 1000);
+  const flags = secure ? 'Path=/lab; Secure' : 'Path=/lab';
+  response.setHeader('Set-Cookie', `mind_reader_guest=${invite.admit()}; HttpOnly; SameSite=Strict; ${flags}; Max-Age=${remaining}`);
+}
+
+function joinState(request) {
+  const invite = activeInvitation();
+  const token = cookie(request, 'guest');
+  if (!invite?.present(token)) {
+    return { open: Boolean(invite), locked: Boolean(invite?.locked), joined: false };
   }
   return {
-    open: true, joined: true, question: live,
+    open: true, joined: true, paused: invite.paused, question: live,
     picks: live ? store.picks(live.id, voterId(token, live.id)) : null,
   };
 }
 
 function submit(data, request) {
   const invite = activeInvitation();
-  if (!invite) throw new RequestError(409, 'Submissions are closed.');
-  if (!matches(data.code, invite.code)) throw new RequestError(403, 'Enter the current join code.');
+  if (!invite) throw new RequestError(409, 'The workshop has ended.');
+  const token = cookie(request, 'guest');
+  if (!invite.present(token)) throw new RequestError(403, 'Join the room to participate.');
+  if (invite.paused) throw new RequestError(409, 'Submissions are paused.');
   if (data.kind === 'reaction') {
     if (!live || data.roundId !== live.id) throw new RequestError(409, 'This question has ended.');
-    const token = cookie(request, 'voter');
-    if (!token) throw new RequestError(403, 'Allow cookies and rejoin to respond.');
     if (!validResponse(live, data.picks)) throw new RequestError(400, 'Choose a valid response.');
     store.vote(live.id, voterId(token, live.id), data.picks);
     return;
@@ -321,20 +346,42 @@ function validId(id) {
 }
 
 function facilitatorAction({ action, id, page, question, preset, previousId }, remote) {
-  const phoneActions = ['open', 'close', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear', 'launch', 'end', 'results'];
+  const phoneActions = ['open', 'close', 'lock', 'unlock', 'pause', 'resume', 'showWord', 'hideWord', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear', 'launch', 'end', 'results'];
   if (remote && !phoneActions.includes(action)) {
     throw new RequestError(403, 'Use the laptop for this action.');
   }
   switch (action) {
     case 'open':
       if (!activeInvitation()) {
-        openSubmissions();
+        invitation = new Room(lastWord);
+        lastWord = invitation.word;
         if (screen.mode === 'blank') screen = { mode: 'join' };
       }
       break;
+    case 'lock':
+    case 'unlock':
+    case 'pause':
+    case 'resume':
+    case 'showWord':
+    case 'hideWord': {
+      const room = activeInvitation();
+      if (!room) throw new RequestError(409, 'Open the room first.');
+      if (action === 'lock') room.lock();
+      if (action === 'unlock' && room.locked) {
+        room.unlock();
+        lastWord = room.word;
+      }
+      if (action === 'pause' || action === 'resume') room.paused = action === 'pause';
+      if (action === 'showWord' && !room.locked) {
+        room.showUntil = Date.now() + 30_000;
+        if (screen.mode === 'blank') screen = { mode: 'join' };
+      }
+      if (action === 'hideWord') room.showUntil = 0;
+      break;
+    }
     case 'launch': {
       const invite = activeInvitation();
-      if (!invite) throw new RequestError(409, 'Open submissions first.');
+      if (!invite || invite.paused) throw new RequestError(409, 'Open the room and resume submissions first.');
       if (previousId !== (live?.id ?? null)) throw new RequestError(409, 'The live question changed. Please try again.');
       const next = Number.isInteger(preset) ? questions[preset] : customQuestion(question ?? {});
       if (!next) throw new RequestError(400, 'Enter a question and 2–8 different choices of up to 38 characters each.');
@@ -404,7 +451,7 @@ function facilitatorAction({ action, id, page, question, preset, previousId }, r
       }
       break;
     case 'join':
-      if (!activeInvitation()) throw new RequestError(409, 'Open submissions first.');
+      if (!activeInvitation()) throw new RequestError(409, 'Open the room first.');
       screen = { mode: 'join' };
       break;
     case 'wall':
@@ -450,7 +497,7 @@ function controls(request, response, path, remote, data) {
     return respond(response, 200, entry);
   }
   return respond(response, 200, {
-    entries: store.list(), screen: currentScreen(), invitation: inviteDetails(), reviewFirst,
+    entries: store.list(), screen: currentScreen(), invitation: inviteDetails(true), reviewFirst,
     questions, liveId: live?.id ?? null, rounds: store.rounds(),
     lanEnabled: Boolean(lanHost),
     paired: activePhone(),
@@ -458,25 +505,35 @@ function controls(request, response, path, remote, data) {
   });
 }
 
-async function handle(request, response, host, lan) {
-  const authority = new URL(`http://${host}:${port}`).host;
+async function handle(request, response, authority, lan, external) {
   if (request.headers.host !== authority) throw new RequestError(403, 'Use the lab’s local address.');
   const path = request.url.split('?')[0];
   const { method } = request;
-  if (method === 'POST' && request.headers.origin !== `http://${authority}`) {
+  if (method === 'POST' && request.headers.origin !== (external ? publicOrigin : `http://${authority}`)) {
     throw new RequestError(403, 'Open the lab directly to continue.');
   }
 
-  if (method === 'GET' && path === '/api/join') {
-    return respond(response, 200, joinState(request, response));
+  if (method === 'GET' && (path === '/lab' || path.startsWith('/lab/'))) {
+    const asset = path === '/lab/' || path === '/lab' ? '/lab' : path.slice('/lab'.length);
+    if (asset === '/api/join') return respond(response, 200, joinState(request));
+    if (audienceFiles.has(asset)) {
+      const file = files.get(asset);
+      return respond(response, 200, file.content, file.type);
+    }
   }
-  if (method === 'POST' && path === '/api/join') {
+  if (method === 'POST' && path === '/lab/api/admit') {
+    admit(request, response, await readJson(request), external);
+    return respond(response, 200, { ok: true });
+  }
+  if (method === 'POST' && path === '/lab/api/join') {
     submit(await readJson(request), request);
     return respond(response, 201, { ok: true });
   }
 
-  if (method === 'GET' && path === '/') {
-    response.setHeader('Location', lan ? '/join' : '/facilitator');
+  if (external) throw new RequestError(404, 'Page not found.');
+
+  if (method === 'GET' && (path === '/' || path === '/join')) {
+    response.setHeader('Location', lan || path === '/join' ? '/lab' : '/facilitator');
     return respond(response, 302, '');
   }
   if (method === 'GET' && (path === '/pair' || (path === '/remote' && !hasRole(request, 'remote')))) {
@@ -516,7 +573,7 @@ async function handle(request, response, host, lan) {
   if (method === 'GET' && (path === '/api/projector' || path === '/api/projector/qr')) {
     requireRole(request, 'projector');
     if (path.endsWith('/qr')) {
-      const qr = activeInvitation()?.qr;
+      const qr = audienceTicket()?.svg;
       if (!qr) throw new RequestError(404, 'The invitation is unavailable.');
       return respond(response, 200, qr, 'image/svg+xml');
     }
@@ -526,7 +583,7 @@ async function handle(request, response, host, lan) {
       mode,
       entry: mode === 'example' ? screen.project() : null,
       wall: mode === 'wall' || mode === 'results' ? store.wall(roundId) : [],
-      results: mode === 'results' ? { ...store.results(roundId), live: roundId === live?.id } : null,
+      results: mode === 'results' ? { ...store.results(roundId), live: roundId === live?.id, paused: Boolean(invite?.paused) } : null,
       count: mode === 'blank' ? 0 : store.count(),
       invitation: mode === 'blank' ? null : invite,
     });
@@ -534,11 +591,13 @@ async function handle(request, response, host, lan) {
   throw new RequestError(404, 'Page not found.');
 }
 
-async function listen(host, lan = false) {
+async function listen(host, lan = false, external = false) {
+  const targetPort = external ? publicPort : port;
+  const authority = new URL(`http://${host}:${targetPort}`).host;
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (request, response) => {
     if (!store) return respond(response, 503, { error: 'The lab is starting.' });
 
-    handle(request, response, host, lan).catch(error => {
+    handle(request, response, authority, lan, external).catch(error => {
       if (response.destroyed) return;
       if (error instanceof RequestError) {
         if (!request.complete) response.setHeader('Connection', 'close');
@@ -549,14 +608,15 @@ async function listen(host, lan = false) {
       }
     });
   });
-  server.listen(port, host);
+  server.listen(targetPort, host);
   await once(server, 'listening');
   return server;
 }
 
 const localServer = await listen(LOCAL_HOST);
-let lanServer;
+let lanServer, publicServer;
 try {
+  if (publicOrigin) publicServer = await listen(LOCAL_HOST, false, true);
   if (lanHost) lanServer = await listen(lanHost, true);
   const dataDir = new URL('./.local/', import.meta.url);
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
@@ -564,6 +624,7 @@ try {
 } catch (error) {
   localServer.close();
   lanServer?.close();
+  publicServer?.close();
   throw error;
 }
 

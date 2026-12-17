@@ -17,7 +17,8 @@
   align-items: center;
   gap: .6rem;
 }
-#access { padding: 1rem; justify-content: center; }
+#learn { margin-top: 1rem; }
+#access { flex-wrap: wrap; padding: 1rem; justify-content: center; }
 #choices { padding-block: .85rem; gap: .4rem; }
 #choices label {
   display: flex;

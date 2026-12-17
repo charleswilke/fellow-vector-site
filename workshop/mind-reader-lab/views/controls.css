@@ -31,8 +31,12 @@
 #pages { font-family: var(--mono); }
 #reveal { flex: auto; color: var(--amber); }
 .session-panel .checkbox { margin-top: .8rem; font-family: var(--mono); }
-#session-status { font: .95rem/1.25 var(--mono); text-wrap: balance; }
+#session-status { white-space: pre-line; font: .95rem/1.25 var(--mono); text-wrap: balance; }
 .session-row button { flex: none; padding-inline: .6rem; }
+#room-tools .actions { margin-block: .7rem; }
+#room-tools .actions button { flex: auto; padding-inline: .4rem; }
+#backup { padding: .6rem .5rem; background: var(--input); font: .95rem/1.2 var(--mono); flex-wrap: wrap; }
+#room-word { color: var(--amber); letter-spacing: .08em; font-size: 1.22rem; }
 #laptop-tools { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
 #laptop-tools p { margin-top: .65rem; }
 #pairing { margin-top: .85rem; max-width: 37rem; gap: 1.25rem; }

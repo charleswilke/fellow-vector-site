@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "lab": "node workshop/mind-reader-lab/server.mjs --wifi",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
