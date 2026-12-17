@@ -12,6 +12,18 @@ if (/^[0-9]{8}$/.test(inviteCode)) codeField.value = inviteCode;
 
 let open = false;
 let sending = false;
+const pairFields = byId('pair-fields');
+const observation = form.elements.namedItem('observation');
+function selectKind(pair) {
+  pairFields.disabled = pairFields.hidden = !pair;
+  observation.required = byId('optional').hidden = !pair;
+  byId('note').setAttribute('aria-pressed', !pair);
+  byId('pair').setAttribute('aria-pressed', pair);
+  form.querySelector('[type=submit]').textContent = pair ? 'Share comparison' : 'Share observation';
+}
+byId('note').addEventListener('click', () => selectKind(false));
+byId('pair').addEventListener('click', () => selectKind(true));
+selectKind(false);
 
 function syncFields() {
   const disabled = !open || sending || form.hidden;
@@ -40,6 +52,7 @@ form.addEventListener('submit', async event => {
   if (!open || sending || form.hidden) return;
 
   const data = Object.fromEntries(new FormData(form));
+  data.kind = pairFields.hidden ? 'note' : 'pair';
   data.consent = form.elements.namedItem('consent').checked;
   sending = true;
   syncFields();
@@ -68,5 +81,5 @@ byId('submit-another').addEventListener('click', () => {
   receipt.hidden = true;
   form.hidden = false;
   syncFields();
-  if (open) form.elements.namedItem('taskLabel').focus();
+  if (open) (pairFields.hidden ? observation : form.elements.namedItem('taskLabel')).focus();
 });

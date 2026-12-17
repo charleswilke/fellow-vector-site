@@ -6,6 +6,7 @@ import { isIPv4 } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { fictionalExample } from './example.mjs';
+import { comparison } from './presentation.mjs';
 import { openStore } from './store.mjs';
 import { QrCode } from './vendor/qrcodegen.mjs';
 
@@ -19,14 +20,18 @@ const port = Number(process.env.LAB_PORT ?? 3210);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('LAB_PORT must be a port between 1 and 65535.');
 }
-const lanHost = process.env.LAB_LAN_IP || null;
-if (lanHost) {
-  const privateIp = isIPv4(lanHost) && /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(lanHost);
-  const interfaces = Object.values(networkInterfaces()).flat();
-  if (!privateIp || !interfaces.some(address => address.address === lanHost)) {
-    throw new Error('LAB_LAN_IP must be a private IPv4 address assigned to this computer.');
-  }
+function privateAddress() {
+  const configured = process.env.LAB_LAN_IP;
+  if (!configured && !process.argv.includes('--wifi')) return null;
+  const addresses = Object.values(networkInterfaces()).flat()
+    .map(item => item.address)
+    .filter(ip => isIPv4(ip) && /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(ip));
+  if (configured && addresses.includes(configured)) return configured;
+  if (!configured && addresses.length === 1) return addresses[0];
+  throw new Error(`Set LAB_LAN_IP to this computer’s private Wi-Fi address. Available addresses: ${addresses.join(', ') || 'none'}.`);
 }
+
+const lanHost = privateAddress();
 
 const joinUrl = `http://${lanHost ?? LOCAL_HOST}:${port}/join`;
 const roles = Object.fromEntries(['facilitator', 'projector'].map(role => [role, {
@@ -63,22 +68,48 @@ const attendeeFiles = [
   ['/fonts/share-tech-mono-latin.woff2', 'fonts/share-tech-mono-latin.woff2'],
   ['/fonts/vt323-latin.woff2', 'fonts/vt323-latin.woff2'],
 ];
+const remoteFiles = [
+  ['/remote', 'facilitator.html'],
+  ['/controls.css', 'controls.css'],
+  ['/remote.js', 'remote.js'],
+  ['/facilitator.js', 'facilitator.js'],
+];
 const files = new Map([
+  ...remoteFiles,
   ...attendeeFiles,
   ['/facilitator', 'facilitator.html'],
   ['/projector', 'projector.html'],
+  ['/projector.css', 'projector.css'],
   ['/sign-in.js', 'sign-in.js'],
-  ['/facilitator.js', 'facilitator.js'],
   ['/projector.js', 'projector.js'],
 ].map(([route, file]) => [route, {
   type: types[file.split('.').at(-1)],
   content: readFileSync(new URL(`./views/${file}`, import.meta.url)),
 }]));
 const signIn = readFileSync(new URL('./views/sign-in.html', import.meta.url), 'utf8');
-const lanFiles = new Set(attendeeFiles.map(([route]) => route));
+const pairPage = readFileSync(new URL('./views/remote.html', import.meta.url));
+const lanFiles = new Set([...attendeeFiles, ...remoteFiles].map(([route]) => route));
 
 let store;
 let invitation;
+let pairing;
+let phone;
+let screen = { mode: 'blank' };
+let reviewFirst = false;
+
+function activePhone() {
+  return phone?.expiresAt > Date.now();
+}
+
+function pairPhone(response, code) {
+  if (!pairing || Date.now() >= pairing.expiresAt || !matches(code, pairing.code)) {
+    throw new RequestError(401, 'This pairing link is invalid or expired. Scan a new private QR.');
+  }
+  pairing = null;
+  phone = { token: randomBytes(32).toString('base64url'), expiresAt: Date.now() + 2 * 60 * 60 * 1000 };
+  response.setHeader('Set-Cookie', `mind_reader_remote=${phone.token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=7200`);
+  return respond(response, 200, { ok: true });
+}
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -151,6 +182,7 @@ function hasRole(request, role) {
   const name = `mind_reader_${role}=`;
   const cookies = (request.headers.cookie ?? '').split(';').map(cookie => cookie.trim());
   const token = cookies.find(cookie => cookie.startsWith(name))?.slice(name.length);
+  if (role === 'remote') return activePhone() && matches(token, phone.token);
   return matches(token, roles[role].token);
 }
 
@@ -201,12 +233,14 @@ function submit(data) {
     throw new RequestError(400, 'Confirm that your example can be discussed and shown.');
   }
 
-  store.add({
+  const noteOnly = data.kind === 'note';
+  const observation = field(data, 'observation', 'your observation', 180, noteOnly);
+  store.add(noteOnly ? { observation, taskLabel: '', bareOutput: '', richOutput: '' } : {
     taskLabel: field(data, 'taskLabel', 'the task label', 100),
     bareOutput: field(data, 'bareOutput', 'the bare-bones output', 3200),
     richOutput: field(data, 'richOutput', 'the context-rich output', 3200),
-    observation: field(data, 'observation', 'your observation', 600, false),
-  });
+    observation,
+  }, !reviewFirst);
 }
 
 function validId(id) {
@@ -214,27 +248,87 @@ function validId(id) {
   return id;
 }
 
-function facilitatorAction({ action, id }) {
+function facilitatorAction({ action, id, page }, remote) {
+  const phoneActions = ['open', 'close', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear'];
+  if (remote && !phoneActions.includes(action)) {
+    throw new RequestError(403, 'Use the laptop for this action.');
+  }
   switch (action) {
     case 'open':
-      if (!activeInvitation()) openSubmissions();
+      if (!activeInvitation()) {
+        openSubmissions();
+        if (screen.mode === 'blank') screen = { mode: 'join' };
+      }
       break;
     case 'close':
       invitation = null;
+      if (screen.mode === 'join') screen = { mode: 'blank' };
+      break;
+    case 'pair': {
+      if (!lanHost) throw new RequestError(409, 'Start the lab on private Wi-Fi first.');
+      const code = randomBytes(24).toString('base64url');
+      pairing = {
+        code, expiresAt: Date.now() + 120_000,
+        qr: qrSvg(`http://${lanHost}:${port}/pair#${code}`),
+      };
+      break;
+    }
+    case 'revoke':
+      pairing = phone = null;
       break;
     case 'seed':
-      return { id: store.add(fictionalExample) };
-    case 'show':
-      if (!store.show(validId(id))) throw new RequestError(404, 'This example is no longer in the queue.');
+      return { id: store.add(fictionalExample, !reviewFirst) };
+    case 'review':
+    case 'auto':
+      reviewFirst = action === 'review';
+      break;
+    case 'publish':
+    case 'hide':
+      if (!store.moderate(validId(id), action === 'publish')) {
+        throw new RequestError(404, 'This observation is unavailable.');
+      }
+      if (action === 'hide' && screen.id === id) screen.revealed = false;
+      break;
+    case 'show': {
+      const entry = store.entry(validId(id));
+      if (!entry?.bareOutput) throw new RequestError(404, 'This comparison is unavailable.');
+      screen = comparison(entry);
+      break;
+    }
+    case 'reveal':
+    case 'conceal':
+    case 'page':
+      if (screen.mode !== 'example' || screen.id !== validId(id)) {
+        throw new RequestError(409, 'The example on screen has changed.');
+      }
+      if (action === 'page') {
+        if (!Number.isInteger(page) || page < 0 || page >= screen.pageCount) {
+          throw new RequestError(400, 'Choose an available page.');
+        }
+        screen.page = page;
+      } else {
+        screen.revealed = action === 'reveal' && screen.hasObservation;
+      }
+      break;
+    case 'join':
+      if (!activeInvitation()) throw new RequestError(409, 'Open submissions first.');
+      screen = { mode: 'join' };
+      break;
+    case 'wall':
+      screen = { mode: 'wall' };
       break;
     case 'clear':
-      store.show(null);
+      screen = { mode: 'blank' };
       break;
     case 'remove':
       if (!store.remove(validId(id))) throw new RequestError(404, 'This example is no longer in the queue.');
+      if (screen.id === id) screen = { mode: 'blank' };
       break;
     case 'reset':
       store.reset();
+      screen = { mode: 'blank' };
+      pairing = phone = null;
+      reviewFirst = false;
       invitation = null;
       break;
     default:
@@ -243,7 +337,33 @@ function facilitatorAction({ action, id }) {
   return { ok: true };
 }
 
-async function handle(request, response, host, attendeeOnly) {
+function currentScreen() {
+  if (screen.mode === 'join' && !activeInvitation()) screen = { mode: 'blank' };
+  return screen;
+}
+
+function controls(request, response, path, remote, data) {
+  requireRole(request, remote ? 'remote' : 'facilitator');
+  if (data) return respond(response, 200, facilitatorAction(data, remote));
+  if (path === '/api/facilitator/pair-qr') {
+    if (!(pairing?.expiresAt > Date.now())) throw new RequestError(404, 'Pairing expired.');
+    return respond(response, 200, pairing.qr, 'image/svg+xml');
+  }
+  const id = path.match(/\/entry\/(\d+)$/)?.[1];
+  if (id) {
+    const entry = store.entry(validId(Number(id)));
+    if (!entry) throw new RequestError(404, 'This contribution is no longer in the queue.');
+    return respond(response, 200, entry);
+  }
+  return respond(response, 200, {
+    entries: store.list(), screen: currentScreen(), invitation: inviteDetails(), reviewFirst,
+    lanEnabled: Boolean(lanHost),
+    paired: activePhone(),
+    pairingExpires: !remote && pairing?.expiresAt > Date.now() ? pairing.expiresAt : null,
+  });
+}
+
+async function handle(request, response, host, lan) {
   const authority = new URL(`http://${host}:${port}`).host;
   if (request.headers.host !== authority) throw new RequestError(403, 'Use the lab’s local address.');
   const path = request.url.split('?')[0];
@@ -261,10 +381,13 @@ async function handle(request, response, host, attendeeOnly) {
   }
 
   if (method === 'GET' && path === '/') {
-    response.setHeader('Location', attendeeOnly ? '/join' : '/facilitator');
+    response.setHeader('Location', lan ? '/join' : '/facilitator');
     return respond(response, 302, '');
   }
-  if (method === 'GET' && files.has(path) && (!attendeeOnly || lanFiles.has(path))) {
+  if (method === 'GET' && (path === '/pair' || (path === '/remote' && !hasRole(request, 'remote')))) {
+    return respond(response, 200, pairPage, 'text/html');
+  }
+  if (method === 'GET' && files.has(path) && (!lan || lanFiles.has(path))) {
     const role = path.slice(1);
     if (Object.hasOwn(roles, role) && !hasRole(request, role)) {
       const title = role === 'facilitator' ? 'Facilitator' : 'Projector';
@@ -273,7 +396,19 @@ async function handle(request, response, host, attendeeOnly) {
     const file = files.get(path);
     return respond(response, 200, file.content, file.type);
   }
-  if (attendeeOnly) throw new RequestError(404, 'Page not found.');
+  if (lan && path === '/api/remote/pair' && method === 'POST') {
+    return pairPhone(response, (await readJson(request)).code);
+  }
+  const base = lan ? '/api/remote' : '/api/facilitator';
+  if (method === 'POST' && path === base) {
+    return controls(request, response, path, lan, await readJson(request));
+  }
+  const entryRequest = path.startsWith(base) && /^\/entry\/\d+$/.test(path.slice(base.length));
+  const privateQr = !lan && path === '/api/facilitator/pair-qr';
+  if (method === 'GET' && (path === base || entryRequest || privateQr)) {
+    return controls(request, response, path, lan);
+  }
+  if (lan) throw new RequestError(404, 'Page not found.');
 
   const role = path.match(/^\/api\/sign-in\/(facilitator|projector)$/)?.[1];
   if (method === 'POST' && role) {
@@ -283,43 +418,30 @@ async function handle(request, response, host, attendeeOnly) {
     return respond(response, 200, { ok: true });
   }
 
-  if (path === '/api/facilitator') {
-    requireRole(request, 'facilitator');
-    if (method === 'GET') {
-      return respond(response, 200, {
-        entries: store.list(),
-        displayedId: store.displayedId(),
-        invitation: inviteDetails(),
-        lanEnabled: Boolean(lanHost),
-      });
-    }
-    if (method === 'POST') return respond(response, 200, facilitatorAction(await readJson(request)));
-  }
-  const id = path.match(/^\/api\/facilitator\/entry\/(\d+)$/)?.[1];
-  if (id && method === 'GET') {
-    requireRole(request, 'facilitator');
-    const entry = store.entry(validId(Number(id)));
-    if (!entry) throw new RequestError(404, 'This example is no longer in the queue.');
-    return respond(response, 200, entry);
-  }
   if (method === 'GET' && (path === '/api/projector' || path === '/api/projector/qr')) {
     requireRole(request, 'projector');
-    const entry = store.projected();
     if (path.endsWith('/qr')) {
       const qr = activeInvitation()?.qr;
       if (!qr) throw new RequestError(404, 'The invitation is unavailable.');
       return respond(response, 200, qr, 'image/svg+xml');
     }
-    return respond(response, 200, { entry, invitation: inviteDetails() });
+    const { mode } = currentScreen();
+    return respond(response, 200, {
+      mode,
+      entry: mode === 'example' ? screen.project() : null,
+      wall: mode === 'wall' ? store.wall() : [],
+      count: mode === 'blank' ? 0 : store.count(),
+      invitation: mode === 'blank' ? null : inviteDetails(),
+    });
   }
   throw new RequestError(404, 'Page not found.');
 }
 
-async function listen(host, attendeeOnly = false) {
+async function listen(host, lan = false) {
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (request, response) => {
     if (!store) return respond(response, 503, { error: 'The lab is starting.' });
 
-    handle(request, response, host, attendeeOnly).catch(error => {
+    handle(request, response, host, lan).catch(error => {
       if (response.destroyed) return;
       if (error instanceof RequestError) {
         if (!request.complete) response.setHeader('Connection', 'close');
@@ -349,7 +471,7 @@ try {
 }
 
 const localUrl = `http://${LOCAL_HOST}:${port}`;
-console.log(`Mind Reader Lab · ${lanHost ? 'local network attendee access available' : 'loopback rehearsal'}`);
+console.log(`Mind Reader Lab · ${lanHost ? 'private network · pair a phone in Facilitator' : 'loopback rehearsal · use --wifi to pair a phone'}`);
 console.log(`Join         ${joinUrl}`);
 console.log(`Facilitator  ${localUrl}/facilitator   Access key: ${roles.facilitator.code}`);
 console.log(`Projector    ${localUrl}/projector     Access key: ${roles.projector.code}`);

@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#241c13">
   <title>Projector · Mind Reader Lab</title>
   <link rel="stylesheet" href="/lab.css">
+  <link rel="stylesheet" href="/projector.css">
   <script type="module" src="/projector.js"></script>
 </head>
 <body class="projector">
@@ -14,18 +15,21 @@
       <div id="projection-title" hidden>
         <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
         <h1 id="projector-task"></h1>
+        <p id="screen-detail"></p>
       </div>
       <div id="invitation" class="invitation" hidden>
         <img id="join-qr" alt="Scan to open the submission form with the join code filled in" width="160" height="160" hidden>
         <div>
           <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
           <p class="brand">Mind Reader Lab</p>
-          <p class="invite-heading">Share your two answers</p>
+          <p class="invite-heading">Join the conversation</p>
           <a id="projector-join-url"></a>
           <p class="join-code">Join code <strong id="projector-join-code"></strong></p>
+          <p id="join-count"></p>
         </div>
       </div>
     </header>
+    <section id="wall" hidden aria-label="Observation wall"></section>
     <div id="projected-pair" class="pair projected-pair" hidden>
       <article class="answer">
         <h2>Bare-bones output</h2>
@@ -36,6 +40,7 @@
         <p id="projected-rich" class="answer-text"></p>
       </article>
     </div>
+    <section id="revealed" hidden><h2>What changed?</h2><p id="projected-note"></p></section>
     <p class="projector-message" id="projector-message" role="status" hidden></p>
   </main>
 </body>

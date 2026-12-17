@@ -40,7 +40,7 @@
           <ol class="join-steps">
             <li>Run a bare-bones prompt in ChatGPT or Claude.</li>
             <li>Try the same task again with more context.</li>
-            <li>Paste both answers below.</li>
+            <li>Share what changed, or paste both answers.</li>
           </ol>
           <p class="privacy-note">
             <picture class="privacy-tape">
@@ -60,45 +60,52 @@
     <form id="join-form" class="panel">
       <fieldset id="submission-fields" disabled>
         <div class="response-paper">
-          <label>
-            <span class="paper-rule">Short task label</span>
-            <input name="taskLabel" maxlength="100" placeholder="e.g. Homepage intro for a locksmith" required>
-          </label>
-          <div class="pair output-fields">
-            <label>
-              <span class="paper-rule">Bare-bones output</span>
-              <textarea name="bareOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
-            </label>
-            <label>
-              <span class="paper-rule">Context-rich output</span>
-              <textarea name="richOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
-            </label>
+          <div class="share-mode" role="group" aria-label="What would you like to share?">
+            <button type="button" id="note" aria-pressed="true">Observation</button>
+            <button type="button" id="pair" aria-pressed="false">Compare answers</button>
           </div>
-          <p class="hint paper-rule" id="answer-limit">
-            <img class="pen-note pen-note-limit" src="/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
-          </p>
+          <fieldset class="pair-fields" id="pair-fields" hidden disabled>
+            <label>
+              <span class="paper-rule">Short task label</span>
+              <input name="taskLabel" maxlength="100" placeholder="e.g. Homepage intro for a locksmith" required>
+            </label>
+            <div class="pair output-fields">
+              <label>
+                <span class="paper-rule">Bare-bones output</span>
+                <textarea name="bareOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+              </label>
+              <label>
+                <span class="paper-rule">Context-rich output</span>
+                <textarea name="richOutput" rows="10" maxlength="3200" aria-describedby="answer-limit" required></textarea>
+              </label>
+            </div>
+            <p class="hint paper-rule" id="answer-limit">
+              <img class="pen-note pen-note-limit" src="/assets/answer-limit-ink.webp" width="960" height="66" alt="Each answer can be up to 3,200 characters.">
+            </p>
+          </fieldset>
           <label>
-            <span class="paper-rule">What changed?
-              <img class="pen-note pen-note-optional" src="/assets/optional-ink.webp" width="192" height="70" alt="Optional">
+            <span class="paper-rule">What changed when you added context?
+              <img id="optional" hidden class="pen-note pen-note-optional" src="/assets/optional-ink.webp" width="192" height="70" alt="Optional">
             </span>
-            <textarea name="observation" rows="3" maxlength="600"></textarea>
+            <textarea name="observation" rows="3" maxlength="180" required placeholder="It finally sounded like something I’d say."></textarea>
+            <span class="paper-rule">Up to 180 characters</span>
           </label>
         </div>
         <div class="notebook-cover">
           <label class="checkbox">
             <input type="checkbox" name="consent" required>
-            <span>I agree that this example may be discussed and shown during the workshop.</span>
+            <span>My observation may appear immediately on the live wall. I agree that what I share can be shown and discussed during the workshop.</span>
           </label>
           <p id="submit-error" class="error" role="alert" hidden></p>
-          <button class="primary spark-button" type="submit">Submit example</button>
+          <button class="primary spark-button" type="submit">Share observation</button>
         </div>
       </fieldset>
     </form>
 
     <section class="panel receipt" id="receipt" hidden>
-      <h2 tabindex="-1">Example received</h2>
-      <p>Your pair is ready for the facilitator to review.</p>
-      <button type="button" id="submit-another">Submit another example</button>
+      <h2 tabindex="-1">Contribution received</h2>
+      <p>Thank you for sharing with the room.</p>
+      <button type="button" id="submit-another">Share another</button>
     </section>
   </main>
   <canvas class="button-sparks" width="0" height="0" aria-hidden="true"></canvas>

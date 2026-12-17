@@ -1,38 +1,36 @@
 import { api, byId, message, poll } from './common.js';
 
-const queue = byId('queue');
-const error = byId('facilitator-error');
-const toggle = byId('toggle-submissions');
-const reset = byId('reset-session');
-const seed = byId('seed-example');
-const clear = byId('clear-projector');
-const show = byId('show-example');
-const remove = byId('remove-example');
-
+const remote = location.pathname === '/remote';
+const base = remote ? '/api/remote' : '/api/facilitator';
 const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-
-let state = { entries: [], displayedId: null, invitation: null };
-let selectedId = null;
-let preview = null;
-let connected = false;
+const queue = byId('queue');
+const preview = byId('preview');
+let state;
+let selectedId;
+let examplesOnly = false;
 let busy = false;
+let connected = false;
 let revision = 0;
 
-function renderControls() {
-  toggle.disabled = reset.disabled = seed.disabled = !connected || busy;
-  clear.disabled = !connected || busy || state.displayedId === null;
-  show.disabled = !connected || busy || !preview || preview.id === state.displayedId;
-  remove.disabled = !connected || busy || !preview;
-  toggle.textContent = state.invitation ? 'Close submissions' : 'Open submissions';
+byId('laptop-tools').hidden = byId('reset').hidden = byId('remove').hidden = remote;
+
+function controls() {
+  const disabled = busy || !connected;
+  for (const button of document.querySelectorAll('button:not(#dismiss), #review')) {
+    button.disabled = disabled;
+  }
+  if (disabled) return;
+  const { screen, lanEnabled, invitation } = state;
+  byId('pair').disabled = !lanEnabled;
+  byId('join').disabled = !invitation;
+  byId('previous').disabled = screen.page === 0;
+  byId('next').disabled = screen.page === screen.pageCount - 1;
+  byId('show').disabled = !selectedId || screen.id === selectedId;
+  byId('show').textContent = selectedId && screen.id === selectedId ? 'On screen' : 'Show example';
 }
 
-function renderState() {
-  const { entries, displayedId, invitation, lanEnabled } = state;
-  const session = invitation
-    ? `Open until ${time.format(invitation.expiresAt)}${lanEnabled ? '' : ' · This computer only'}`
-    : 'Closed';
-  byId('session-status').textContent = session;
-
+function renderLaptop() {
+  const { invitation, paired, pairingExpires, lanEnabled } = state;
   byId('invite-details').hidden = !invitation;
   if (invitation) {
     const link = byId('join-link');
@@ -40,141 +38,177 @@ function renderState() {
     link.textContent = invitation.url;
     byId('join-code').textContent = invitation.code;
   }
-  const displayedEntry = entries.find(entry => entry.id === displayedId);
-  byId('projector-status').textContent = displayedEntry
-    ? `Showing ${displayedEntry.taskLabel}`
-    : 'Nothing is on the projector.';
-
-  byId('queue-count').textContent = String(entries.length);
-  message(byId('queue-empty'), entries.length ? '' : 'No examples yet.');
-
-  // Keep existing buttons in place while polling so keyboard focus stays where it was.
-  const buttons = new Map([...queue.children].map(item => [Number(item.dataset.id), item]));
-  entries.forEach((entry, index) => {
-    let item = buttons.get(entry.id);
-    if (item) {
-      buttons.delete(entry.id);
-    } else {
-      item = document.createElement('li');
-      item.dataset.id = entry.id;
-      const button = document.createElement('button');
-      button.type = 'button';
-      const label = document.createElement('span');
-      label.textContent = entry.taskLabel;
-      const detail = document.createElement('small');
-      button.append(label, detail);
-      button.addEventListener('click', () => void selectEntry(entry.id));
-      item.append(button);
-    }
-    const button = item.firstElementChild;
-    button.setAttribute('aria-pressed', String(entry.id === selectedId));
-    const timestamp = time.format(new Date(entry.createdAt));
-    button.lastElementChild.textContent = entry.id === displayedId ? `${timestamp} · On projector` : timestamp;
-    if (queue.children[index] !== item) queue.insertBefore(item, queue.children[index] ?? null);
-  });
-  for (const item of buttons.values()) item.remove();
-
-  if (selectedId !== null && !entries.some(entry => entry.id === selectedId)) {
-    selectedId = null;
-    preview = null;
-    renderPreview();
-  }
-  renderControls();
+  byId('phone-status').textContent = !lanEnabled
+    ? 'This computer only. Set LAB_LAN_IP in .env.local and restart to enable the phone and audience QR codes.'
+    : paired ? 'Phone paired' : 'Pair privately before sharing the projector window.';
+  byId('revoke').hidden = !paired && !pairingExpires;
+  byId('revoke').textContent = paired ? 'Disconnect phone' : 'Cancel pairing';
+  byId('pairing').hidden = !pairingExpires;
+  const qr = byId('pair-qr');
+  const src = `/api/facilitator/pair-qr?v=${pairingExpires}`;
+  if (!pairingExpires) qr.removeAttribute('src');
+  else if (qr.getAttribute('src') !== src) qr.src = src;
 }
 
-function renderPreview() {
-  byId('preview-content').hidden = !preview;
-  message(byId('preview-empty'), preview ? '' : selectedId ? 'Loading example…' : 'Select an example from the queue to review it.');
-  byId('task-label').textContent = preview?.taskLabel ?? '';
-  byId('bare-output').textContent = preview?.bareOutput ?? '';
-  byId('rich-output').textContent = preview?.richOutput ?? '';
-  byId('observation').textContent = preview?.observation ?? '';
-  byId('observation-panel').hidden = !preview?.observation;
-  renderControls();
+function renderScreen() {
+  const { screen, invitation, reviewFirst } = state;
+  const { mode, id, hasObservation, revealed, page, pageCount } = screen;
+  const labels = { blank: 'Blank', wall: 'Observation wall', join: 'Join screen', example: `#${id} · ${screen.taskLabel}` };
+  byId('projector-status').textContent = labels[mode];
+  for (const button of document.querySelectorAll('.modes button')) {
+    button.setAttribute('aria-pressed', (button.id === 'clear' ? 'blank' : button.id) === mode);
+  }
+  byId('wall').textContent = mode === 'example' ? 'Back to wall' : 'Wall';
+  byId('example-tools').hidden = mode !== 'example' || (!hasObservation && pageCount === 1);
+  byId('reveal').hidden = !hasObservation;
+  byId('reveal').textContent = revealed ? 'Hide observation' : 'Reveal observation';
+  byId('pages').hidden = !(pageCount > 1);
+  byId('page').textContent = pageCount ? `${page + 1} / ${pageCount}` : '';
+  byId('session-status').textContent = invitation ? `Open until ${time.format(invitation.expiresAt)}` : 'Submissions closed';
+  byId('toggle-submissions').textContent = invitation ? 'Close submissions' : 'Open submissions';
+  byId('review').checked = reviewFirst;
+}
+
+function renderQueue() {
+  const { entries, screen } = state;
+  byId('queue-count').textContent = entries.length;
+  byId('wall-count').textContent = `${entries.filter(item => item.onWall).length} on wall`;
+  const comparisons = entries.filter(item => item.hasPair);
+  const visible = examplesOnly ? comparisons : entries;
+  byId('all').setAttribute('aria-pressed', !examplesOnly);
+  byId('examples').setAttribute('aria-pressed', examplesOnly);
+  byId('examples').textContent = `Examples (${comparisons.length})`;
+  const empty = examplesOnly ? 'No comparisons yet.' : 'No contributions yet.';
+  message(byId('queue-empty'), visible.length ? '' : empty);
+  // Reuse rows so a poll never interrupts a tap or moves keyboard focus.
+  const rows = new Map([...queue.children].map(row => [Number(row.dataset.id), row]));
+  visible.forEach(({ id, observation, taskLabel, hasPair, onWall, createdAt }, index) => {
+    let row = rows.get(id);
+    if (!row) {
+      row = document.createElement('li');
+      row.dataset.id = id;
+      const text = document.createElement('p');
+      text.textContent = observation;
+      text.hidden = !observation;
+      const title = document.createElement('h3');
+      title.textContent = taskLabel;
+      title.hidden = !hasPair;
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const inspect = document.createElement('button');
+      inspect.textContent = hasPair ? 'Preview' : 'Details';
+      inspect.hidden = !hasPair && remote;
+      inspect.addEventListener('click', () => openPreview(id));
+      const moderate = document.createElement('button');
+      moderate.hidden = !observation;
+      moderate.addEventListener('click', () => act(moderate.dataset.action, id));
+      actions.append(inspect, moderate);
+      row.append(document.createElement('small'), title, text, actions);
+    }
+    rows.delete(id);
+    const showing = screen.id === id;
+    row.classList.toggle('showing', showing);
+    row.firstElementChild.textContent = `#${id} · ${time.format(new Date(createdAt))}${showing ? ' · On screen' : ''}`;
+    const moderate = row.lastElementChild.lastElementChild;
+    moderate.dataset.action = onWall ? 'hide' : 'publish';
+    moderate.textContent = onWall ? 'Hide from wall' : 'Post to wall';
+    if (queue.children[index] !== row) queue.insertBefore(row, queue.children[index] ?? null);
+  });
+  for (const row of rows.values()) row.remove();
+  if (selectedId && !entries.some(entry => entry.id === selectedId)) {
+    selectedId = null;
+    preview.close();
+  }
+}
+
+function report(problem) {
+  if (problem.status === 401) return location.reload();
+  message(byId(preview.open ? 'preview-error' : 'facilitator-error'), problem.message);
 }
 
 async function refresh() {
   const before = revision;
   try {
-    const next = await api('/api/facilitator');
+    const next = await api(base);
     if (before !== revision) return;
-    if (!connected) message(error);
+    if (!connected) message(byId('facilitator-error'));
     connected = true;
     state = next;
-    renderState();
+    renderScreen();
+    renderQueue();
+    if (!remote) renderLaptop();
   } catch (problem) {
     if (before !== revision) return;
-    if (problem.status === 401) {
-      location.reload();
-      return;
-    }
     connected = false;
-    message(error, problem.message);
-    renderControls();
+    report(problem);
   }
+  controls();
 }
 
-async function selectEntry(id) {
+async function openPreview(id) {
   selectedId = id;
-  preview = null;
-  for (const item of queue.children) {
-    item.firstElementChild.setAttribute('aria-pressed', String(Number(item.dataset.id) === id));
-  }
-  renderPreview();
   try {
-    const entry = await api(`/api/facilitator/entry/${id}`);
+    const entry = await api(`${base}/entry/${id}`);
     if (selectedId !== id) return;
-    preview = entry;
-    renderPreview();
+    byId('task-label').textContent = `#${id} · ${entry.taskLabel || 'Observation'}`;
+    byId('bare-output').textContent = entry.bareOutput;
+    byId('rich-output').textContent = entry.richOutput;
+    byId('observation').textContent = entry.observation;
+    byId('observation-panel').hidden = !entry.observation;
+    byId('show').hidden = byId('preview-pair').hidden = !entry.bareOutput;
+    message(byId('preview-error'));
+    controls();
+    preview.showModal();
+    preview.querySelector('.preview-body').scrollTop = 0;
   } catch (problem) {
-    if (selectedId !== id) return;
-    selectedId = null;
-    renderPreview();
-    renderState();
-    message(error, problem.message);
+    if (selectedId === id) report(problem);
   }
 }
 
-async function act(action, feedback, id) {
-  if (busy) return;
+async function act(action, id, page) {
+  if (busy || !connected) return;
   busy = true;
   revision++;
-  renderControls();
-  message(error);
-  byId('facilitator-feedback').textContent = '';
+  controls();
+  message(byId('facilitator-error'));
+  message(byId('preview-error'));
   try {
-    const result = await api('/api/facilitator', { body: { action, id } });
+    const result = await api(base, { body: { action, id, page } });
+    if (preview.open) preview.close();
     await refresh();
-    if (result.id) await selectEntry(result.id);
-    byId('facilitator-feedback').textContent = feedback;
+    if (result.id) await openPreview(result.id);
+    if (action === 'show') window.scrollTo(0, 0);
   } catch (problem) {
-    if (problem.status === 401) {
-      location.reload();
-      return;
-    }
-    message(error, problem.message);
+    report(problem);
+    byId('review').checked = state.reviewFirst;
   } finally {
     busy = false;
-    renderControls();
+    controls();
   }
 }
 
-toggle.addEventListener('click', () => {
-  if (state.invitation) void act('close', 'Submissions closed.');
-  else void act('open', 'Submissions opened.');
+for (const action of ['join', 'wall', 'clear', 'pair', 'revoke', 'seed']) {
+  byId(action).addEventListener('click', () => act(action));
+}
+for (const filter of ['all', 'examples']) {
+  byId(filter).addEventListener('click', () => {
+    examplesOnly = filter === 'examples';
+    renderQueue();
+  });
+}
+byId('review').addEventListener('change', event => act(event.target.checked ? 'review' : 'auto'));
+byId('toggle-submissions').addEventListener('click', () => act(state.invitation ? 'close' : 'open'));
+byId('reveal').addEventListener('click', () => act(state.screen.revealed ? 'conceal' : 'reveal', state.screen.id));
+byId('previous').addEventListener('click', () => act('page', state.screen.id, state.screen.page - 1));
+byId('next').addEventListener('click', () => act('page', state.screen.id, state.screen.page + 1));
+byId('dismiss').addEventListener('click', () => preview.close());
+preview.addEventListener('close', () => { selectedId = null; });
+byId('show').addEventListener('click', () => act('show', selectedId));
+byId('remove').addEventListener('click', () => {
+  if (confirm('Remove this contribution from the session?')) act('remove', selectedId);
 });
-seed.addEventListener('click', () => void act('seed', 'Fictional example loaded for review.'));
-clear.addEventListener('click', () => void act('clear', 'Example cleared from the projector.'));
-show.addEventListener('click', () => void act('show', 'Example sent to the projector.', preview.id));
-remove.addEventListener('click', () => {
-  if (confirm('Remove this example from the session?')) void act('remove', 'Example removed.', preview.id);
-});
-reset.addEventListener('click', () => {
-  if (confirm('Delete every example, clear the projector, and close submissions?')) {
-    void act('reset', 'Session data cleared.');
-  }
+byId('reset').addEventListener('click', () => {
+  if (confirm('Delete all contributions, blank the projector, close submissions and disconnect the phone?')) act('reset');
 });
 
-poll(async () => {
-  if (!busy) await refresh();
-});
+poll(() => { if (!busy) return refresh(); }, 1600);

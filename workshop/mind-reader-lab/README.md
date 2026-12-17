@@ -1,38 +1,37 @@
 # Mind Reader Lab
 
-A local companion for Fellow Vector’s **AI Isn’t a Mind Reader** workshop.
+Use a laptop as the projector and a phone as the remote for **AI Isn’t a Mind Reader**. This branch runs a standalone Node 24 rehearsal server. No install or site deployment is needed.
 
-## Start a rehearsal
+## Start with a phone
 
-Run this command from the repository root with Node.js 24.
+Connect the laptop and phones to the same trusted private Wi-Fi. From the repository root on the `mind-reader-lab` branch, run
 
 ```sh
-node workshop/mind-reader-lab/server.mjs
+node workshop/mind-reader-lab/server.mjs --wifi
 ```
 
-- [Facilitator](http://127.0.0.1:3210/facilitator) signs in with the facilitator access key printed in the terminal.
-- [Projector](http://127.0.0.1:3210/projector) signs in with its own access key. Open it in a separate window and move it to the projector.
-- [Join](http://127.0.0.1:3210/join) accepts a join code after the facilitator opens submissions. In a loopback rehearsal, use the facilitator’s join link or copy the code into the form on the same computer.
+The server finds a single private IPv4 address. If you have multiple adapters or a VPN, specify the Wi-Fi address, for example `LAB_LAN_IP=192.168.1.23 node workshop/mind-reader-lab/server.mjs`. You can also put `LAB_LAN_IP=192.168.1.23` in `workshop/mind-reader-lab/.env.local`. An explicit address enables network access even without the flag.
 
-Submissions start closed. Opening them issues an eight-digit code for 75 minutes. Closing and reopening issues a fresh code. The projector starts blank each time the server starts. The queue survives a restart until you clear session data.
+1. Before sharing your screen, open [Facilitator](http://127.0.0.1:3210/facilitator) on the laptop. Enter the facilitator key printed in the terminal.
+2. Choose **Pair phone** and scan the private QR with your own phone. It works once for two minutes. The laptop should confirm **Phone paired**. Pairing another phone replaces the previous one. Use **Disconnect phone** to revoke access. The remote expires after two hours or a server restart.
+3. Choose **Open projector** and enter the separate projector key. Share **only the projector window**. Keep the terminal and facilitator view private. The projector starts blank.
+4. On the phone, optionally check **Review new observations before posting**, then tap **Open submissions**. The audience QR opens the form with a join code filled in. The invitation lasts 75 minutes. Closing and reopening issues a new code.
+5. Tap **Wall**. People can share an observation alone or choose **Compare answers** to add a task and two outputs. Observations are limited to 180 characters. Each answer can be up to 3,200 characters. Consent is required.
 
-## Rehearse the workshop flow
+## Run the discussion
 
-1. Open submissions and submit a fictional comparison through Join. Verify the receipt, then find the pair in the private queue.
-2. Select the pair to preview it. Use **Show on projector** to display it, then use **Clear projector** to take it down. Reload both views during the rehearsal. The same pair should stay on display until you clear it or remove it.
-3. Keep a fictional pair ready using **Load fictional example**. Try asking for a short homepage intro for a locksmith in Papillion, Nebraska. In a fresh chat, add that the owner remembers being locked out in a downpour as a kid and that’s why helping people get back inside matters. Ask the room, *What did you know all along that the AI had no way of knowing?*
-4. Use **Clear session data** when you finish. This closes submissions, clears the projector, and deletes all queued pairs from the local SQLite database.
+- **Join** shows the large audience QR and live contribution count. **Wall** displays up to four handwritten notes at once. More notes rotate every 12 seconds. Match the number on a note to the same number on the remote.
+- Observations post automatically by default. Use **Hide from wall** or **Post to wall** at any time. Review mode holds new observations until you post them. Changing the setting leaves earlier decisions intact.
+- Tap **Examples** to filter out standalone observations. **Preview** opens both answers privately. **Show example** puts the answers side by side on the projector. Use the arrows to page through long answers. **Reveal observation** shows the contributor’s note beneath the answers, independently of its wall status. Tap **Back to wall** to return. The audience QR stays up while submissions are open.
+- **Blank** hides everything while leaving submissions unchanged. **Close submissions** stops intake and removes the invitation. You can still discuss existing examples.
+- The laptop can also load a fictional example or remove a contribution. **Clear session data** deletes the queue, closes submissions, disconnects the phone, resets review mode and blanks the projector. Otherwise the queue and wall selections survive a restart. Stop the server with Ctrl+C.
 
-## Rehearse with a phone
+## Rehearsal and limits
 
-Put the facilitator computer and phone on the same private Wi-Fi. Find the computer’s private IPv4 address in its network settings. Use it when creating `workshop/mind-reader-lab/.env.local`.
+Use fictional data. The local network listener uses HTTP. There is no public or cellular access. The facilitator and projector stay on the laptop. A paired phone can read submissions, moderate the wall and control the show. It cannot erase the queue or pair another phone. Test with a second device before a session because some venues block connections between devices.
 
-```dotenv
-LAB_LAN_IP=192.168.1.23
-```
+For a laptop-only rehearsal, omit `--wifi` and leave `LAB_LAN_IP` unset. Use the facilitator's join link on that computer. For an offline fallback use **Load fictional example**, then **Show example**. The fictional example follows the same wall rules as a contribution.
 
-Restart using the same startup command. The terminal prints the attendee URL. Open submissions to show that URL, the current code, and a QR on the projector. The QR and code stay visible while an example is being shown. Scan the QR from a phone and submit a fictional pair. Confirm that the phone can submit but cannot open the facilitator or projector views. Close submissions and confirm the previous invitation stops working.
+Run the isolated tests with `node --test workshop/mind-reader-lab/lab.test.mjs`. They use a temporary database on loopback. To check the network setup, pair the phone, submit a fictional example from a different browser via the audience QR, and confirm that the example stays private until shown. Confirm **Disconnect phone** returns the remote to the pairing instructions.
 
-Use fictional data for this prototype. The optional attendee listener uses HTTP on the configured private interface. The two staff views stay on loopback. The database and local configuration are ignored by Git. Keep a saved fictional pair available for the workshop if the venue Wi-Fi cannot connect devices to one another.
-
-The QR encoder is the MIT-licensed [Project Nayuki v1.8.0 ES6 release](https://github.com/nayuki/QR-Code-generator/releases/tag/v1.8.0), bundled locally with an ES module export. No install step is needed.
+The QR encoder is the MIT-licensed [Project Nayuki v1.8.0 ES6 release](https://github.com/nayuki/QR-Code-generator/releases/tag/v1.8.0), bundled locally with an ES module export.
