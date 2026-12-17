@@ -65,9 +65,50 @@
   box-shadow: inset 0 .09em .25em #0d0702, 0 1px 0 #dcb57b80, 0 -1px 0 #170e05;
 }
 .invitation-body { padding: 1.32em 1.65em; gap: 1.7em; }
-#join-qr { width: 15.5em; height: auto; flex: none; }
+.join-ticket {
+  position: relative;
+  container-type: inline-size;
+  flex: none;
+  width: 15.5em;
+  aspect-ratio: 1;
+  background: linear-gradient(110deg, #e4ce9f, #f3e5c1 13% 87%, #dfc996);
+  transform: rotate(-2.5deg);
+  box-shadow: 0 .2em .45em #090501b0;
+}
+.join-ticket:has(#join-qr[hidden]) { display: none; }
+.join-ticket::before, .join-ticket::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 6.9%;
+  background: radial-gradient(circle, #241a11 22%, #b9a37f 24%, #fff6de 27%, transparent 30%)
+    center / 100% calc(100% / 14);
+}
+.join-ticket::before { left: 0; border-right: .045em dashed #8671517a; }
+.join-ticket::after { right: 0; border-left: .045em dashed #8671517a; }
+#join-qr { display: block; width: 85%; height: auto; margin: 5.5% auto 0; }
+.join-ticket span {
+  position: absolute;
+  inset: 0;
+  padding-top: 91.8%;
+  text-align: center;
+  text-transform: uppercase;
+  font: 5.3cqw/1 'Permanent Marker', cursive;
+  color: #903b26;
+}
+.join-ticket span::before {
+  content: '';
+  position: absolute;
+  top: -2.9%;
+  left: 31%;
+  width: 38%;
+  height: 9%;
+  background: linear-gradient(170deg, #edcd90cf, #bd9459af);
+  transform: rotate(5deg);
+  clip-path: polygon(0 0, 100% 0, 99% 30%, 100% 55%, 99% 80%, 100% 100%, 0 100%, 1% 66%, 0 47%, 1% 23%);
+}
 .invitation-copy { min-width: 0; }
-.projection-header:not(.presenting) #join-qr:not([hidden]) + .invitation-copy { flex: 1; }
+.projection-header:not(.presenting) .join-ticket:has(#join-qr:not([hidden])) + .invitation-copy { flex: 1; }
 .invite-heading { font-weight: 740; line-height: 1.15; margin-bottom: .25em; }
 .projection-header:not(.presenting) .invite-heading {
   font-size: 1.82em;
@@ -112,7 +153,7 @@
     text-align: center;
   }
   .projection-header:not(.presenting) .invite-heading { font-size: 1.56em; }
-  .projection-header:not(.presenting) #join-qr { width: 13em; }
+  .projection-header:not(.presenting) .join-ticket { width: 13em; }
   #join-count { margin-top: .75em; }
 }
 
@@ -128,7 +169,7 @@
 }
 .presenting .invitation-body { padding: .9vh 1vw; gap: 1.2vw; }
 .presenting .invitation-masthead, .presenting #join-count { display: none; }
-.presenting #join-qr { width: min(13vw, 22vh); }
+.presenting .join-ticket { width: min(13vw, 22vh); }
 #wall {
   flex: 1;
   min-height: 0;

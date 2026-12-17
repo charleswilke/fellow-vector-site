@@ -152,14 +152,41 @@ function openSubmissions() {
     expiresAt: Date.now() + JOIN_DURATION,
     rounds: new Set(),
     url: joinUrl,
-    qr: lanHost ? qrSvg(`${joinUrl}#${code}`) : null,
+    qr: lanHost ? qrSvg(`${joinUrl}#${code}`, { ticket: true }) : null,
   };
 }
 
-function qrSvg(url) {
+// The audience ticket uses rounded ink dots. Keep the three finder patterns
+// solid and the same four-module quiet zone as the plain pairing QR.
+function ticketInk(qr) {
+  const far = qr.size - 7;
+  let ink = '';
+  for (const [x, y] of [[0, 0], [far, 0], [0, far]]) {
+    ink += `<g transform="translate(${x} ${y})">
+      <rect width="7" height="7" rx=".35"/>
+      <rect x="1" y="1" width="5" height="5" rx=".23" fill="#f3e5c1"/>
+      <rect x="2" y="2" width="3" height="3" rx=".2"/>
+    </g>`;
+  }
+  for (let y = 0; y < qr.size; y++) {
+    for (let x = 0; x < qr.size; x++) {
+      if ((x < 7 && (y < 7 || y >= far)) || (x >= far && y < 7)) continue;
+      if (qr.getModule(x, y)) ink += `<rect x="${x}.025" y="${y}.025" width=".95" height=".95" rx=".2"/>`;
+    }
+  }
+  return `<g fill="#302116">${ink}</g>`;
+}
+
+function qrSvg(url, { ticket = false } = {}) {
   const qr = QrCode.encodeText(url, QrCode.Ecc.MEDIUM);
   const margin = 4;
   const size = qr.size + 2 * margin;
+  if (ticket) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
+      <rect width="100%" height="100%" fill="#f3e5c1"/>
+      <g transform="translate(${margin} ${margin})">${ticketInk(qr)}</g>
+    </svg>`;
+  }
   let modules = '';
   for (let y = 0; y < qr.size; y++) {
     for (let x = 0; x < qr.size; x++) {
