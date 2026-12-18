@@ -79,6 +79,17 @@ dialog::backdrop { background: #0f0a05ce; }
 .preview-header { border-bottom: 1px solid var(--line); }
 #preview footer { border-top: 1px solid var(--line); justify-content: space-between; }
 .poll-panel { border-top: 0; }
+.demo-panel { border-top: 0; }
+.demo-panel .brand { margin: 0; }
+#demo-start { color: var(--amber); }
+#demo-progress { margin-top: .25rem; }
+#demo-cue {
+  margin-block: .65rem 1rem;
+  padding-left: .8rem;
+  border-left: 3px solid var(--amber);
+  font: 1.2rem/1.3 'IBM Plex Sans Condensed', var(--reading);
+}
+#demo-next { flex: 1; padding-inline: .7rem; }
 .poll-panel button { flex: auto; }
 .poll-panel #ask { padding-inline: .85rem; }
 #live h2 { font: 1.25rem/1.25 'IBM Plex Sans Condensed', var(--reading); margin-bottom: .85rem; overflow-wrap: anywhere; }

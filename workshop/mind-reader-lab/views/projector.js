@@ -7,6 +7,7 @@ const title = byId('projection-title');
 const pair = byId('projected-pair');
 const wall = byId('wall');
 const chart = byId('chart');
+const demo = byId('demo');
 const invite = byId('invitation');
 const qr = byId('join-qr');
 const url = byId('projector-join-url');
@@ -15,6 +16,7 @@ const status = byId('projector-message');
 
 let revision = 0;
 let lastRender;
+let lastSlide;
 let wallPage = 0;
 let rotateAt = 0;
 let latestId;
@@ -42,6 +44,8 @@ function fitText() {
   const groups = [...wall.querySelectorAll('p')].map(note => [note]);
   if (!chart.hidden) groups.push([...chart.querySelectorAll('span')]);
   if (!pair.hidden) groups.push([...pair.querySelectorAll('.answer-text')]);
+  const excerpts = [...demo.querySelectorAll('.excerpt')];
+  if (excerpts.length) groups.push(excerpts);
   if (!byId('revealed').hidden) groups.push([byId('projected-note')]);
   for (const group of groups) {
     for (const text of group) text.style.removeProperty('font-size');
@@ -52,6 +56,67 @@ function fitText() {
       size -= 1;
       for (const text of group) text.style.fontSize = `${size}px`;
     }
+  }
+}
+
+function renderDemo(slide) {
+  // Room counts and ticket rotations should never replay the tally animation.
+  const key = JSON.stringify(slide);
+  if (lastSlide === key) return;
+  lastSlide = key;
+  demo.hidden = !slide;
+  demo.replaceChildren();
+  if (!slide) return;
+  if (slide.statement) {
+    const statement = document.createElement('h2');
+    statement.textContent = slide.statement;
+    demo.append(statement);
+  } else if (slide.tally) {
+    for (const { label, count, total } of slide.tally) {
+      const row = document.createElement('div');
+      row.className = 'trial-row';
+      const heading = document.createElement('h2');
+      heading.textContent = label;
+      const track = document.createElement('div');
+      track.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < total; i++) {
+        const cell = document.createElement('span');
+        if (i < count) {
+          cell.className = 'hit';
+          cell.style.animationDelay = `${i * 100}ms`;
+        }
+        track.append(cell);
+      }
+      const value = document.createElement('strong');
+      value.textContent = `${count}/${total}`;
+      row.append(heading, track, value);
+      demo.append(row);
+    }
+    const caption = document.createElement('p');
+    caption.textContent = slide.caption;
+    demo.append(caption);
+  } else {
+    const cards = document.createElement('div');
+    cards.className = 'pair';
+    for (const { label, text, mark, hidden } of slide.cards) {
+      const card = document.createElement('article');
+      const heading = document.createElement('h2');
+      heading.textContent = label;
+      const copy = document.createElement('p');
+      copy.className = hidden ? 'covered' : 'excerpt';
+      if (mark) {
+        const highlight = document.createElement('mark');
+        highlight.textContent = mark;
+        if (text !== mark) highlight.className = 'phrase';
+        const [before, after] = text.split(mark);
+        copy.append(before, highlight, after);
+      } else {
+        copy.textContent = hidden ? '?' : text;
+      }
+      card.append(heading, copy);
+      cards.append(card);
+    }
+    demo.append(cards);
   }
 }
 
@@ -104,7 +169,7 @@ function renderWall(notes, open, pageSize) {
 }
 
 function render(data) {
-  const { mode, entry, wall: notes, invitation, count, results } = data;
+  const { mode, entry, wall: notes, invitation, count, results, slide } = data;
   const pageSize = results ? 2 : 4;
   const pages = Math.ceil(notes.length / pageSize);
   const now = Date.now();
@@ -116,23 +181,25 @@ function render(data) {
     wallPage = (wallPage + 1) % pages;
     rotateAt = now + 12000;
   }
-  const next = JSON.stringify([mode, entry, notes, results, invitation, mode === 'example' ? null : count, wallPage]);
+  const next = JSON.stringify([mode, entry, notes, results, slide, invitation, mode === 'example' ? null : count, wallPage]);
   if (next === lastRender) return;
   lastRender = next;
 
-  const presenting = mode === 'wall' || mode === 'example' || mode === 'results';
+  const presenting = mode === 'wall' || mode === 'example' || mode === 'results' || mode === 'demo';
   const total = `${count} contribution${count === 1 ? '' : 's'}`;
   title.hidden = !presenting;
   pair.hidden = !entry;
   wall.hidden = mode !== 'wall' && !(results && notes.length);
   renderChart(results);
+  renderDemo(slide);
   byId('revealed').hidden = !entry?.observation;
   header.classList.toggle('presenting', presenting);
   renderInvitation(invitation, presenting);
-  byId('projector-task').textContent = entry?.taskLabel ?? results?.prompt ?? 'What did you notice?';
+  byId('projector-task').textContent = slide ? slide.title ?? '' : entry?.taskLabel ?? results?.prompt ?? 'What did you notice?';
   byId('screen-detail').textContent = entry
     ? (entry.pageCount > 1 ? `Page ${entry.page + 1} / ${entry.pageCount}` : '')
     : `${invitation?.paused ? 'Paused' : invitation ? '● LIVE' : 'Room closed'} · ${total}${pages > 1 ? ` · Wall ${wallPage + 1} / ${pages}` : ''}`;
+  if (slide) byId('screen-detail').textContent = slide.detail ?? '';
   if (results) {
     const state = !results.live ? 'Final results' : results.paused ? 'Paused' : '● LIVE';
     const type = results.multiple ? 'Multiple choices allowed' : 'One choice';

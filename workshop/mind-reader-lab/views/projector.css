@@ -338,3 +338,114 @@
 #chart:not([hidden]) + #wall article { padding: 3.6vh 2vw 1.5vh; }
 #chart:not([hidden]) + #wall article:only-child { grid-column: 1 / -1; }
 .projector-shell:has(#chart:not([hidden])) .projection-header h1 { font-size: min(3.5vw, 5.9vh); }
+
+/* Locksmith demo. Keep the paper excerpts readable from the back of the room. */
+#demo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4vh;
+  container-type: size;
+}
+#demo > h2 {
+  align-self: center;
+  max-width: 15ch;
+  text-align: center;
+  text-wrap: balance;
+  font: 400 min(10vw, 26cqh)/.93 var(--display);
+  color: var(--amber);
+  text-shadow: 0 0 .4em #ff952631;
+}
+#demo .pair {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  padding: 2.2vh .5vw .5vh;
+}
+#demo article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  padding: 4vh 2.3vw 2.8vh;
+  color: #30241b;
+  background: linear-gradient(145deg, #fff5da, #e8d7b2);
+  box-shadow: 0 .4vh 1vh #0c0806;
+}
+#demo article::before {
+  content: '';
+  position: absolute;
+  width: 26%;
+  height: 4vh;
+  top: -1.9vh;
+  left: 37%;
+  background: #dfbc79cf;
+  transform: rotate(-3deg);
+}
+#demo article:nth-child(2)::before { transform: rotate(3deg); }
+#demo article h2 {
+  font: 400 min(2.05vw, 3.7vh)/1.15 'Permanent Marker', var(--reading);
+  color: #8b3925;
+  border-bottom: 1px solid #97744880;
+  padding-bottom: 1.4vh;
+}
+.excerpt {
+  overflow: hidden;
+  margin-block: auto;
+  white-space: pre-line;
+  font: min(3.05vw, 5.55vh)/1.23 'IBM Plex Sans Condensed', var(--reading);
+}
+.excerpt mark {
+  color: inherit;
+  background: linear-gradient(176deg, #ffb03180, #ffc13cff 65%, #ffb13299);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.excerpt .phrase { display: inline-block; max-width: 100%; }
+#demo .covered {
+  margin: auto;
+  color: #8b3925;
+  font: 400 min(14vw, 30vh)/1 'Permanent Marker', var(--reading);
+}
+.trial-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 27% 1fr 16%;
+  gap: 2vw;
+  margin-inline: 2vw;
+}
+.trial-row h2 { font: 400 min(3.2vw, 8cqh)/1.1 'IBM Plex Sans Condensed', var(--reading); }
+.trial-row > div { display: flex; gap: .55vw; }
+.trial-row span {
+  flex: 1;
+  height: min(7vw, 17cqh);
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.trial-row .hit {
+  border-color: var(--amber);
+  background: linear-gradient(#ffd079, #e79536);
+  box-shadow: 0 0 1.2vw #ffad3625;
+}
+.trial-row strong {
+  text-align: right;
+  font: 400 min(7vw, 17cqh)/1 var(--display);
+  color: var(--amber);
+}
+#demo > p {
+  text-align: center;
+  text-wrap: balance;
+  font: min(2.25vw, 6cqh)/1.2 'IBM Plex Sans Condensed', var(--reading);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trial-row .hit { animation: light-up .25s ease-out backwards; }
+  @keyframes light-up { from { opacity: .12; transform: scaleY(.7); } }
+}
+@media (max-aspect-ratio: 9/10) {
+  #demo .pair { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr); gap: 4vh; }
+  #demo article { padding: 2.3vh 4vw 1.2vh; gap: 1vh; }
+  #demo article h2 { font-size: 4vw; padding-bottom: .7vh; }
+  #demo .excerpt { font-size: 5vw; }
+}

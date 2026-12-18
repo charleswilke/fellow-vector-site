@@ -83,6 +83,11 @@ function paintValley(ctx, width, height) {
       }
     }
   }
+  // Cache the near banks and trees on a transparent layer above the animated water.
+  const foreground = document.createElement('canvas');
+  foreground.width = width;
+  foreground.height = height;
+  ctx = foreground.getContext('2d');
   ridge([[0,87],[38,105],[75,111],[115,125]], 126, '#381f28', 12);
   ridge([[174,131],[224,115],[261,107],[285,93],[325,95],[384,72]], 132, '#351d24', 8);
   const dark = '#180f16';
@@ -108,7 +113,7 @@ function paintValley(ctx, width, height) {
   rect(308, 79, 19, 14, dark);
   rect(306, 78, 23, 2, dark);
   for (const dx of [311,315,321]) rect(dx, 82, 2, 3, '#ffb351');
-  return { stars, ripples, beacon: [left + x, 16] };
+  return { stars, ripples, foreground, beacon: [left + x, 16] };
 }
 
 export function standbyScene(canvas) {
@@ -128,6 +133,7 @@ export function standbyScene(canvas) {
     scene.ripples.forEach(([x, y, w], i) => {
       if (Math.sin(t * 1.6 + i * 7) > .45) ctx.fillRect(x, y, w, 1);
     });
+    ctx.drawImage(scene.foreground, 0, 0);
     const [x, y] = scene.beacon;
     ctx.shadowBlur = 7;
     ctx.shadowColor = '#ff6e22';

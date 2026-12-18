@@ -38,6 +38,27 @@
       <p id="facilitator-error" class="notice error" role="alert" hidden></p>
     </section>
 
+    <section class="panel demo-panel" aria-label="Locksmith demo">
+      <div id="demo-launch" class="session-row">
+        <div>
+          <h2>Locksmith demo</h2>
+          <p class="hint" id="demo-progress">From the rainstorm to the bakery</p>
+        </div>
+        <button id="demo-start" disabled>Start demo</button>
+      </div>
+      <div id="demo-controls" hidden>
+        <div class="session-row">
+          <p class="brand" id="demo-position"></p>
+          <button id="demo-finish">Finish demo</button>
+        </div>
+        <p id="demo-cue" aria-live="polite"></p>
+        <div class="actions">
+          <button id="demo-back">← Back</button>
+          <button id="demo-next" class="primary">Next</button>
+        </div>
+      </div>
+    </section>
+
     <section class="panel poll-panel" aria-label="Workshop questions">
       <div id="live" hidden>
         <p class="brand" id="live-count"></p>

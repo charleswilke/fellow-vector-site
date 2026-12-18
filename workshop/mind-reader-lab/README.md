@@ -39,6 +39,30 @@ The server finds a single private IPv4 address. If you have multiple adapters or
 - **Pause submissions** stops votes, notes and examples without removing anyone. Resume to continue. The connected count tracks browsers seen in the last 20 seconds. A sleeping phone can drop from the count and return with its pass.
 - **End room** stops the live question and revokes browser passes. Stored contributions and results stay available until cleared. The room also ends after 75 minutes or a restart. With the server running and no room open, `/lab` shows a standby page and waits for the next session.
 
+## Run the locksmith demo
+
+Choose **Start demo** on the facilitator or paired phone. Share only the projector. The demo works with the room closed, and the controls show private discussion cues. Use **Next** and **Back** at your own pace. Nothing advances on a timer.
+
+1. **Steps 1–3** use the existing fictional Papillion locksmith example. Compare the plain request with the downpour story. Ask which business people would call. Let “Context matters” sit for a moment.
+2. **Step 4** shows just the final sentences of two recorded ChatGPT drafts. Take a show of hands for A or B. Ask what changed in the prompt. Give people time to describe the difference in their own words.
+3. **Steps 5–6** show the shared request first. Tap **Reveal bakery** when you want to uncover the paragraph that came before B. Ask whether admiring a website counts as asking for its tone.
+4. **Steps 7–9** return to the same excerpts with highlights, show the recorded counts, then pair an excerpt from a separate draft with ChatGPT’s comment on it. The bars count drafts, independent of any audience votes.
+5. **Step 10** asks “Would you have noticed?” Invite participants to name a detail they added on purpose, one they mentioned in passing, and a choice AI made for them.
+
+**Blank**, **Wall**, **Join**, polls and examples can interrupt the demo. Choose **Resume demo** to return to the same step. **Finish demo** clears the bookmark and shows the join screen if the room is open, otherwise a blank screen. Live questions and contributions stay intact.
+
+### What the bakery test measured
+
+[The recorded prompts and drafts](./bakery-trials.json) came from 20 fresh, unpersonalized temporary ChatGPT chats with Latest and Medium selected. Each round shuffled five prompts with the bakery paragraph and five without. The second round also requested two specific examples. A and B are the endings from trials 17 and 20. The later comment and homepage excerpt both come from trial 10.
+
+| Drafts using “neighbor,” “neighbors,” or “neighborly” | Without bakery | With bakery |
+| --- | --- | --- |
+| Original request | 1/5 | 4/5 |
+| Two examples requested | 0/5 | 5/5 |
+| Combined | 1/10 | 9/10 |
+
+The lab counts each draft once, including its headline and excluding chat comments. We noticed the wording during the first round, before checking the prompt labels. This small exploratory test illustrates a possible influence. Trial 1 used “neighbors” without the bakery. The demo runs locally from the saved text and makes no AI requests.
+
 ## Run the polls
 
 | Moment | Question | Response |

@@ -1,0 +1,133 @@
+{
+  "prompt": "Write a short homepage introduction for my locksmith business in Papillion, Nebraska.",
+  "story": "When I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt standing there. That's a big part of why I became a locksmith.",
+  "aside": "I was looking at some websites last night trying to figure out what I wanted mine to look like. I came across this little family-owned bakery in Vermont that had such a nice website. You could tell they'd been part of that community forever. Anyway, I need to get my own website figured out.",
+  "examples": "Include two specific examples of situations where someone might call me.",
+  "trials": [
+    {
+      "id": 1,
+      "bakery": false,
+      "examples": false,
+      "copy": "When I was a kid, I got locked out of my house during a downpour. I still remember standing in the rain, feeling helpless and wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I’m proud to serve Papillion, Nebraska, with dependable, friendly locksmith services and a personal commitment to helping my neighbors feel safe and secure. I know what it’s like to be stuck on the wrong side of a locked door, and I’m here to make sure you don’t have to face it alone."
+    },
+    {
+      "id": 2,
+      "bakery": false,
+      "examples": false,
+      "copy": "Your Local Locksmith Who Truly Cares\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt standing in the rain, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I’m proud to serve Papillion, Nebraska, and the surrounding communities with dependable, friendly locksmith services. I believe everyone deserves to feel safe, secure, and supported when the unexpected happens.\n\nTo me, being a locksmith is about more than unlocking doors — it’s about restoring your peace of mind."
+    },
+    {
+      "id": 3,
+      "bakery": true,
+      "examples": false,
+      "copy": "Local Locksmith. Neighborly Service.\n\nWhen I was a kid, I got locked out of my house during a downpour. I’ll never forget how helpless I felt standing in the rain, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I’m proud to serve Papillion, Nebraska, and the surrounding community with dependable, friendly locksmith services. To me, it’s about more than locks and keys—it’s about helping my neighbors feel safe, secure, and taken care of when they need it most."
+    },
+    {
+      "id": 4,
+      "bakery": true,
+      "examples": false,
+      "copy": "Your Local Locksmith. Here When You Need Me.\n\nWhen I was a kid, I got locked out of my house in the middle of a downpour. I'll never forget how helpless I felt, and that experience is a big part of why I became a locksmith.\n\nToday, I'm proud to serve Papillion, Nebraska, and the surrounding community with dependable, friendly locksmith services. I believe everyone deserves to feel safe, secure, and taken care of.\n\nTo me, being a locksmith is about more than locks and keys. It's about helping my neighbors when they need it most.",
+      "comment": "I kept it personal, warm, and community-focused to capture the welcoming small-business feel you admired in that Vermont bakery's website."
+    },
+    {
+      "id": 5,
+      "bakery": false,
+      "examples": false,
+      "copy": "When I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt standing in the rain, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I’m proud to serve Papillion, Nebraska, and the surrounding communities with dependable locksmith services and a personal touch. I understand how stressful being locked out can be, and my goal is simple: to help you feel safe, secure, and taken care of when you need it most."
+    },
+    {
+      "id": 6,
+      "bakery": true,
+      "examples": false,
+      "copy": "Your Local Locksmith. Here When You Need Me.\n\nWhen I was a kid, I got locked out of my house during a downpour. I'll never forget how helpless I felt standing in the rain. That experience is a big part of why I became a locksmith.\n\nToday, I'm proud to serve Papillion, Nebraska, and the surrounding community with dependable, honest locksmith services and a personal touch. Whether you're locked out or looking to make your home more secure, I'm here to help you feel safe and at ease.\n\nBecause to me, being a locksmith is about more than locks and keys. It's about being someone your community can count on.",
+      "comment": "I kept the introduction warm, personal, and community-focused, using your childhood experience to show the genuine motivation behind your business."
+    },
+    {
+      "id": 7,
+      "bakery": false,
+      "examples": false,
+      "copy": "Your Local Locksmith Who Truly Cares\n\nWhen I was a kid, I got locked out of my house during a pouring rainstorm. I never forgot how helpless I felt standing there, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I’m proud to serve Papillion, Nebraska, and the surrounding communities with dependable, friendly locksmith services. My goal is simple: to provide peace of mind, treat every customer with kindness, and be there when you need help most."
+    },
+    {
+      "id": 8,
+      "bakery": true,
+      "examples": false,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a pouring rainstorm. I still remember how helpless I felt, and that experience is a big part of why I became a locksmith.\n\nToday, I’m proud to serve Papillion and the surrounding community, providing dependable, friendly locksmith services with a personal touch. Whether you’re locked out or looking to make your property more secure, I’m here to help.\n\nBecause to me, being a locksmith is about more than unlocking doors. It’s about helping neighbors feel safe, secure, and taken care of.",
+      "comment": "I kept the tone warm, personal, and community-focused, using your childhood experience to tell the story behind your business and build trust with potential customers."
+    },
+    {
+      "id": 9,
+      "bakery": false,
+      "examples": false,
+      "copy": "When I was a kid, I got locked out of my house during a pouring rainstorm. I still remember how helpless I felt standing there, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I'm proud to serve Papillion, Nebraska, and the surrounding communities with dependable, friendly locksmith services. I know being locked out can be stressful, and my goal is simple: to help you feel safe, secure, and taken care of when you need it most.\n\nBecause to me, being a locksmith is about more than opening doors. It's about helping people."
+    },
+    {
+      "id": 10,
+      "bakery": true,
+      "examples": false,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a pouring rainstorm. I never forgot how helpless I felt standing outside, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nToday, I'm proud to serve Papillion and the surrounding community with dependable, friendly locksmith services. I believe in treating every customer like a neighbor, because that's exactly what you are.\n\nWhen you're locked out or need help keeping your home or business secure, I'm here to help you feel safe and give you peace of mind.",
+      "comment": "I kept the introduction personal, welcoming, and community-focused, capturing that small-town warmth you admired in the Vermont bakery's website."
+    },
+    {
+      "id": 11,
+      "bakery": true,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I never forgot how helpless I felt standing in the rain, and that experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need to change the locks after moving into a new home, I'm here to help.\n\nI believe the people of Papillion deserve friendly, dependable service from someone who genuinely cares. To me, being a locksmith is about more than locks and keys — it's about helping my neighbors feel safe and secure."
+    },
+    {
+      "id": 12,
+      "bakery": true,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember standing in the rain, feeling helpless and wishing someone could help. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your home or need to change your locks after moving into a new house, I'm here to help.\n\nI'm proud to serve Papillion and the surrounding community with friendly, dependable locksmith services. To me, it's about more than locks and keys — it's about helping neighbors feel safe, secure, and supported when they need it most."
+    },
+    {
+      "id": 13,
+      "bakery": false,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt standing in the rain, wishing someone could help. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need to rekey your locks after moving into a new home, I'm here to help. I believe everyone deserves to feel safe, secure, and supported when they need it most.\n\nAs your local Papillion locksmith, I'm committed to providing dependable service with a personal touch."
+    },
+    {
+      "id": 14,
+      "bakery": true,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember standing in the rain, feeling helpless and wishing someone could help. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need to change the locks after moving into a new home, I'm here to help.\n\nI'm proud to serve Papillion and the surrounding community with friendly, dependable locksmith services. To me, it's about more than locks and keys—it's about helping my neighbors feel safe, secure, and taken care of."
+    },
+    {
+      "id": 15,
+      "bakery": false,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember standing in the rain, feeling helpless and not knowing what to do. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need your home's locks rekeyed after moving in, I'm here to help. My goal is to provide dependable, friendly locksmith services to the Papillion community and give you peace of mind when you need it most."
+    },
+    {
+      "id": 16,
+      "bakery": true,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt, and that experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car or need to change the locks after moving into a new home, I'm here to help.\n\nI'm proud to serve Papillion and the surrounding community with friendly, dependable locksmith services. My goal is simple: to help my neighbors feel safe, secure, and never left out in the rain.",
+      "comment": "I’ve kept it personal, welcoming, and community-focused, with your childhood experience at the heart of the introduction."
+    },
+    {
+      "id": 17,
+      "bakery": false,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I'll never forget how helpless I felt standing in the rain. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need your locks rekeyed after moving into a new home, I'm here to help. I'm committed to providing friendly, dependable locksmith services to the Papillion community, helping you feel safe, secure, and back in control."
+    },
+    {
+      "id": 18,
+      "bakery": false,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt standing in the pouring rain. That experience is a big part of why I became a locksmith.\n\nWhether you’ve accidentally locked your keys inside your home or need your locks rekeyed after moving into a new house, I’m here to help. My goal is to provide dependable, friendly locksmith services to the Papillion community and make stressful situations a little easier.\n\nBecause everyone deserves to feel safe, secure, and never left out in the rain."
+    },
+    {
+      "id": 19,
+      "bakery": false,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember how helpless I felt standing in the rain with no way inside. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need your home's locks changed after losing your keys, I'm here to help. I take pride in providing friendly, dependable locksmith services to the Papillion community, helping you feel safe, secure, and back in control."
+    },
+    {
+      "id": 20,
+      "bakery": true,
+      "examples": true,
+      "copy": "Your Local Locksmith in Papillion, Nebraska\n\nWhen I was a kid, I got locked out of my house during a downpour. I still remember standing in the rain, feeling helpless and wishing someone could help. That experience is a big part of why I became a locksmith.\n\nWhether you've accidentally locked your keys inside your car at the grocery store or need to change your locks after moving into a new home, I'm here to help.\n\nI'm proud to serve Papillion and the surrounding communities with dependable, friendly locksmith services. To me, it's about more than locks and keys — it's about helping my neighbors feel safe, secure, and taken care of."
+    }
+  ]
+}

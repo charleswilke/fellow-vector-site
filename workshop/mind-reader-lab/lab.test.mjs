@@ -12,6 +12,7 @@ import { createLab } from './app.mjs';
 import { Room } from './room.mjs';
 import { openStore } from './store.mjs';
 import { comparison } from './presentation.mjs';
+import run from './bakery-trials.json' with { type: 'json' };
 
 function tempFolder(t) {
   const dir = mkdtempSync(join(tmpdir(), 'mind-reader-'));
@@ -59,7 +60,7 @@ async function freePort() {
 async function startLab(t, proxyPort) {
   // Exercise the real HTTP routes without using .env.local or the rehearsal database.
   const dir = tempFolder(t);
-  for (const file of ['app.mjs', 'example.mjs', 'questions.mjs', 'server.mjs', 'room.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
+  for (const file of ['app.mjs', 'locksmith.mjs', 'bakery-trials.json', 'example.mjs', 'questions.mjs', 'server.mjs', 'room.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
     cpSync(new URL(file, import.meta.url), join(dir, file), { recursive: true });
   }
   const port = await freePort();
@@ -100,6 +101,68 @@ async function startLab(t, proxyPort) {
   }
   assert.fail('Lab did not start');
 }
+
+test('locksmith demo keeps the reveal private and projects the recorded trial results', async t => {
+  const request = await startLab(t);
+  const project = () => request('projector', { role: 'projector' });
+  const state = () => request('facilitator', { role: 'facilitator' });
+  const move = (move, step, status) => request('facilitator', {
+    role: 'facilitator', body: { action: 'demo', move, step }, status,
+  });
+  const act = action => request('facilitator', { role: 'facilitator', body: { action } });
+  const trial = id => run.trials.find(item => item.id === id);
+  await request('facilitator', { role: 'projector', body: { action: 'demo', move: 'start', step: null }, status: 401 });
+  await move('start', null);
+  assert.equal((await project()).slide.cards[0].text, run.prompt);
+  await move('back', 0, 400);
+  await move('next', 0);
+  assert.equal((await project()).slide.cards[0].mark, run.story);
+  await move('next', 1);
+  assert.equal((await project()).slide.statement, 'Context matters.');
+  await move('next', 2);
+  const blind = await project();
+  assert.deepEqual(blind.slide.cards.map(card => card.label), ['Version A', 'Version B']);
+  assert.doesNotMatch(JSON.stringify(blind), /bakery|cue|tally|mark|trial/i);
+  assert.ok(trial(17).copy.endsWith(blind.slide.cards[0].text));
+  assert.ok(trial(20).copy.endsWith(blind.slide.cards[1].text));
+  await move('next', 3);
+  await move('next', 3, 409); // A second controller cannot accidentally skip the pause.
+  const covered = await project();
+  assert.equal(covered.slide.cards[0].text, [run.prompt, run.story, run.examples].join('\n\n'));
+  assert.equal(covered.slide.cards[1].hidden, true);
+  assert.doesNotMatch(JSON.stringify(covered), /bakery|vermont/i);
+  assert.equal((await state()).demo.next, 'Reveal bakery');
+  await act('clear');
+  await move('next', 4, 409);
+  assert.equal((await project()).slide, undefined);
+  await move('resume', 4);
+  assert.deepEqual(await project(), covered);
+  await move('next', 4);
+  assert.equal((await project()).slide.cards[1].text, run.aside);
+  await move('back', 5);
+  assert.deepEqual(await project(), covered);
+  await move('next', 4);
+  await move('next', 5);
+  const { cards } = (await project()).slide;
+  assert.deepEqual(cards.map(card => card.text), blind.slide.cards.map(card => card.text));
+  assert.equal(cards[1].mark, 'my neighbors');
+  await move('next', 6);
+  assert.deepEqual((await project()).slide.tally, [
+    { label: 'Without the bakery', count: 1, total: 10 },
+    { label: 'With the bakery', count: 9, total: 10 },
+  ]);
+  await move('next', 7);
+  const quote = (await project()).slide.cards;
+  assert.ok(trial(10).copy.includes(quote[0].text));
+  assert.equal(quote[1].text, trial(10).comment);
+  await move('next', 8);
+  assert.equal((await project()).slide.statement, 'Would you have noticed?');
+  await move('next', 9, 400);
+  await move('finish', 9);
+  assert.equal((await project()).mode, 'blank');
+  assert.equal((await state()).demo, null);
+  assert.deepEqual((await state()).entries, []);
+});
 
 test('live wall, review, private preview, reveal and reset', { timeout: 15000 }, async t => {
   const request = await startLab(t);
@@ -329,14 +392,14 @@ test('hosted controls survive separate requests and reset to private review', as
       joinUrl: origin + '/lab', pairUrl: origin + '/lab/pair' });
     const host = new URL(origin).host;
     const headers = { origin, host, 'content-type': 'application/json',
-      cookie: 'mind_reader_facilitator=staff; mind_reader_projector=display' };
+      cookie: role === 'remote' ? 'mind_reader_remote=paired' : 'mind_reader_facilitator=staff; mind_reader_projector=display' };
     const req = { url: '/api/' + role, headers, method: action ? 'POST' : 'GET',
       body: action ? { action, ...details } : undefined };
     let result;
     await lab.handle(req, {
       writeHead(status) { assert.equal(status, 200); },
       end(body) { result = JSON.parse(body); },
-    }, host, false);
+    }, host, role === 'remote');
     state = JSON.parse(JSON.stringify(lab.snapshot()));
     return result;
   }
@@ -348,11 +411,28 @@ test('hosted controls survive separate requests and reset to private review', as
   const display = await request(null, 'projector');
   assert.equal(display.invitation.word, null);
   assert.match(display.invitation.qrUrl, /^\/lab\/api\/projector\/qr/);
+  await request('demo', 'facilitator', { move: 'start', step: null });
+  assert.equal((await request(null, 'projector')).slide.cards[0].text, run.prompt);
+  await request('launch', 'facilitator', { preset: 1, previousId: null });
+  const poll = (await request()).liveId;
+  assert.equal((await request(null, 'projector')).mode, 'results');
+  await assert.rejects(request('demo', 'remote', { move: 'resume', step: 0 }), { status: 401 });
+  state.phone = { token: 'paired', expiresAt: Date.now() + 60_000 };
+  assert.equal((await request(null, 'remote')).demo.step, 0);
+  await request('demo', 'remote', { move: 'resume', step: 0 });
+  await request('demo', 'remote', { move: 'next', step: 0 });
+  assert.equal((await request(null, 'projector')).slide.cards[0].mark, run.story);
+  await request('demo', 'facilitator', { move: 'finish', step: 1 });
+  assert.equal((await request(null, 'projector')).mode, 'join');
+  assert.equal((await request()).liveId, poll);
   await request('auto');
   const { id } = await request('seed');
   await request('show', 'facilitator', { id });
   assert.ok((await request(null, 'projector')).entry.bareOutput);
+  await request('demo', 'facilitator', { move: 'start', step: null });
   await request('reset');
+  assert.equal((await request()).demo, null);
+  assert.equal((await request(null, 'projector')).mode, 'blank');
   assert.equal((await request()).reviewFirst, true);
   assert.equal((await request()).invitation, null);
 });

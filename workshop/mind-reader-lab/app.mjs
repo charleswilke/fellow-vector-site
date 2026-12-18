@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fictionalExample } from './example.mjs';
+import { locksmith } from './locksmith.mjs';
 import { questions, customQuestion, validResponse } from './questions.mjs';
 import { comparison } from './presentation.mjs';
 import { Room } from './room.mjs';
@@ -191,11 +192,12 @@ function voterId(token, roundId) {
 export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted = false, state = {} }) {
   let { lastWord, live = null, pairing, phone, screen = { mode: 'blank' }, reviewFirst = hosted } = state;
   let invitation = state.invitation ? Room.restore(state.invitation) : null;
+  let demoStep = state.demoStep ?? null;
   const prefix = hosted ? '/lab' : '';
   const cookieFlags = hosted ? 'Path=/lab; Secure' : 'Path=/';
 
   function snapshot() {
-    return { lastWord, live, pairing, phone, screen, reviewFirst, invitation: invitation?.snapshot() };
+    return { lastWord, live, pairing, phone, screen, demoStep, reviewFirst, invitation: invitation?.snapshot() };
   }
 
   function activePhone() {
@@ -326,12 +328,28 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     return id;
   }
 
-  async function facilitatorAction({ action, id, page, question, preset, previousId }, remote) {
-    const phoneActions = ['open', 'close', 'lock', 'unlock', 'pause', 'resume', 'showWord', 'hideWord', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear', 'launch', 'end', 'results'];
+  async function facilitatorAction({ action, id, page, question, preset, previousId, move, step }, remote) {
+    const phoneActions = ['open', 'close', 'lock', 'unlock', 'pause', 'resume', 'showWord', 'hideWord', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear', 'launch', 'end', 'results', 'demo'];
     if (remote && !phoneActions.includes(action)) {
       throw new RequestError(403, 'Use the laptop for this action.');
     }
     switch (action) {
+      case 'demo': {
+        if (step !== demoStep || (screen.mode !== 'demo' && !['start', 'resume'].includes(move))) {
+          throw new RequestError(409, 'The demo changed. Check the current step.');
+        }
+        if (move === 'finish') {
+          demoStep = null;
+          screen = { mode: activeInvitation() ? 'join' : 'blank' };
+          break;
+        }
+        if (move === 'start') demoStep = 0;
+        else if (move === 'next' && demoStep < locksmith.length - 1) demoStep++;
+        else if (move === 'back' && demoStep > 0) demoStep--;
+        else if (move !== 'resume' || demoStep === null) throw new RequestError(400, 'Choose an available demo step.');
+        screen = { mode: 'demo' };
+        break;
+      }
       case 'open':
         if (!activeInvitation()) {
           invitation = new Room(lastWord);
@@ -448,6 +466,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         break;
       case 'reset':
         await store.reset();
+        demoStep = null;
         live = null;
         screen = { mode: 'blank' };
         pairing = phone = null;
@@ -481,6 +500,10 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     }
     return respond(response, 200, {
       entries: await store.list(), screen: currentScreen(), invitation: await inviteDetails(true), reviewFirst,
+      demo: demoStep === null ? null : {
+        step: demoStep, total: locksmith.length, name: locksmith[demoStep].name,
+        cue: locksmith[demoStep].cue, next: locksmith[demoStep].next ?? 'Next',
+      },
       questions, liveId: live?.id ?? null, rounds: await store.rounds(),
       lanEnabled: Boolean(pairUrl),
       paired: activePhone(),
@@ -564,6 +587,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
       const invite = await inviteDetails();
       return respond(response, 200, {
         mode,
+        slide: mode === 'demo' ? locksmith[demoStep].slide : undefined,
         entry: mode === 'example' ? Object.assign(comparison(await store.entry(screen.id)), screen).project() : null,
         wall: mode === 'wall' || mode === 'results' ? await store.wall(roundId) : [],
         results: mode === 'results' ? { ...await store.results(roundId), live: roundId === live?.id, paused: Boolean(invite?.paused) } : null,

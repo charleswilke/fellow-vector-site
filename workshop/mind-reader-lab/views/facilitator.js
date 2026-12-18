@@ -30,6 +30,7 @@ function controls() {
   byId('results').disabled = !state.rounds.length;
   byId('previous').disabled = screen.page === 0;
   byId('next').disabled = screen.page === screen.pageCount - 1;
+  byId('demo-back').disabled = !state.demo?.step;
   byId('show').disabled = !selectedId || screen.id === selectedId;
   byId('show').textContent = selectedId && screen.id === selectedId ? 'On screen' : 'Show example';
 }
@@ -54,12 +55,13 @@ function renderLaptop() {
 }
 
 function renderScreen() {
-  const { screen, invitation, reviewFirst } = state;
+  const { screen, invitation, reviewFirst, demo } = state;
   const { mode, id, hasObservation, revealed, page, pageCount } = screen;
   const labels = {
     results: screen.roundId === state.liveId ? 'Live results' : 'Previous results',
     blank: 'Blank', wall: 'Observation wall', join: 'Join screen',
     example: `#${id} · ${screen.taskLabel}`,
+    demo: demo?.name,
   };
   byId('projector-status').textContent = labels[mode];
   for (const button of document.querySelectorAll('.modes button')) {
@@ -70,6 +72,18 @@ function renderScreen() {
   byId('reveal').textContent = revealed ? 'Hide observation' : 'Reveal observation';
   byId('pages').hidden = !(pageCount > 1);
   byId('page').textContent = pageCount ? `${page + 1} / ${pageCount}` : '';
+  byId('demo-launch').hidden = mode === 'demo';
+  byId('demo-controls').hidden = mode !== 'demo';
+  byId('demo-start').textContent = demo ? 'Resume demo' : 'Start demo';
+  byId('demo-progress').textContent = demo
+    ? `Paused · ${demo.name}` : 'From the rainstorm to the bakery';
+  if (mode === 'demo') {
+    const last = demo.step === demo.total - 1;
+    byId('demo-position').textContent = `Locksmith · ${demo.step + 1} / ${demo.total}`;
+    message(byId('demo-cue'), demo.cue);
+    byId('demo-finish').hidden = last;
+    byId('demo-next').textContent = last ? 'Finish demo' : demo.next;
+  }
   byId('session-status').textContent = invitation
     ? `${invitation.connected} connected\n${invitation.locked ? 'Locked' : 'Open'} · Ends ${time.format(invitation.expiresAt)}`
     : 'Room closed';
@@ -210,6 +224,14 @@ async function act(action, id, details = {}) {
 for (const action of ['join', 'wall', 'clear', 'pair', 'revoke', 'seed']) {
   byId(action).addEventListener('click', () => act(action));
 }
+function demoMove(move) {
+  return act('demo', undefined, { move, step: state.demo?.step ?? null });
+}
+byId('demo-start').addEventListener('click', () => demoMove(state.demo ? 'resume' : 'start'));
+byId('demo-back').addEventListener('click', () => demoMove('back'));
+byId('demo-next').addEventListener('click', () =>
+  demoMove(state.demo.step === state.demo.total - 1 ? 'finish' : 'next'));
+byId('demo-finish').addEventListener('click', () => demoMove('finish'));
 for (const filter of ['all', 'examples']) {
   byId(filter).addEventListener('click', () => {
     examplesOnly = filter === 'examples';
