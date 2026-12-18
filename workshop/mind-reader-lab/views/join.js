@@ -1,5 +1,7 @@
 import { api, byId, message, poll } from './common.js';
+import { standbyScene } from './standby.js';
 
+const showLandscape = standbyScene(byId('landscape'));
 const access = byId('access');
 const room = byId('room');
 const reaction = byId('reaction');
@@ -43,6 +45,12 @@ function syncButtons() {
   for (const button of room.querySelectorAll('#extras button, #edit-vote')) button.disabled = disabled;
 }
 
+function updateStandby() {
+  const waiting = !room.hidden && reaction.hidden && form.hidden;
+  room.closest('.join-shell').classList.toggle('waiting', waiting);
+  showLandscape(waiting);
+}
+
 function ballot(editing = false) {
   reaction.hidden = !question || Boolean(saved && !editing);
   byId('voted').hidden = !question || !reaction.hidden;
@@ -52,14 +60,14 @@ function ballot(editing = false) {
   message(voteError);
   vote.textContent = saved ? 'Update my reaction' : 'Share my reaction';
   syncButtons();
+  updateStandby();
 }
 
 function renderQuestion(next, picks) {
   question = next;
   saved = picks;
-  byId('stage').textContent = next ? '● Live  /  ' + next.label : '● Connected';
   prompt.textContent = next?.prompt ?? 'You’re in.';
-  byId('follow-up').textContent = next?.followUp ?? 'Want to share something with the room?';
+  byId('follow-up').textContent = next?.followUp ?? 'Share with the room';
   message(byId('feedback'));
   choices.replaceChildren();
   next?.choices.forEach((text, index) => {
@@ -123,6 +131,8 @@ async function refresh(word) {
     admissionError = '';
     wordField.value = '';
     paused = data.paused;
+    const stage = paused ? 'Paused' : data.question ? 'Live  /  ' + data.question.label : 'Connected';
+    if (byId('stage').textContent !== stage) byId('stage').textContent = stage;
     message(status, paused ? 'Submissions paused. Stay here to continue.' : '');
     syncButtons();
     if (entering || question?.id !== data.question?.id) {
@@ -134,7 +144,9 @@ async function refresh(word) {
       ballot();
     }
   } catch {
-    if (before === revision) message(status, 'Reconnecting to the lab… Keep this page open.');
+    if (before !== revision) return;
+    if (!room.hidden) byId('stage').textContent = 'Reconnecting';
+    message(status, 'Reconnecting to the lab… Keep this page open.');
   }
 }
 
@@ -174,6 +186,7 @@ function edit(pair) {
   draftQuestion = question;
   byId('extras').hidden = true;
   form.hidden = false;
+  updateStandby();
   message(error);
   message(byId('feedback'));
   message(byId('draft-source'));
@@ -189,6 +202,7 @@ function closeEditor() {
   form.reset();
   byId('extras').hidden = false;
   draftQuestion = null;
+  updateStandby();
 }
 byId('note').addEventListener('click', () => edit(false));
 byId('pair').addEventListener('click', () => edit(true));

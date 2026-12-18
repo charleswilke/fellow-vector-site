@@ -65,12 +65,21 @@
         <span role="status">✓ Reaction received</span>
         <button id="edit-vote">Change answer</button>
       </div>
-      <p id="feedback" role="status" hidden></p>
-      <p id="stay">Keep this page open. The next question will appear here.</p>
+      <div id="standby">
+        <p id="stay">Keep this page open. The next question will appear here.</p>
+        <canvas id="landscape" width="384" height="170" aria-hidden="true" hidden></canvas>
+      </div>
       <div id="extras">
+        <p id="feedback" role="status" hidden></p>
         <p id="follow-up"></p>
-        <button id="note" type="button">Add a note</button>
-        <button id="pair" type="button">Share an example</button>
+        <button id="note" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H4v16h16v-9M9 15l1-4 9-9 3 3-9 9zM17 4l3 3"/></svg>
+          Add a note
+        </button>
+        <button id="pair" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h13v14H8zM4 7H3v14h13v-1M11.5 8h6m-6 4h4"/></svg>
+          Share an example
+        </button>
       </div>
       <form id="join-form" class="panel" hidden>
         <fieldset id="submission-fields">

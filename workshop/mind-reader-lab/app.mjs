@@ -19,6 +19,7 @@ const attendeeFiles = [
   ['/lab', 'join.html'],
   ['/common.js', 'common.js'],
   ['/join.js', 'join.js'],
+  ['/standby.js', 'standby.js'],
   ['/join.css', 'join.css'],
   ['/button-sparks.js', 'button-sparks.js'],
   ['/lab.css', 'lab.css'],
