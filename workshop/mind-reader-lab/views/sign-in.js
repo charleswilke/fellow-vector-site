@@ -1,4 +1,4 @@
-import { api, byId, message } from './common.js';
+import { api, basePath, byId, message } from './common.js';
 
 const form = byId('sign-in');
 const button = form.querySelector('button');
@@ -11,7 +11,7 @@ form.addEventListener('submit', async event => {
   button.disabled = true;
   message(error);
   try {
-    await api(`/api/sign-in${location.pathname}`, { body: { code } });
+    await api(`/api/sign-in${location.pathname.slice(basePath.length)}`, { body: { code } });
     location.reload();
   } catch (problem) {
     message(error, problem.message);

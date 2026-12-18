@@ -23,6 +23,7 @@ const ticketLifetime = 120_000;
 const scanGrace = 20_000;
 
 export class Room {
+  id = randomBytes(16).toString('base64url');
   expiresAt = Date.now() + 75 * 60_000;
   rounds = new Set();
   members = new Map();
@@ -34,6 +35,18 @@ export class Room {
   constructor(lastWord) {
     this.word = lastWord;
     this.unlock();
+  }
+
+  // Hosted passes are recorded separately so heartbeats don't rewrite the room.
+  snapshot() {
+    const { members, rounds, ...state } = this;
+    return { ...state, rounds: [...rounds] };
+  }
+
+  static restore(state) {
+    return Object.assign(Object.create(Room.prototype), state, {
+      rounds: new Set(state.rounds), members: new Map(),
+    });
   }
 
   unlock() {
@@ -71,9 +84,9 @@ export class Room {
   }
 
   // Limit failed word guesses across the room. Scans stay available on shared Wi-Fi.
-  checkWord(word, now = Date.now()) {
+  checkWord(word, now = Date.now(), requireRevealAfterLimit = false) {
     if (this.locked) return false;
-    this.failures = this.failures.filter(time => now - time < 60_000);
+    if (!requireRevealAfterLimit) this.failures = this.failures.filter(time => now - time < 60_000);
     if (this.failures.length >= 5) return 'limited';
     if (typeof word === 'string' && word.trim().toUpperCase() === this.word) return true;
     this.failures.push(now);

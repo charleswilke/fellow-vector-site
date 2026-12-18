@@ -1,3 +1,4 @@
+export const basePath = location.pathname.startsWith('/lab/') ? '/lab' : '';
 export const byId = id => document.getElementById(id);
 
 export class ApiError extends Error {
@@ -17,7 +18,7 @@ export async function api(path, { body, timeout = 4500, headers } = {}) {
 
   let response;
   try {
-    response = await fetch(path, options);
+    response = await fetch(path.startsWith('/api/') ? basePath + path : path, options);
   } catch {
     throw new ApiError(0, 'Could not connect to the lab. Check your connection and try again.');
   }

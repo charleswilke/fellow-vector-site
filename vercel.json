@@ -2,6 +2,13 @@
   "git": {
     "deploymentEnabled": { "mind-reader-lab": false }
   },
+  "functions": {
+    "api/lab.js": { "includeFiles": "workshop/mind-reader-lab/views/**", "regions": ["iad1"] }
+  },
+  "rewrites": [
+    { "source": "/lab", "destination": "/api/lab?route=join-page" },
+    { "source": "/lab/:route*", "destination": "/api/lab?route=:route*" }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",

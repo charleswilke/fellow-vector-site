@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { createLab } from './app.mjs';
 import { Room } from './room.mjs';
 import { openStore } from './store.mjs';
 import { comparison } from './presentation.mjs';
@@ -58,7 +59,7 @@ async function freePort() {
 async function startLab(t, proxyPort) {
   // Exercise the real HTTP routes without using .env.local or the rehearsal database.
   const dir = tempFolder(t);
-  for (const file of ['example.mjs', 'questions.mjs', 'server.mjs', 'room.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
+  for (const file of ['app.mjs', 'example.mjs', 'questions.mjs', 'server.mjs', 'room.mjs', 'presentation.mjs', 'store.mjs', 'views', 'vendor']) {
     cpSync(new URL(file, import.meta.url), join(dir, file), { recursive: true });
   }
   const port = await freePort();
@@ -316,4 +317,51 @@ test('optional HTTPS proxy serves only the attendee routes', async t => {
   const response = await admit(origin);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('set-cookie'), /HttpOnly; SameSite=Strict; Path=\/lab; Secure/);
+});
+
+test('hosted controls survive separate requests and reset to private review', async () => {
+  const origin = 'https://fellowvector.com';
+  const store = { ...openStore(':memory:'), connected: () => 0, pruneGuests() {} };
+  const roles = { facilitator: { verify: token => token === 'staff' }, projector: { verify: token => token === 'display' } };
+  let state;
+  async function request(action, role = 'facilitator', details = {}) {
+    const lab = createLab({ publicOrigin: origin, hosted: true, roles, store, state,
+      joinUrl: origin + '/lab', pairUrl: origin + '/lab/pair' });
+    const host = new URL(origin).host;
+    const headers = { origin, host, 'content-type': 'application/json',
+      cookie: 'mind_reader_facilitator=staff; mind_reader_projector=display' };
+    const req = { url: '/api/' + role, headers, method: action ? 'POST' : 'GET',
+      body: action ? { action, ...details } : undefined };
+    let result;
+    await lab.handle(req, {
+      writeHead(status) { assert.equal(status, 200); },
+      end(body) { result = JSON.parse(body); },
+    }, host, false);
+    state = JSON.parse(JSON.stringify(lab.snapshot()));
+    return result;
+  }
+  assert.equal((await request()).reviewFirst, true);
+  await request('open');
+  const { invitation } = await request();
+  assert.equal(invitation.link.split('#')[0], origin + '/lab');
+  assert.equal((await request()).invitation.link, invitation.link);
+  const display = await request(null, 'projector');
+  assert.equal(display.invitation.word, null);
+  assert.match(display.invitation.qrUrl, /^\/lab\/api\/projector\/qr/);
+  await request('auto');
+  const { id } = await request('seed');
+  await request('show', 'facilitator', { id });
+  assert.ok((await request(null, 'projector')).entry.bareOutput);
+  await request('reset');
+  assert.equal((await request()).reviewFirst, true);
+  assert.equal((await request()).invitation, null);
+});
+
+test('hosted word attempts stay limited across requests without blocking QR scans', () => {
+  const room = new Room();
+  const { token } = room.currentTicket();
+  for (let i = 0; i < 5; i++) room.checkWord('wrong', i, true);
+  const next = Room.restore(JSON.parse(JSON.stringify(room.snapshot())));
+  assert.equal(next.checkWord(next.word, 65000, true), 'limited');
+  assert.equal(next.acceptsTicket(token), true);
 });

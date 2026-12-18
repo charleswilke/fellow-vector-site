@@ -1,0 +1,4 @@
+workshop/mind-reader-lab/.local/
+workshop/mind-reader-lab/.env*
+.env*.local
+output/

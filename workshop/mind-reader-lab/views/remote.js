@@ -1,4 +1,4 @@
-import { api, byId } from './common.js';
+import { api, basePath, byId } from './common.js';
 
 const code = location.hash.slice(1);
 if (code) {
@@ -7,7 +7,7 @@ if (code) {
   status.textContent = 'Pairing with the lab…';
   try {
     await api('/api/remote/pair', { body: { code } });
-    location.replace('/remote');
+    location.replace(basePath + '/remote');
   } catch (error) {
     status.textContent = error.message;
   }

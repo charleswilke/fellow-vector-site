@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
+    "@neondatabase/serverless": "^1.2.2",
     "astro": "^7.4.13"
   },
   "devDependencies": {

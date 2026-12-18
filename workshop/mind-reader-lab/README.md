@@ -1,8 +1,23 @@
 # Mind Reader Lab
 
-Use a laptop as the projector and a phone as the remote for **AI Isn’t a Mind Reader**. The lab runs a standalone Node 24 rehearsal server. No install or site deployment is needed.
+Use a laptop as the projector and a phone as the remote for **AI Isn’t a Mind Reader**. The hosted version runs at [fellowvector.com/lab](https://fellowvector.com/lab). A standalone Node 24 version also runs on private Wi-Fi without an install or deployment.
 
-## Start with a phone
+## Host a workshop online
+
+1. Open the [facilitator](https://fellowvector.com/lab/facilitator) and sign in with the facilitator key. Choose **Pair phone** and scan that QR privately. The remote works over cellular or Wi-Fi.
+2. Choose **Open projector** and use the separate projector key. Share only the [projector window](https://fellowvector.com/lab/projector). Both staff sign-ins expire after eight hours or when their keys are rotated and redeployed.
+3. Choose **Open room** and have attendees scan the displayed ticket. Anyone typing the URL can use the workshop word. After five wrong attempts the host can choose **Show word for 30s** to allow another set of attempts. QR entry stays available.
+4. Written contributions start in private review. Voting is live. **End room** revokes attendee access. **Clear session data** deletes saved material and unpairs the phone. Clear between groups to keep earlier observations off the next wall.
+
+The hosted lab has one room for the site. It keeps the queue, votes and room controls in Neon Postgres. Each Vercel environment uses a separate schema. The local SQLite rehearsal stays independent.
+
+## Hosted configuration
+
+Vercel rewrites `/lab` and its subpaths to `api/lab.js`. Connect a Neon database with prefix `LAB` for `LAB_DATABASE_URL`. Configure `LAB_FACILITATOR_KEY` and `LAB_PROJECTOR_KEY` as independent, random Vercel secrets of at least 24 characters in each environment. Keep copies securely outside the repository. Use separate keys for preview and production. Redeploy after rotating either key.
+
+The first request initializes the schema. The production origin is `https://fellowvector.com`. The preview uses its Vercel deployment URL, subject to Vercel's preview protection. The hosted app requires no connection to the local server.
+
+## Start a local rehearsal with a phone
 
 Connect the laptop and phones to the same trusted private Wi-Fi. From the repository root, run
 
@@ -44,12 +59,12 @@ Attendees choose an answer and tap **Share my reaction**. No typing or AI accoun
 ## Run the discussion
 
 - **Join** shows the large audience QR and connected browser count. **Wall** displays up to four handwritten notes at once. More notes rotate every 12 seconds. Match the number on a note to the same number on the remote.
-- Observations post automatically by default. Use **Hide from wall** or **Post to wall** at any time. Review mode holds new observations until you post them. Changing the setting leaves earlier decisions intact.
+- In local rehearsals, observations post automatically by default. Use **Hide from wall** or **Post to wall** at any time. Review mode holds new observations until you post them. Changing the setting leaves earlier decisions intact.
 - Tap **Examples** to filter out standalone observations. **Preview** opens both answers privately. **Show example** puts the answers side by side on the projector. Use the arrows to page through long answers. **Reveal observation** shows the contributor’s note beneath the answers, independently of its wall status. Tap **Wall** or **Results** to return. The audience QR stays up while joining is unlocked.
 - **Blank** hides everything while leaving submissions unchanged. **End room** stops intake and removes the invitation. You can still discuss existing examples.
 - The laptop can also load a fictional example or remove a contribution. **Clear session data** deletes the queue, questions and reactions, closes submissions, disconnects the phone, resets review mode and blanks the projector. The queue, wall selections and past results survive a restart until cleared. Stop the server with Ctrl+C.
 
-## Rehearsal and limits
+## Local rehearsal and limits
 
 Use fictional data. The local network listener uses HTTP. The default setup has no public or cellular access. The facilitator and projector stay on the laptop. A paired phone can read submissions, moderate the wall and control the show. It cannot erase the queue or pair another phone. Test with a second device before a session because some venues block connections between devices.
 
@@ -57,9 +72,9 @@ For a laptop-only rehearsal, omit `--wifi` and leave `LAB_LAN_IP` unset. Use the
 
 Run the isolated tests with `node --test workshop/mind-reader-lab/lab.test.mjs`. They use a temporary database on loopback. To check the network setup, pair the phone, join from a different browser via the audience QR and launch two questions in a row. Check the same browser gets both. Submit a fictional example and confirm that the comparison stays private until shown. Confirm **Disconnect phone** returns the remote to the pairing instructions.
 
-## Optional hosted attendee address
+## Optional reverse proxy for a standalone server
 
-The workshop runs separately from the Astro build. A merge alone does not connect `fellowvector.com/lab`. For an HTTPS integration, route only `/lab` and `/lab/*` to the dedicated loopback listener at `127.0.0.1:3211` through a trusted reverse proxy. Preserve the path, query, browser Origin and cookies. Set the upstream Host to `127.0.0.1:3211`, bypass caching, and keep the staff and pairing listener on port 3210 private.
+The Vercel version above already handles the public address. This optional listener applies only to the standalone server. For an HTTPS integration, route only `/lab` and `/lab/*` to the dedicated loopback listener at `127.0.0.1:3211` through a trusted reverse proxy. Preserve the path, query, browser Origin and cookies. Set the upstream Host to `127.0.0.1:3211`, bypass caching, and keep the staff and pairing listener on port 3210 private.
 
 Set `LAB_PUBLIC_ORIGIN=https://fellowvector.com` only when that route is available. This enables the attendee listener and changes the projected link and QR. Adjust `LAB_PUBLIC_PORT` if needed. The word is a convenience for a supervised room. Keep testing private and use fictional data.
 

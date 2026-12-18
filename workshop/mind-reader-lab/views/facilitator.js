@@ -1,9 +1,9 @@
-import { api, byId, message, poll } from './common.js';
+import { api, basePath, byId, message, poll } from './common.js';
 import { questionControls } from './questions.js';
 
 const renderQuestions = questionControls(act);
 const picker = byId('picker');
-const remote = location.pathname === '/remote';
+const remote = location.pathname === basePath + '/remote';
 const base = remote ? '/api/remote' : '/api/facilitator';
 const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const queue = byId('queue');
@@ -48,7 +48,7 @@ function renderLaptop() {
   byId('revoke').textContent = paired ? 'Disconnect phone' : 'Cancel pairing';
   byId('pairing').hidden = !pairingExpires;
   const qr = byId('pair-qr');
-  const src = `/api/facilitator/pair-qr?v=${pairingExpires}`;
+  const src = `${basePath}/api/facilitator/pair-qr?v=${pairingExpires}`;
   if (!pairingExpires) qr.removeAttribute('src');
   else if (qr.getAttribute('src') !== src) qr.src = src;
 }

@@ -24,6 +24,7 @@ window.addEventListener('hashchange', () => {
 let ticket = readTicket();
 let admissionError = '';
 let paused = false;
+let checkAfter = 0;
 let admitting = false;
 let question = null;
 let draftQuestion = null;
@@ -101,6 +102,7 @@ async function refresh(word) {
     }
     const data = await api('/lab/api/join');
     if (before !== revision) return;
+    checkAfter = data.open ? 0 : Date.now() + 10000;
     const entering = room.hidden;
     access.hidden = data.joined || !data.open || data.locked;
     byId('learn').hidden = data.open;
@@ -214,7 +216,9 @@ form.addEventListener('submit', async event => {
   }
 });
 
-poll(refresh, 1600);
+poll(() => {
+  if (!document.hidden && Date.now() >= checkAfter) return refresh();
+}, 1600);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) void refresh();
 });

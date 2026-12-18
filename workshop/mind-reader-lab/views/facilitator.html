@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#241c13">
   <title>Facilitator · Mind Reader Lab</title>
-  <link rel="stylesheet" href="/lab.css">
-  <link rel="stylesheet" href="/controls.css">
-  <script type="module" src="/facilitator.js"></script>
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./controls.css">
+  <script type="module" src="./facilitator.js"></script>
 </head>
 <body>
   <main class="facilitator-shell">
     <header class="wordmark-bar">
-      <img class="lab-wordmark" src="/assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
+      <img class="lab-wordmark" src="./assets/fellow-vector-wordmark.svg" alt="Fellow Vector" width="590" height="140">
       <h1 class="tape-title">Lab remote</h1>
     </header>
 
@@ -105,7 +105,7 @@
       <label class="checkbox"><input type="checkbox" id="review" disabled>Review new observations before posting</label>
       <div id="laptop-tools" hidden>
         <div class="actions">
-          <a class="button" href="/projector" target="_blank" rel="noopener">Open projector ↗</a>
+          <a class="button" href="./projector" target="_blank" rel="noopener">Open projector ↗</a>
           <button id="pair" disabled>Pair phone</button>
           <button id="revoke" hidden>Disconnect phone</button>
           <button id="seed" disabled>Load fictional example</button>
@@ -113,7 +113,7 @@
         <p id="phone-status" class="hint"></p>
         <div id="pairing" hidden>
           <img id="pair-qr" width="210" height="210" alt="Private phone pairing code">
-          <p>Scan privately on the same Wi-Fi. This single-use code expires in two minutes. Pairing replaces any previous phone.</p>
+          <p>Scan privately with your phone. This single-use code expires in two minutes. Pairing replaces any previous phone.</p>
         </div>
         <p id="invite-details" hidden><a id="join-link" target="_blank" rel="noopener"></a></p>
       </div>

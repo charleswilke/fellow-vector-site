@@ -35,7 +35,7 @@
   border-radius: .36em .36em .12em .12em;
   background:
     linear-gradient(#564434, #372a1f),
-    url('/assets/header-faceplate.webp') center / 100% 100%;
+    url('assets/header-faceplate.webp') center / 100% 100%;
   background-blend-mode: multiply;
   box-shadow: inset 0 0 0 1px #ac8459, inset 0 2px #ddbc825c, 0 .16em .32em #10090099;
 }
