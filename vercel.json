@@ -5,6 +5,10 @@
   "functions": {
     "api/lab.js": { "includeFiles": "workshop/mind-reader-lab/views/**", "regions": ["iad1"] }
   },
+  "redirects": [
+    { "source": "/lab/", "destination": "/lab", "permanent": false },
+    { "source": "/lab/:view(facilitator|projector|remote|pair)/", "destination": "/lab/:view", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/lab", "destination": "/api/lab?route=join-page" },
     { "source": "/lab/:route*", "destination": "/api/lab?route=:route*" }
