@@ -1,11 +1,14 @@
 // A tiny, fixed-resolution broadcast landscape. The ridge lines and reflections
 // use a fixed seed so the same landscape returns between questions.
 function paintValley(ctx, width, height) {
+  // Anchor the mast and the sunset on the right. The projector has a longer
+  // stretch of forest to the left behind its paper ticket.
+  const left = width - 384;
   let seed = 137;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function rect(x, y, w, h, ink) {
     ctx.fillStyle = ink;
-    ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+    ctx.fillRect(left + Math.floor(x), Math.floor(y), w, h);
   }
   const shore = 120;
   const sunset = ctx.createLinearGradient(0, 0, 0, height);
@@ -13,27 +16,29 @@ function paintValley(ctx, width, height) {
     [0, '#191416'], [.22, '#382129'], [.43, '#a44932'], [.61, '#f79241'],
     [.7, '#ffd076'], [.71, '#cb6238'], [1, '#41202a'],
   ]) sunset.addColorStop(offset, color);
-  rect(0, 0, width, height, sunset);
+  rect(-left, 0, width, height, sunset);
 
   const stars = [];
   for (let n = 0; n < 102; n++) {
-    const x = 4 + Math.floor(random() * (width - 8));
+    const x = 4 + Math.floor(random() * (width - 8)) - left;
     const y = 5 + Math.floor(random() * 62);
+    // Leave the projector's URL and workshop word on uninterrupted sky.
+    if (left && y < 29 && x < 278) continue;
     rect(x, y, 1, 1, random() > .75 ? '#f4ce8d' : '#dfac805e');
-    if (n % 8 === 0) stars.push([x, y]);
+    if (n % 8 === 0) stars.push([x + left, y]);
   }
   const sun = 145;
-  const halo = ctx.createRadialGradient(sun, 92, 12, sun, 92, 92);
+  const halo = ctx.createRadialGradient(left + sun, 92, 12, left + sun, 92, 92);
   halo.addColorStop(0, '#ffb32e96');
   halo.addColorStop(1, '#ff8d2700');
-  rect(0, 0, width, shore, halo);
+  rect(-left, 0, width, shore, halo);
   for (let y = -31; y <= 31; y++) {
     if (y > 0 && (y % 5 === 0 || (y > 10 && y % 5 === 1))) continue;
     const r = Math.round(Math.sqrt(31 ** 2 - y ** 2));
     rect(sun - r, 91 + y, 2 * r + 1, 1, y < 0 ? '#ffe296' : '#ffd06c');
   }
   for (let i = 0; i < 24; i++) {
-    const x = random() * width;
+    const x = random() * width - left;
     const y = 51 + random() * 41;
     rect(x, y, 6 + Math.floor(random() * 44), 1, '#ffbb6b48');
     rect(x + 4, y - 2, 4 + Math.floor(random() * 16), 1, '#ffbb6b2a');
@@ -47,6 +52,7 @@ function paintValley(ctx, width, height) {
     }
   }
   function ridge(points, bottom, ink, trees = 0) {
+    if (left && points[0][0] === 0) points.unshift([-left, points[0][1] - 9]);
     let noise = 0;
     for (let i = 1; i < points.length; i++) {
       const [start, y] = points[i - 1];
@@ -73,7 +79,7 @@ function paintValley(ctx, width, height) {
       rect(x, y, w, 1, random() > .5 ? '#28142655' : '#fda65338');
       if (Math.abs(x - sun) < spread && random() > .3) {
         rect(x, y, w, 1, '#f7a448');
-        if (random() > .5) ripples.push([x, y, w]);
+        if (random() > .5) ripples.push([left + x, y, w]);
       }
     }
   }
@@ -84,6 +90,8 @@ function paintValley(ctx, width, height) {
   ridge([[149,173],[217,146],[245,126],[281,92],[310,89],[330,95],[384,79]], height, dark, 12);
   for (const [x, y, h] of [[4,144,76],[18,139,49],[36,144,59],[48,155,38],[67,159,31],
     [210,158,29],[225,156,46],[239,142,33],[346,111,49],[365,98,42],[378,101,65]]) pine(x, y, h, dark);
+
+  for (let i = -left; i < 0; i += 9) pine(i, 132, Math.floor(40 + random() * 45), dark);
 
   // Lattice mast and the lit windows of the transmitter shed.
   const x = 294;
@@ -100,7 +108,7 @@ function paintValley(ctx, width, height) {
   rect(308, 79, 19, 14, dark);
   rect(306, 78, 23, 2, dark);
   for (const dx of [311,315,321]) rect(dx, 82, 2, 3, '#ffb351');
-  return { stars, ripples, beacon: [x, 16] };
+  return { stars, ripples, beacon: [left + x, 16] };
 }
 
 export function standbyScene(canvas) {
@@ -140,7 +148,9 @@ export function standbyScene(canvas) {
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   return visible => {
-    canvas.hidden = !visible;
+    const hidden = !visible;
+    if (canvas.hidden === hidden) return;
+    canvas.hidden = hidden;
     sync();
   };
 }

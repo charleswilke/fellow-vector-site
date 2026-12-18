@@ -1,5 +1,7 @@
 import { api, byId, message, poll } from './common.js';
+import { standbyScene } from './standby.js';
 
+const showLandscape = standbyScene(byId('projector-landscape'));
 const header = byId('projection-header');
 const title = byId('projection-title');
 const pair = byId('projected-pair');
@@ -19,6 +21,7 @@ let latestId;
 
 function renderInvitation(invitation, presenting) {
   invite.hidden = !invitation || (presenting && invitation.locked);
+  showLandscape(!invite.hidden && !presenting);
   qr.hidden = !invitation?.qrUrl;
   if (qr.hidden) qr.removeAttribute('src');
   else if (qr.getAttribute('src') !== invitation.qrUrl) qr.src = invitation.qrUrl;

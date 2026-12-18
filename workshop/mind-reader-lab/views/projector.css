@@ -18,53 +18,70 @@
 }
 .projection-header:not(.presenting) { margin-block: auto; }
 .projection-header:not(.presenting) .invitation {
-  --header-light: linear-gradient(90deg, #1d160f 15%, #1d160fbb);
-  background-size: auto, auto, cover, auto;
-  width: min(90vw, 162vh);
-  font-size: min(2.3vw, 4.14vh);
-  border-radius: .36em;
-  box-shadow: 0 .55em 1.6em #0e090559;
+  font-size: min(2.35vw, 4.16dvh);
+  width: 40em;
+  padding: 0 .52em .62em;
+  border: 0;
+  border-radius: .38em .38em .58em .58em;
+  background: linear-gradient(100deg, #ffffff06, #0002), #413223;
+  box-shadow: inset 1px 0 #ffe9b940, inset -1px 0 #180f08, inset 0 -.12em #1b130c,
+    inset 0 -.19em #5b4732, 0 .55em 1.6em #0e090580;
 }
-
 .invitation-masthead {
-  display: flex;
-  align-items: center;
-  gap: 1.6em;
-  padding: .72em 1.65em .85em;
-  margin: -1px -1px 0;
+  margin: 0 -.52em .5em;
+  padding: .42em 1.45em;
+  gap: 1.45em;
   border-radius: .36em .36em .12em .12em;
-  background:
-    linear-gradient(#564434, #372a1f),
-    url('assets/header-faceplate.webp') center / 100% 100%;
-  background-blend-mode: multiply;
-  box-shadow: inset 0 0 0 1px #ac8459, inset 0 2px #ddbc825c, 0 .16em .32em #10090099;
+  box-shadow: 0 .12em .18em #140f0a91;
 }
 .invitation-masthead .lab-wordmark {
-  width: 10em;
-  margin: 0;
-  filter: drop-shadow(0 .07em .04em #140b03);
+  width: 10.7em;
+  transform: none;
+  filter: drop-shadow(0 .05em .025em #ffefc881);
 }
 .invitation-masthead::before {
   content: '';
   order: 1;
   flex: 1;
-  height: 1.42em;
-  background: linear-gradient(90deg, #1c120a 0 30%, #936f484d 30% 45%, transparent 45%) 0 0 / .42em 100% round;
+  height: 1.1em;
+  background: repeating-linear-gradient(90deg, #553a22 0 .11em, #f1d398 .12em .17em, transparent .18em .3em);
 }
-.invitation-masthead .brand {
+.invitation-masthead .tape-title {
   order: 2;
+  font-size: 1.1em;
   margin: 0;
-  padding: .52em .94em;
-  color: var(--amber);
-  white-space: nowrap;
-  font: 400 .87em/1.1 var(--mono);
-  letter-spacing: .13em;
-  text-shadow: 0 0 .5em #ffae383d;
-  background: #1e160e;
-  border-radius: .18em;
-  box-shadow: inset 0 .09em .25em #0d0702, 0 1px 0 #dcb57b80, 0 -1px 0 #170e05;
+  padding-inline: .78em;
+  transform: rotate(-3deg);
 }
-.invitation-body { padding: 1.32em 1.65em; gap: 1.7em; }
+.projection-header:not(.presenting) .invitation-body {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 17.7em;
+  padding: 1.1em 1.4em;
+  gap: 1.75em;
+  border-radius: .45em;
+  background: #191416;
+  box-shadow: 0 .07em #ffe4b545;
+}
+#projector-landscape {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.projection-header:not(.presenting) .invitation-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(transparent 0 3px, #0001 3px 4px);
+  box-shadow: inset 0 0 0 .08em #160c0a, inset 0 .2em .55em #000b;
+  border-radius: inherit;
+  pointer-events: none;
+}
 .join-ticket {
   position: relative;
   container-type: inline-size;
@@ -108,55 +125,81 @@
   clip-path: polygon(0 0, 100% 0, 99% 30%, 100% 55%, 99% 80%, 100% 100%, 0 100%, 1% 66%, 0 47%, 1% 23%);
 }
 .invitation-copy { min-width: 0; }
-.projection-header:not(.presenting) .join-ticket:has(#join-qr:not([hidden])) + .invitation-copy { flex: 1; }
 .invite-heading { font-weight: 740; line-height: 1.15; margin-bottom: .25em; }
-.projection-header:not(.presenting) .invite-heading {
-  font-size: 1.82em;
-  line-height: 1.14;
-  letter-spacing: -.025em;
-  word-spacing: .04em;
-  margin-bottom: .5em;
-  text-wrap: balance;
-}
 .invitation a, .workshop-word, #screen-detail, #join-count { font-family: var(--mono); }
-#scan-hint { color: var(--muted); font-size: .9em; }
 .presenting #scan-hint { display: none; }
 .workshop-word strong { color: var(--amber); letter-spacing: .08em; }
+
+.projection-header:not(.presenting) .invitation-copy {
+  align-self: flex-start;
+  flex: 1;
+  padding-top: .25em;
+}
+.projection-header:not(.presenting) .invite-heading {
+  margin: .15em 0 .18em;
+  color: #ffcb79;
+  font: 400 2.2em/1 var(--display);
+  text-shadow: 0 0 .36em #ff8b2a46;
+  text-wrap: balance;
+}
+.projection-header:not(.presenting) #projector-join-url {
+  font-size: 1.32em;
+  line-height: 1.25;
+  color: var(--text);
+  text-decoration-color: #ffbd5970;
+  text-decoration-thickness: .045em;
+}
+#scan-hint, .projection-header:not(.presenting) .workshop-word {
+  margin-top: .45em;
+  font: 1.04em/1.2 'IBM Plex Sans Condensed', var(--reading);
+  color: #e8d6b9;
+  text-shadow: 0 1px .18em #191416;
+}
+.workshop-word strong { font-family: var(--mono); }
 #join-count {
-  border-top: 1px solid var(--line);
-  margin-top: 1.15em;
-  padding-top: .75em;
-  color: var(--muted);
-  font-size: .86em;
+  display: flex;
+  gap: .65em;
+  align-items: center;
+  color: #eadab9;
+  font-size: .79em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  line-height: 1.15;
 }
 #join-count::before {
   content: '';
-  display: inline-block;
-  width: .47em;
-  height: .47em;
-  margin-right: .6em;
-  vertical-align: .11em;
+  flex: none;
+  width: .58em;
+  height: .58em;
   border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 .42em #ffb44791;
+  background: #c8ed92;
+  box-shadow: 0 0 .35em #b4e274aa, 0 0 .85em #a9f46c60;
 }
-@media (max-aspect-ratio: 4/5) {
+.projection-header:not(.presenting) .join-ticket:has(#join-qr[hidden]) + .invitation-copy {
+  text-align: center;
+  font-size: 1.3em;
+}
+.join-ticket:has(#join-qr[hidden]) + .invitation-copy #join-count { justify-content: center; }
+@media (max-aspect-ratio: 9/10) {
   .projection-header:not(.presenting) .invitation {
-    width: min(92vw, 69vh);
-    font-size: min(4.4vw, 3.3vh);
+    width: 22em;
+    font-size: min(4.25vw, 2.48dvh);
   }
-  .invitation-masthead { padding: .9em; gap: .6em; }
-  .invitation-masthead .lab-wordmark { width: 7.5em; }
-  .invitation-masthead .brand { font-size: .62em; padding-inline: .7em; }
+  .invitation-masthead { padding: .65em 1em; gap: .65em; }
+  .invitation-masthead .lab-wordmark { width: 8em; }
+  .invitation-masthead .tape-title { font-size: .8em; }
   .projection-header:not(.presenting) .invitation-body {
     flex-direction: column;
-    padding: 1.3em .8em;
-    gap: 1em;
+    padding: 1.45em .65em 9.6em;
+    gap: 1.3em;
+    min-height: 33em;
     text-align: center;
   }
-  .projection-header:not(.presenting) .invite-heading { font-size: 1.56em; }
-  .projection-header:not(.presenting) .join-ticket { width: 13em; }
-  #join-count { margin-top: .75em; }
+  .projection-header:not(.presenting) .invitation-copy { align-self: stretch; padding: 0; }
+  .projection-header:not(.presenting) .invite-heading { font-size: 2.1em; }
+  .projection-header:not(.presenting) .join-ticket { width: 13.5em; }
+  #join-count { justify-content: center; }
+  #projector-landscape { width: 167%; left: auto; }
 }
 
 .projection-header.presenting { justify-content: space-between; padding: 1.3vh 1.6vw; }
