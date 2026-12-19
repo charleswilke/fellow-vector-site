@@ -58,7 +58,11 @@ function ballot(editing = false) {
     question.multiple ? 'Pick anything that applies.' : 'Choose one answer.';
   byId('follow-up').hidden = Boolean(question && !reaction.hidden);
   message(voteError);
-  vote.textContent = saved ? 'Update my reaction' : 'Share my reaction';
+  vote.textContent = question?.excerpts
+    ? (saved ? 'Update my vote' : 'Cast my vote')
+    : (saved ? 'Update my reaction' : 'Share my reaction');
+  byId('voted').querySelector('[role="status"]').textContent = question?.excerpts && saved
+    ? `✓ Voted for ${question.choices[saved[0]]}` : '✓ Reaction received';
   syncButtons();
   updateStandby();
 }
@@ -77,7 +81,16 @@ function renderQuestion(next, picks) {
     input.name = 'choice';
     input.value = index;
     input.checked = picks?.includes(index) ?? false;
-    label.append(input, text);
+    label.append(input);
+    if (next.excerpts) {
+      const copy = document.createElement('span');
+      const heading = document.createElement('strong');
+      heading.textContent = text;
+      copy.append(heading, next.excerpts[index]);
+      label.append(copy);
+    } else {
+      label.append(text);
+    }
     choices.append(label);
   });
   ballot();

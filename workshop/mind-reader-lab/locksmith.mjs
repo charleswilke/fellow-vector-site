@@ -7,6 +7,8 @@ const richPrompt = [prompt, story].join('\n\n');
 const closing = id => trial(id).copy.split(/(?<=\.)\s+/).at(-1);
 const versionA = closing(17);
 const versionB = closing(20);
+const endings = [{ label: 'Version A', text: versionA }, { label: 'Version B', text: versionB }];
+const votePrompt = 'Which ending would you publish?';
 const shared = { label: 'In both prompts', text: [richPrompt, examples].join('\n\n') };
 const promptTitle = 'What changed in the prompt?';
 
@@ -49,11 +51,20 @@ export const locksmith = [
   },
   {
     name: 'Mystery comparison',
-    cue: 'Take a show of hands for A or B. What feels different? What do you think I asked ChatGPT to change?',
+    cue: 'Invite people to vote on their phones or by a show of hands. What feels different? What do you think I asked ChatGPT to change?',
+    next: 'Show shared prompt',
+    vote: {
+      label: 'A/B vote',
+      prompt: votePrompt,
+      choices: endings.map(card => card.label),
+      excerpts: endings.map(card => card.text),
+      multiple: false,
+      followUp: 'What made you choose that ending?',
+    },
     slide: {
-      title: 'Which ending would you publish?',
+      title: votePrompt,
       detail: 'Two recorded ChatGPT drafts · Final sentences',
-      cards: [{ label: 'Version A', text: versionA }, { label: 'Version B', text: versionB }],
+      cards: endings,
     },
   },
   {

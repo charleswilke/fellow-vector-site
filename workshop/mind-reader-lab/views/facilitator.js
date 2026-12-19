@@ -27,10 +27,13 @@ function controls() {
   byId('pair').disabled = !lanEnabled;
   byId('join').disabled = !invitation;
   byId('ask').disabled = byId('launch').disabled = !invitation || invitation.paused;
-  byId('results').disabled = !state.rounds.length;
+  const voting = state.demo?.vote === 'live';
+  byId('results').disabled = !state.rounds.length || voting;
+  byId('demo-vote').disabled = !voting && (!invitation || invitation.paused);
   byId('previous').disabled = screen.page === 0;
   byId('next').disabled = screen.page === screen.pageCount - 1;
-  byId('demo-back').disabled = !state.demo?.step;
+  byId('demo-back').disabled = !state.demo?.step || voting;
+  byId('demo-next').disabled = voting;
   byId('show').disabled = !selectedId || screen.id === selectedId;
   byId('show').textContent = selectedId && screen.id === selectedId ? 'On screen' : 'Show example';
 }
@@ -79,8 +82,20 @@ function renderScreen() {
     ? `Paused · ${demo.name}` : 'From the rainstorm to the bakery';
   if (mode === 'demo') {
     const last = demo.step === demo.total - 1;
+    const voting = demo.vote === 'live';
+    byId('demo-ballot').hidden = !demo.vote || demo.vote === 'closed';
+    byId('demo-vote').textContent = voting ? 'Close vote & show results' : 'Open A/B vote';
+    if (voting) {
+      const { total } = state.rounds.find(round => round.id === state.liveId);
+      message(byId('demo-vote-status'), `${total} vote${total === 1 ? '' : 's'} · ${invitation.paused ? 'Paused' : 'Results hidden'}`);
+    } else if (demo.vote === 'available') {
+      message(byId('demo-vote-status'), !invitation ? 'Open the room to take a phone vote.'
+        : invitation.paused ? 'Resume submissions to take a phone vote.'
+        : state.liveId ? 'Opening the vote ends the current question.' : 'Results stay hidden until voting closes.');
+    }
     byId('demo-position').textContent = `Locksmith · ${demo.step + 1} / ${demo.total}`;
-    message(byId('demo-cue'), demo.cue);
+    message(byId('demo-cue'), demo.vote === 'closed'
+      ? 'Ask what swayed the vote. What do people think changed in the prompt?' : demo.cue);
     byId('demo-finish').hidden = last;
     byId('demo-next').textContent = last ? 'Finish demo' : demo.next;
   }
@@ -228,6 +243,10 @@ function demoMove(move) {
   return act('demo', undefined, { move, step: state.demo?.step ?? null });
 }
 byId('demo-start').addEventListener('click', () => demoMove(state.demo ? 'resume' : 'start'));
+byId('demo-vote').addEventListener('click', () => {
+  if (state.demo.vote === 'live') return act('end', state.liveId);
+  return act('launch', undefined, { preset: 'demo', step: state.demo.step, previousId: state.liveId });
+});
 byId('demo-back').addEventListener('click', () => demoMove('back'));
 byId('demo-next').addEventListener('click', () =>
   demoMove(state.demo.step === state.demo.total - 1 ? 'finish' : 'next'));

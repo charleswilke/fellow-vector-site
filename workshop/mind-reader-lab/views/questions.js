@@ -28,7 +28,8 @@ export function questionControls(act) {
     const { questions, rounds } = state;
     preset.replaceChildren(...questions.map(({ label }, index) => new Option(`${index + 1} · ${label}`, index)));
     preset.add(new Option('Write my own', 'custom'));
-    const last = questions.findIndex(item => item.prompt === rounds[0]?.prompt);
+    const last = questions.findIndex(item => rounds[0]?.excerpts
+      ? item.label === 'Locksmith demo' : item.prompt === rounds[0]?.prompt);
     preset.selectedIndex = (last + 1) % questions.length;
     previewQuestion();
     picker.showModal();
@@ -59,6 +60,7 @@ export function questionControls(act) {
     state = next;
     const { liveId, rounds, invitation } = state;
     const live = rounds.find(round => round.id === liveId);
+    byId('live').closest('.poll-panel').hidden = state.screen.mode === 'demo' && state.demo.vote === 'live';
     byId('live').hidden = !live;
     byId('ask').textContent = live ? 'Next question' : 'Launch a question';
     byId('end').hidden = !live;

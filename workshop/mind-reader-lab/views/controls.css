@@ -90,6 +90,9 @@ dialog::backdrop { background: #0f0a05ce; }
   font: 1.2rem/1.3 'IBM Plex Sans Condensed', var(--reading);
 }
 #demo-next { flex: 1; padding-inline: .7rem; }
+#demo-ballot { margin-bottom: .9rem; }
+#demo-vote { width: 100%; margin-top: .4rem; padding-inline: .6rem; }
+#demo-ballot:not([hidden]) + .actions #demo-next::before { background: var(--muted); }
 .poll-panel button { flex: auto; }
 .poll-panel #ask { padding-inline: .85rem; }
 #live h2 { font: 1.25rem/1.25 'IBM Plex Sans Condensed', var(--reading); margin-bottom: .85rem; overflow-wrap: anywhere; }

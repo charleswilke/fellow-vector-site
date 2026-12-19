@@ -44,12 +44,12 @@ The server finds a single private IPv4 address. If you have multiple adapters or
 Choose **Start demo** on the facilitator or paired phone. Share only the projector. The demo works with the room closed, and the controls show private discussion cues. Use **Next** and **Back** at your own pace. Nothing advances on a timer.
 
 1. **Steps 1–3** use the existing fictional Papillion locksmith example. Compare the plain request with the downpour story. Ask which business people would call. Let “Context matters” sit for a moment.
-2. **Step 4** shows just the final sentences of two recorded ChatGPT drafts. Take a show of hands for A or B. Ask what changed in the prompt. Give people time to describe the difference in their own words.
-3. **Steps 5–6** show the shared request first. Tap **Reveal bakery** when you want to uncover the paragraph that came before B. Ask whether admiring a website counts as asking for its tone.
+2. **Step 4** shows just the final sentences of two recorded ChatGPT drafts. With the room open, tap **Open A/B vote**. This ends any previous question. Both endings stay on the projector and appear on joined phones. People choose **Version A** or **Version B**, then tap **Cast my vote**. They can change their vote until you close it. You can also skip the phone vote and take a show of hands.
+3. While voting, the remote shows how many people have responded. Tap **Close vote & show results** to put the final counts beside the endings. Ask what swayed the vote. Choose **Show shared prompt** when you’re ready for **step 5**. Tap **Reveal bakery** for **step 6** to uncover the paragraph that came before B. Ask whether admiring a website counts as asking for its tone.
 4. **Steps 7–9** return to the same excerpts with highlights, show the recorded counts, then pair an excerpt from a separate draft with ChatGPT’s comment on it. The bars count drafts, independent of any audience votes.
 5. **Step 10** asks “Would you have noticed?” Invite participants to name a detail they added on purpose, one they mentioned in passing, and a choice AI made for them.
 
-**Blank**, **Wall**, **Join**, polls and examples can interrupt the demo. Choose **Resume demo** to return to the same step. **Finish demo** clears the bookmark and shows the join screen if the room is open, otherwise a blank screen. Live questions and contributions stay intact.
+**Blank**, **Wall**, **Join**, polls and examples can interrupt the demo. Choose **Resume demo** to return to the same step. **Finish demo** closes any open A/B vote, clears the bookmark and shows the join screen if the room is open, otherwise a blank screen. Other live questions and contributions stay intact. The A/B tally remains in **Previous results**.
 
 ### What the bakery test measured
 

@@ -193,11 +193,12 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
   let { lastWord, live = null, pairing, phone, screen = { mode: 'blank' }, reviewFirst = hosted } = state;
   let invitation = state.invitation ? Room.restore(state.invitation) : null;
   let demoStep = state.demoStep ?? null;
+  let demoRoundId = state.demoRoundId ?? null;
   const prefix = hosted ? '/lab' : '';
   const cookieFlags = hosted ? 'Path=/lab; Secure' : 'Path=/';
 
   function snapshot() {
-    return { lastWord, live, pairing, phone, screen, demoStep, reviewFirst, invitation: invitation?.snapshot() };
+    return { lastWord, live, pairing, phone, screen, demoStep, demoRoundId, reviewFirst, invitation: invitation?.snapshot() };
   }
 
   function activePhone() {
@@ -218,6 +219,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     if (invitation && Date.now() >= invitation.expiresAt) {
       invitation = null;
       live = null;
+      demoRoundId = null;
     }
     return invitation;
   }
@@ -328,6 +330,30 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     return id;
   }
 
+  function demoVote() {
+    if (!locksmith[demoStep]?.vote) return;
+    if (demoRoundId === null) return 'available';
+    return live?.id === demoRoundId ? 'live' : 'closed';
+  }
+
+  async function demoSlide() {
+    const { slide } = locksmith[demoStep];
+    const vote = demoVote();
+    if (vote === 'live') {
+      return { ...slide, detail: invitation.paused ? 'Voting paused' : 'Vote on your phone · Choose A or B' };
+    }
+    if (vote !== 'closed') return slide;
+    // Keep the recorded endings in place and show only the final audience totals.
+    const { counts, total } = await store.results(demoRoundId);
+    return {
+      ...slide,
+      detail: total ? 'Room vote · Voting closed' : 'Voting closed · No votes received',
+      cards: slide.cards.map((card, i) => ({
+        ...card, label: `${card.label} · ${counts[i]} vote${counts[i] === 1 ? '' : 's'}`,
+      })),
+    };
+  }
+
   async function facilitatorAction({ action, id, page, question, preset, previousId, move, step }, remote) {
     const phoneActions = ['open', 'close', 'lock', 'unlock', 'pause', 'resume', 'showWord', 'hideWord', 'review', 'auto', 'publish', 'hide', 'show', 'page', 'reveal', 'conceal', 'join', 'wall', 'clear', 'launch', 'end', 'results', 'demo'];
     if (remote && !phoneActions.includes(action)) {
@@ -335,15 +361,21 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     }
     switch (action) {
       case 'demo': {
+        activeInvitation();
         if (step !== demoStep || (screen.mode !== 'demo' && !['start', 'resume'].includes(move))) {
           throw new RequestError(409, 'The demo changed. Check the current step.');
         }
         if (move === 'finish') {
+          if (demoVote() === 'live') live = null;
+          demoRoundId = null;
           demoStep = null;
           screen = { mode: activeInvitation() ? 'join' : 'blank' };
           break;
         }
-        if (move === 'start') demoStep = 0;
+        if (demoVote() === 'live' && move !== 'resume') {
+          throw new RequestError(409, 'Close the A/B vote before changing steps.');
+        }
+        if (move === 'start' && demoStep === null) demoStep = 0;
         else if (move === 'next' && demoStep < locksmith.length - 1) demoStep++;
         else if (move === 'back' && demoStep > 0) demoStep--;
         else if (move !== 'resume' || demoStep === null) throw new RequestError(400, 'Choose an available demo step.');
@@ -383,12 +415,18 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         const invite = activeInvitation();
         if (!invite || invite.paused) throw new RequestError(409, 'Open the room and resume submissions first.');
         if (previousId !== (live?.id ?? null)) throw new RequestError(409, 'The live question changed. Please try again.');
-        const next = Number.isInteger(preset) ? questions[preset] : customQuestion(question ?? {});
+        const voting = preset === 'demo';
+        if (voting && (screen.mode !== 'demo' || step !== demoStep || demoVote() !== 'available')) {
+          throw new RequestError(409, 'The A/B vote is unavailable at this step.');
+        }
+        const next = voting ? locksmith[demoStep].vote
+          : Number.isInteger(preset) ? questions[preset] : customQuestion(question ?? {});
         if (!next) throw new RequestError(400, 'Enter a question and 2–8 different choices of up to 38 characters each.');
         const roundId = await store.launch(next);
         invite.rounds.add(roundId);
         live = { ...next, id: roundId };
-        screen = { mode: 'results', roundId };
+        if (voting) demoRoundId = roundId;
+        else screen = { mode: 'results', roundId };
         break;
       }
       case 'end':
@@ -396,11 +434,15 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         live = null;
         break;
       case 'results':
+        if (demoVote() === 'live' && id === demoRoundId) {
+          throw new RequestError(409, 'Close the A/B vote before showing results.');
+        }
         if (!await store.results(validId(id))) throw new RequestError(404, 'Question not found.');
         screen = { mode: 'results', roundId: id };
         break;
       case 'close':
         live = null;
+        demoRoundId = null;
         invitation = null;
         if (screen.mode === 'join') screen = { mode: 'blank' };
         break;
@@ -466,6 +508,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         break;
       case 'reset':
         await store.reset();
+        demoRoundId = null;
         demoStep = null;
         live = null;
         screen = { mode: 'blank' };
@@ -502,6 +545,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
       entries: await store.list(), screen: currentScreen(), invitation: await inviteDetails(true), reviewFirst,
       demo: demoStep === null ? null : {
         step: demoStep, total: locksmith.length, name: locksmith[demoStep].name,
+        vote: demoVote(),
         cue: locksmith[demoStep].cue, next: locksmith[demoStep].next ?? 'Next',
       },
       questions, liveId: live?.id ?? null, rounds: await store.rounds(),
@@ -587,7 +631,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
       const invite = await inviteDetails();
       return respond(response, 200, {
         mode,
-        slide: mode === 'demo' ? locksmith[demoStep].slide : undefined,
+        slide: mode === 'demo' ? await demoSlide() : undefined,
         entry: mode === 'example' ? Object.assign(comparison(await store.entry(screen.id)), screen).project() : null,
         wall: mode === 'wall' || mode === 'results' ? await store.wall(roundId) : [],
         results: mode === 'results' ? { ...await store.results(roundId), live: roundId === live?.id, paused: Boolean(invite?.paused) } : null,
