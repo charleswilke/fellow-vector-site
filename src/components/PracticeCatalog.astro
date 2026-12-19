@@ -182,16 +182,29 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
               <p class="example">{project.prompt + '\n\n' + project.notes}</p>
             </details>
           </>
+        ) : 'draft' in project ? (
+          <figure class="ai-output">
+            <figcaption class="edition">
+              <svg width="22" height="20" viewBox="0 0 22 20" fill="currentColor" aria-hidden="true">
+                <path d="M9 0h4v3h-1v2h6v2h2v10h-2v2H4v-2H2V7h2V5h6V3H9zM0 9h2v5H0zm20 0h2v5h-2z"
+                  fill-rule="evenodd" />
+                <path fill="var(--bg)" d="M5 8h12v6H5zm4 8h4v1H9z" />
+                <path d="M7 9h2v4H7zm6 0h2v4h-2z" />
+              </svg>
+              Sample AI output
+            </figcaption>
+            <p>{project.draft.map(({ phrase, rest }) => (
+              <><span class="phrase">{phrase}</span>{rest}</>
+            ))}</p>
+          </figure>
         ) : (
           <>
             <p>
-              <strong class="example-label">{'draft' in project ? 'Sample AI output' : 'AI prompt'}</strong>
-              <span class="example">{'draft' in project ? project.draft.map(({ phrase, rest }) => (
-                <><span class="phrase">{phrase}</span>{rest}</>
-              )) : project.prompt}</span>
+              <strong class="example-label">AI prompt</strong>
+              <span class="example">{project.prompt}</span>
             </p>
             <div class="copy-row">
-              <Keycap class="copy" type="button" hidden>{'draft' in project ? 'Copy output' : 'Copy prompt'}</Keycap>
+              <Keycap class="copy" type="button" hidden>Copy prompt</Keycap>
               <span class="copy-status" role="status"></span>
             </div>
           </>
@@ -288,7 +301,8 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
       boxes[selected].focus({ preventScroll: true });
     });
 
-    const copy = pages[i].querySelector<HTMLButtonElement>('.copy')!;
+    const copy = pages[i].querySelector<HTMLButtonElement>('.copy');
+    if (!copy) return;
     const example = pages[i].querySelector<HTMLElement>('.example')!;
     const status = pages[i].querySelector<HTMLElement>('.copy-status')!;
     copy.hidden = false;
@@ -463,6 +477,27 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   .edition, .feedback strong, .example-label { color: var(--ink); font-weight: bold; }
   .example-label { margin-right: 0.4rem; }
   .assignment p + p { margin-top: 1rem; }
+  .ai-output {
+    padding: 0.9rem 1rem 1rem;
+    color: var(--fg);
+    background: radial-gradient(ellipse at 50% 0, var(--bg-glow), var(--bg));
+    border: 1px solid #694a31;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 6px #140c06a6, 0 1px #fff9e7;
+  }
+  .ai-output figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    color: var(--phosphor);
+  }
+  .ai-output figcaption::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-hover);
+  }
   .fair-notes {
     display: block;
     width: 100%;
@@ -500,6 +535,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   .exercise:has(details:nth-of-type(1)[open]) .phrase:nth-of-type(1),
   .exercise:has(details:nth-of-type(2)[open]) .phrase:nth-of-type(2),
   .exercise:has(details:nth-of-type(3)[open]) .phrase:nth-of-type(3) {
+    color: #332117;
     background: linear-gradient(-1deg, #ffbd49c9 4%, #ffd24ade 80%, #ffd24a70 100%);
     box-shadow: inset 0 -2px var(--ink);
     -webkit-box-decoration-break: clone;
