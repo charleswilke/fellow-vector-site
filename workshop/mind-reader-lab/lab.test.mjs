@@ -164,6 +164,58 @@ test('locksmith demo keeps the reveal private and projects the recorded trial re
   assert.deepEqual((await state()).entries, []);
 });
 
+test('the rainstorm ballot compares the two full intros and keeps its own result after the bakery vote', async t => {
+  const request = await startLab(t);
+  const project = async () => (await request('projector', { role: 'projector' })).slide;
+  const state = () => request('facilitator', { role: 'facilitator' });
+  const act = (action, data = {}, status) =>
+    request('facilitator', { role: 'facilitator', body: { action, ...data }, status });
+  const move = (step, direction = 'next', status) => act('demo', { step, move: direction }, status);
+  const launch = step => act('launch', { step, preset: 'demo', previousId: null });
+  const join = () => request('join', { role: 'guest' });
+  const vote = (roundId, pick, status = 201) => request('join', {
+    role: 'guest', body: { kind: 'reaction', roundId, picks: [pick] }, status,
+  });
+  await act('open');
+  await request('admit', { role: 'guest', body: { word: (await state()).invitation.word } });
+  await move(null, 'start');
+  const bare = (await project()).cards[1].text;
+  await move(0);
+  const rich = (await project()).cards[1].text;
+  assert.equal((await state()).demo.vote, 'available');
+  await launch(1);
+  const { question } = await join();
+  assert.deepEqual(question.choices, ['A · Bare-bones', 'B · Rainstorm']);
+  assert.deepEqual(question.excerpts, [bare, rich]);
+  assert.equal(question.multiple, false);
+  await vote(question.id, 0);
+  await vote(question.id, 1);
+  const live = await project();
+  assert.deepEqual(live.cards.map(card => card.text), [bare, rich]);
+  assert.deepEqual(live.cards.map(card => card.label), question.choices);
+  await move(1, 'next', 409);
+  await act('end', { id: question.id });
+  const result = await project();
+  assert.deepEqual(result.cards.map(card => card.label), ['A · Bare-bones · 0 votes', 'B · Rainstorm · 1 vote']);
+  await move(1);
+  assert.equal((await project()).statement, 'Context matters.');
+  await move(2);
+  assert.equal((await state()).demo.vote, 'available');
+  await launch(3);
+  const endings = await join();
+  assert.equal(endings.picks, null);
+  await vote(question.id, 0, 409);
+  await vote(endings.question.id, 0);
+  await act('end', { id: endings.question.id });
+  assert.deepEqual((await state()).rounds.map(round => round.counts), [[1, 0], [0, 1]]);
+  await move(3, 'back');
+  await move(2, 'back');
+  assert.deepEqual(await project(), result);
+  await act('close');
+  assert.equal((await state()).demo.vote, 'available');
+  assert.equal((await project()).cards[0].mark, run.story);
+});
+
 test('A/B ballots keep both endings on screen and close before either prompt appears', async t => {
   const request = await startLab(t);
   const project = () => request('projector', { role: 'projector' });

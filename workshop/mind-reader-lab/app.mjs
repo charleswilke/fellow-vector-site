@@ -193,12 +193,13 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
   let { lastWord, live = null, pairing, phone, screen = { mode: 'blank' }, reviewFirst = hosted } = state;
   let invitation = state.invitation ? Room.restore(state.invitation) : null;
   let demoStep = state.demoStep ?? null;
-  let demoRoundId = state.demoRoundId ?? null;
+  // Older hosted sessions only had the vote on the two endings.
+  let demoRoundIds = state.demoRoundIds ?? (state.demoRoundId ? { endings: state.demoRoundId } : {});
   const prefix = hosted ? '/lab' : '';
   const cookieFlags = hosted ? 'Path=/lab; Secure' : 'Path=/';
 
   function snapshot() {
-    return { lastWord, live, pairing, phone, screen, demoStep, demoRoundId, reviewFirst, invitation: invitation?.snapshot() };
+    return { lastWord, live, pairing, phone, screen, demoStep, demoRoundIds, reviewFirst, invitation: invitation?.snapshot() };
   }
 
   function activePhone() {
@@ -219,7 +220,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     if (invitation && Date.now() >= invitation.expiresAt) {
       invitation = null;
       live = null;
-      demoRoundId = null;
+      demoRoundIds = {};
     }
     return invitation;
   }
@@ -331,25 +332,36 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
   }
 
   function demoVote() {
-    if (!locksmith[demoStep]?.vote) return;
-    if (demoRoundId === null) return 'available';
-    return live?.id === demoRoundId ? 'live' : 'closed';
+    const question = locksmith[demoStep]?.vote;
+    if (!question) return;
+    const id = demoRoundIds[question.key];
+    if (!id) return 'available';
+    return live?.id === id ? 'live' : 'closed';
+  }
+
+  function demoControls() {
+    if (demoStep === null) return null;
+    const item = locksmith[demoStep];
+    const vote = demoVote();
+    const cue = vote === 'live' ? item.votingCue : vote === 'closed' ? item.closedCue : item.cue;
+    return { step: demoStep, total: locksmith.length, name: item.name, vote, cue, next: item.next ?? 'Next' };
   }
 
   async function demoSlide() {
-    const { slide } = locksmith[demoStep];
-    const vote = demoVote();
-    if (vote === 'live') {
-      return { ...slide, detail: invitation.paused ? 'Voting paused' : 'Vote on your phone · Choose A or B' };
-    }
-    if (vote !== 'closed') return slide;
-    // Keep the recorded endings in place and show only the final audience totals.
-    const { counts, total } = await store.results(demoRoundId);
+    const { slide, vote } = locksmith[demoStep];
+    const id = vote && demoRoundIds[vote.key];
+    if (!id) return slide;
+    // Use the same copy as the phones. Only fetch totals after voting closes.
+    const open = live?.id === id;
+    const round = open ? live : await store.results(id);
     return {
-      ...slide,
-      detail: total ? 'Room vote · Voting closed' : 'Voting closed · No votes received',
-      cards: slide.cards.map((card, i) => ({
-        ...card, label: `${card.label} · ${counts[i]} vote${counts[i] === 1 ? '' : 's'}`,
+      title: round.prompt,
+      detail: open
+        ? (invitation.paused ? 'Voting paused' : 'Vote on your phone · Choose A or B')
+        : (round.total ? 'Room vote · Voting closed' : 'Voting closed · No votes received'),
+      cards: round.choices.map((label, i) => ({
+        label: open ? label : `${label} · ${round.counts[i]} vote${round.counts[i] === 1 ? '' : 's'}`,
+        text: round.excerpts[i],
       })),
     };
   }
@@ -367,7 +379,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         }
         if (move === 'finish') {
           if (demoVote() === 'live') live = null;
-          demoRoundId = null;
+          demoRoundIds = {};
           demoStep = null;
           screen = { mode: activeInvitation() ? 'join' : 'blank' };
           break;
@@ -425,7 +437,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         const roundId = await store.launch(next);
         invite.rounds.add(roundId);
         live = { ...next, id: roundId };
-        if (voting) demoRoundId = roundId;
+        if (voting) demoRoundIds[next.key] = roundId;
         else screen = { mode: 'results', roundId };
         break;
       }
@@ -434,7 +446,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         live = null;
         break;
       case 'results':
-        if (demoVote() === 'live' && id === demoRoundId) {
+        if (demoVote() === 'live' && id === live.id) {
           throw new RequestError(409, 'Close the A/B vote before showing results.');
         }
         if (!await store.results(validId(id))) throw new RequestError(404, 'Question not found.');
@@ -442,7 +454,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         break;
       case 'close':
         live = null;
-        demoRoundId = null;
+        demoRoundIds = {};
         invitation = null;
         if (screen.mode === 'join') screen = { mode: 'blank' };
         break;
@@ -508,7 +520,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
         break;
       case 'reset':
         await store.reset();
-        demoRoundId = null;
+        demoRoundIds = {};
         demoStep = null;
         live = null;
         screen = { mode: 'blank' };
@@ -543,11 +555,7 @@ export function createLab({ store, roles, joinUrl, pairUrl, publicOrigin, hosted
     }
     return respond(response, 200, {
       entries: await store.list(), screen: currentScreen(), invitation: await inviteDetails(true), reviewFirst,
-      demo: demoStep === null ? null : {
-        step: demoStep, total: locksmith.length, name: locksmith[demoStep].name,
-        vote: demoVote(),
-        cue: locksmith[demoStep].cue, next: locksmith[demoStep].next ?? 'Next',
-      },
+      demo: demoControls(),
       questions, liveId: live?.id ?? null, rounds: await store.rounds(),
       lanEnabled: Boolean(pairUrl),
       paired: activePhone(),

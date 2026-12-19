@@ -43,13 +43,15 @@ The server finds a single private IPv4 address. If you have multiple adapters or
 
 Choose **Start demo** on the facilitator or paired phone. Share only the projector. The demo works with the room closed, and the controls show private discussion cues. Use **Next** and **Back** at your own pace. Nothing advances on a timer.
 
-1. **Steps 1–3** use the existing fictional Papillion locksmith example. Compare the plain request with the downpour story. Ask which business people would call. Let “Context matters” sit for a moment.
-2. **Step 4** shows just the final sentences of two recorded ChatGPT drafts. With the room open, tap **Open A/B vote**. This ends any previous question. Both endings stay on the projector and appear on joined phones. People choose **Version A** or **Version B**, then tap **Cast my vote**. They can change their vote until you close it. You can also skip the phone vote and take a show of hands.
-3. While voting, the remote shows how many people have responded. Tap **Close vote & show results** to put the final counts beside the endings. Ask what swayed the vote. Choose **Show shared prompt** when you’re ready for **step 5**. Tap **Reveal bakery** for **step 6** to uncover the paragraph that came before B. Ask whether admiring a website counts as asking for its tone.
+With the room open, **Open A/B vote** is available at steps 2 and 4. Opening a vote ends any previous question. People choose one of the two passages on their phones and tap **Cast my vote**. They can change their vote until you close it. The remote shows the number of responses. Tap **Close vote & show results** to show the final counts beside each passage before advancing. Either vote can be skipped for a show of hands.
+
+1. **Steps 1–3** introduce the fictional Papillion locksmith. Show the bare-bones request and then the downpour story. At step 2, open the vote to replace the prompt and response with the two complete introductions, **A · Bare-bones** and **B · Rainstorm**. After closing, ask what swayed the vote. Tap **Next** and let “Context matters” sit for a moment.
+2. **Step 4** shows just the final sentences of two recorded ChatGPT drafts. Open a fresh vote on **Version A** and **Version B**. After closing, ask what people think changed in the prompt.
+3. Choose **Show shared prompt** when you’re ready for **step 5**. Tap **Reveal bakery** for **step 6** to uncover the paragraph that came before B. Ask whether admiring a website counts as asking for its tone.
 4. **Steps 7–9** return to the same excerpts with highlights, show the recorded counts, then pair an excerpt from a separate draft with ChatGPT’s comment on it. The bars count drafts, independent of any audience votes.
 5. **Step 10** asks “Would you have noticed?” Invite participants to name a detail they added on purpose, one they mentioned in passing, and a choice AI made for them.
 
-**Blank**, **Wall**, **Join**, polls and examples can interrupt the demo. Choose **Resume demo** to return to the same step. **Finish demo** closes any open A/B vote, clears the bookmark and shows the join screen if the room is open, otherwise a blank screen. Other live questions and contributions stay intact. The A/B tally remains in **Previous results**.
+**Blank**, **Wall**, **Join**, polls and examples can interrupt the demo. Choose **Resume demo** to return to the same step. **Back** restores each comparison with its own results. **Finish demo** closes any open A/B vote, clears the bookmark and shows the join screen if the room is open, otherwise a blank screen. Other live questions and contributions stay intact. Both tallies remain in **Previous results**.
 
 ### What the bakery test measured
 

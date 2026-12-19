@@ -94,8 +94,7 @@ function renderScreen() {
         : state.liveId ? 'Opening the vote ends the current question.' : 'Results stay hidden until voting closes.');
     }
     byId('demo-position').textContent = `Locksmith · ${demo.step + 1} / ${demo.total}`;
-    message(byId('demo-cue'), demo.vote === 'closed'
-      ? 'Ask what swayed the vote. What do people think changed in the prompt?' : demo.cue);
+    message(byId('demo-cue'), demo.cue);
     byId('demo-finish').hidden = last;
     byId('demo-next').textContent = last ? 'Finish demo' : demo.next;
   }

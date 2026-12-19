@@ -12,6 +12,14 @@ const votePrompt = 'Which ending would you publish?';
 const shared = { label: 'In both prompts', text: [richPrompt, examples].join('\n\n') };
 const promptTitle = 'What changed in the prompt?';
 
+function ballot(key, prompt, cards, followUp) {
+  return {
+    key, label: 'A/B vote', prompt, followUp, multiple: false,
+    choices: cards.map(card => card.label),
+    excerpts: cards.map(card => card.text),
+  };
+}
+
 // Count each draft once, including its headline and excluding the chat commentary.
 const tally = [false, true].map(bakery => {
   const group = trials.filter(item => item.bakery === bakery);
@@ -37,7 +45,13 @@ export const locksmith = [
   },
   {
     name: 'The rainstorm',
-    cue: 'Which locksmith would you call? What did the owner know that AI couldn’t have guessed?',
+    cue: 'Read the owner’s story first. Open the vote to put both introductions side by side, or take a show of hands.',
+    votingCue: 'Which intro would you put on the locksmith’s website? Give everyone time to read both versions.',
+    closedCue: 'What swayed the vote? What did the owner know that AI couldn’t have guessed?',
+    vote: ballot('intros', 'Which intro would you publish?', [
+      { label: 'A · Bare-bones', text: fictionalExample.bareOutput },
+      { label: 'B · Rainstorm', text: fictionalExample.richOutput },
+    ], 'What made you choose that introduction?'),
     slide: {
       title: 'What if we tell the owner’s story?',
       detail: 'Context-rich request · Fictional example',
@@ -52,15 +66,10 @@ export const locksmith = [
   {
     name: 'Mystery comparison',
     cue: 'Invite people to vote on their phones or by a show of hands. What feels different? What do you think I asked ChatGPT to change?',
+    votingCue: 'Which ending would you publish? Give everyone time to vote before discussing the differences.',
+    closedCue: 'Ask what swayed the vote. What do people think changed in the prompt?',
     next: 'Show shared prompt',
-    vote: {
-      label: 'A/B vote',
-      prompt: votePrompt,
-      choices: endings.map(card => card.label),
-      excerpts: endings.map(card => card.text),
-      multiple: false,
-      followUp: 'What made you choose that ending?',
-    },
+    vote: ballot('endings', votePrompt, endings, 'What made you choose that ending?'),
     slide: {
       title: votePrompt,
       detail: 'Two recorded ChatGPT drafts · Final sentences',
