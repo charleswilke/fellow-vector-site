@@ -4,6 +4,7 @@ import keycap from '../assets/nav-keycap.webp';
 import Wordmark from '../assets/fellow-vector-wordmark.svg';
 import { navLinks } from '../data/nav-links';
 import KeyLegend from './KeyLegend.astro';
+import '../styles/key-board.css';
 
 const { pathname } = Astro.url;
 const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
@@ -18,14 +19,14 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
       </svg>
     </a>
 
-    <div class="nav-board nav-board-desktop">
+    <div class="key-bezel nav-board-desktop">
       <nav aria-label="Main navigation">
-        <ul class="nav-links">
+        <ul class="key-row nav-links">
           {navLinks.map(link => (
             <li>
               <a
                 href={link.href}
-                class:list={['nav-link', { active: pathname.startsWith(link.href) }]}
+                class:list={['board-key', 'nav-link', { active: pathname.startsWith(link.href) }]}
                 aria-current={pathname.startsWith(link.href) ? 'page' : undefined}
               >
                 <span><KeyLegend label={link.label} /></span>
@@ -50,14 +51,14 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
         </span>
         <span class="nav-toggle-light" aria-hidden="true"></span>
       </summary>
-      <div class="nav-board nav-drawer" id="mobile-navigation">
+      <div class="key-bezel nav-drawer" id="mobile-navigation">
         <nav aria-label="Main navigation">
-          <ul class="nav-links">
+          <ul class="key-row nav-links">
             {navLinks.map((link, index) => (
               <li style={`--key-order: ${index}`}>
                 <a
                   href={link.href}
-                  class:list={['nav-link', { active: pathname.startsWith(link.href) }]}
+                  class:list={['board-key', 'nav-link', { active: pathname.startsWith(link.href) }]}
                   aria-current={pathname.startsWith(link.href) ? 'page' : undefined}
                 >
                   <span><KeyLegend label={link.label} /></span>
@@ -128,112 +129,10 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
     fill: var(--fg-muted);
   }
 
-  /* A thin bezel frames the keycaps. */
-  .nav-board {
-    min-width: 0;
-    padding: 3px 4px;
-    border: 1px solid #a08a67;
-    border-top-color: #d3bf9a;
-    border-bottom-color: #927751;
-    border-radius: 6px;
-    background: linear-gradient(180deg,
-      #ddc9a5 0%, #c7af88 8%, #b79c73 92%, #ac9067 100%);
-    box-shadow:
-      inset 1px 0 0 rgba(245, 227, 190, 0.35),
-      inset -1px 0 0 rgba(81, 58, 34, 0.2),
-      inset 0 1px 0 rgba(251, 236, 205, 0.6),
-      inset 0 -1px 0 rgba(67, 45, 27, 0.28);
-  }
-
   .nav-board-desktop { flex: none; }
-
-  .nav-links {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, max-content);
-    gap: 1px;
-    background: #1b130c;
-    border-radius: 2px;
-    box-shadow: 0 0 0 1px #5a442b,
-      0 1px 0 1px rgba(235, 212, 170, 0.3),
-      0 -1px 0 1px rgba(57, 38, 21, 0.35);
-  }
-
-  .nav-links li { min-width: 0; }
-
-  .nav-link {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 46px;
-    padding: 0 7px 4px;
-    border-radius: 2px;
-    background: linear-gradient(135deg, #8b704e 0%, #62482e 35%, #392619 100%);
-    box-shadow: inset 1px 1px 0 rgba(241, 219, 181, 0.24),
-      inset -1px -1px 0 rgba(0, 0, 0, 0.5);
-    font-size: 0.75rem;
-    line-height: 1;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    text-decoration: none;
-    color: #fff0ce;
-    text-shadow: none;
-    transition: color 0.4s ease, box-shadow var(--key-shading);
-    touch-action: manipulation;
-  }
-
-  .nav-link::before {
-    content: '';
-    position: absolute;
-    inset: 3px 3px 6px;
-    z-index: 0;
-    border-radius: 2px;
-    background:
-      linear-gradient(170deg, rgba(236, 206, 156, 0.12), transparent 45%, rgba(0, 0, 0, 0.12)),
-      var(--keycap-image) 50% 25% / 125% 205% no-repeat;
-    box-shadow: inset 0 1px 0 rgba(239, 214, 174, 0.22),
-      inset 1px 0 0 rgba(239, 214, 174, 0.12), 0 2px 2px rgba(0, 0, 0, 0.4);
-    transform: translateY(var(--key-offset));
-    transition: transform var(--key-travel), box-shadow var(--key-shading);
-  }
-
   .nav-board-desktop .nav-link { padding-inline: 11px; }
-
-  .nav-link span {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    transform: translateY(var(--key-offset));
-    /* Let the halo follow the change in letter color and linger on release. */
-    transition: transform var(--key-travel), filter var(--glow, 0.65s ease-out);
-  }
-
-  .nav-link:is(:hover, :focus-visible, .active, [data-depressed]) { color: var(--phosphor); }
-
-  .nav-link.active span { filter: drop-shadow(0 0 3px #ffac3159); }
-
-  .nav-link:is(:hover, :focus-visible, [data-depressed]) span {
-    --glow: 0.5s ease-in-out;
-    filter: drop-shadow(0 0 2px #ff9c2d99) drop-shadow(0 0 6px #ffae395c);
-  }
-
-  .nav-link:is(:active, [data-depressed]) {
-    box-shadow: inset 0 4px 5px #190c05a6, inset -1px -1px 0 #0008;
-  }
-
-  .nav-link:is(:active, [data-depressed])::before {
-    box-shadow: inset 0 2px 3px #170a0566, inset 0 -1px 0 #efb97029, 0 0 0 transparent;
-  }
-
-  .nav-link:focus-visible {
-    z-index: 2;
-    outline: 2px solid var(--phosphor);
-    outline-offset: 1px;
-  }
+  .nav-links { list-style: none; grid-template-columns: repeat(4, max-content); }
+  .nav-links li { min-width: 0; }
 
   .mobile-nav { display: none; }
 
@@ -404,16 +303,14 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .logo-wordmark, .nav-link { transition: none; }
+    .logo-wordmark { transition: none; }
 
     .mobile-nav[open] .nav-drawer,
     .mobile-nav[open] .nav-links li { animation: none; }
 
     .nav-toggle::before,
     .nav-toggle-face,
-    .nav-toggle-light,
-    .nav-link::before,
-    .nav-link span { transform: none !important; transition: none; }
+    .nav-toggle-light { transform: none !important; transition: none; }
 
     .nav-toggle-bars span { transition: none !important; }
   }

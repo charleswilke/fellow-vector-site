@@ -3,6 +3,7 @@ export function bindKeyPress(key: HTMLElement, minimumMs = 85) {
   const control = key.closest<HTMLElement>('a, button, summary') ?? key;
   let pressedAt = 0;
   let releaseTimer: number | undefined;
+  let shortcutHeld = false;
 
   function press() {
     window.clearTimeout(releaseTimer);
@@ -11,6 +12,7 @@ export function bindKeyPress(key: HTMLElement, minimumMs = 85) {
   }
 
   function release(immediate = false) {
+    if (shortcutHeld) return;
     window.clearTimeout(releaseTimer);
     releaseTimer = window.setTimeout(
       () => key.removeAttribute('data-depressed'),
@@ -31,4 +33,12 @@ export function bindKeyPress(key: HTMLElement, minimumMs = 85) {
   control.addEventListener('keyup', (event) => {
     if (event.key === 'Enter' || (control.matches('summary, button') && event.key === ' ')) release();
   });
+
+  // A matching physical key can stay down through auto-repeat or pointerleave.
+  return function setShortcutHeld(held: boolean) {
+    if (held === shortcutHeld) return;
+    shortcutHeld = held;
+    if (held) press();
+    else release();
+  };
 }

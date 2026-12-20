@@ -136,8 +136,10 @@ the top edge across the front, with the publisher’s name cut out of the ink.
 Keep the printed spines, title placement, sunset bands, and numbered floppy
 disk labels consistent across the series. The selected box lifts off the
 shelf. On narrow screens the shelf scrolls horizontally. Visitors can use the arrow
-buttons, the keyboard, or the boxes themselves. Without JavaScript the boxes link
-to the full list of exercises.
+buttons, the keyboard, or the boxes themselves. The arrows share the navigation
+keys’ bezel, engraved legends and press motion. With focus on the shelf or its
+controls, holding a physical arrow key holds down its matching keycap as the
+selection advances. Without JavaScript the boxes link to the full list of exercises.
 
 ### Page Hero (with background image)
 Every page uses this pattern for its header:

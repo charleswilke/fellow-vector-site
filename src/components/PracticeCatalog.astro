@@ -1,11 +1,15 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import Keycap from './Keycap.astro';
+import KeyLegend from './KeyLegend.astro';
 import PracticeCover from './PracticeCover.astro';
+import keycap from '../assets/nav-keycap.webp';
 import fairNotes from '../assets/print-fair-scratchpad.webp';
 import portrait from '../assets/cw4-cutout-hexagon.webp';
 import paper from '../assets/about-ticket-stock.webp';
+import '../styles/key-board.css';
 
+const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
 const opening = 'We’re thrilled to announce';
 const description = 'a delightful array of freshly baked treats';
 
@@ -143,15 +147,21 @@ const projects = [
 const number = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section id="practice" aria-labelledby="practice-title" style={`--stock: url("${paper.src}")`}>
+<section id="practice" tabindex="-1" aria-labelledby="practice-title" style={`--stock: url("${paper.src}")`}>
   <div class="catalog-header">
     <div>
       <h2 id="practice-title">The practice catalog</h2>
       <p class="text-muted">Pick a box. Open any step or choice to see my notes.</p>
     </div>
-    <div class="controls" hidden>
-      <button type="button" data-step="-1" aria-label="Previous exercise">←</button>
-      <button type="button" data-step="1" aria-label="Next exercise">→</button>
+    <div class="controls key-bezel" hidden style={`--keycap-image: url("${keycapImage.src}")`}>
+      <div class="key-row">
+        <button class="board-key" type="button" data-step="-1" aria-label="Previous exercise">
+          <span><KeyLegend label="←" /></span>
+        </button>
+        <button class="board-key" type="button" data-step="1" aria-label="Next exercise">
+          <span><KeyLegend label="→" /></span>
+        </button>
+      </div>
       <span class="announcement" role="status"></span>
     </div>
   </div>
@@ -261,6 +271,8 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
 </section>
 
 <script>
+  import { bindKeyPress } from '../scripts/keyPress';
+
   // Without JavaScript the covers link to the complete list of exercises.
   const catalog = document.querySelector<HTMLElement>('#practice')!;
   const shelf = catalog.querySelector<HTMLElement>('.shelf')!;
@@ -297,9 +309,8 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
       select(i);
     });
     box.addEventListener('keydown', event => {
-      const keys: Record<string, number> = {
-        ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: boxes.length - 1, ' ': i,
-      };
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const keys: Record<string, number> = { Home: 0, End: boxes.length - 1, ' ': i };
       if (!Object.hasOwn(keys, event.key)) return;
       event.preventDefault();
       select(keys[event.key]);
@@ -338,20 +349,55 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     const index = boxes.findIndex(box => box.hash === location.hash);
     if (index !== -1) select(index);
   });
-  const announcement = catalog.querySelector<HTMLElement>('.announcement')!;
-  catalog.querySelector<HTMLElement>('.controls')!.hidden = false;
-  catalog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
-    button.addEventListener('click', () => {
-      select(selected + Number(button.dataset.step));
-      announcement.textContent = boxes[selected].getAttribute('aria-label');
-    });
+  const controls = catalog.querySelector<HTMLElement>('.controls')!;
+  const announcement = controls.querySelector<HTMLElement>('.announcement')!;
+  const arrows = new Map<string, { step: number; setHeld: ReturnType<typeof bindKeyPress> }>();
+
+  function stepBy(step: number) {
+    select(selected + step);
+    announcement.textContent = boxes[selected].getAttribute('aria-label');
+  }
+
+  controls.hidden = false;
+  controls.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+    const step = Number(button.dataset.step);
+    arrows.set(step < 0 ? 'ArrowLeft' : 'ArrowRight', { step, setHeld: bindKeyPress(button) });
+    button.addEventListener('click', () => stepBy(step));
   });
+
+  // Follow focus across the shelf without taking over shortcuts in the lesson.
+  catalog.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target as HTMLElement;
+    const arrow = arrows.get(event.key);
+    if (!arrow || (target !== catalog && !shelf.contains(target) && !controls.contains(target))) return;
+    event.preventDefault();
+    arrow.setHeld(true);
+    if (controls.contains(target)) return stepBy(arrow.step);
+    select(selected + arrow.step);
+    boxes[selected].focus({ preventScroll: true });
+  });
+  catalog.addEventListener('keyup', event => arrows.get(event.key)?.setHeld(false));
+
+  function releaseArrows() {
+    for (const arrow of arrows.values()) arrow.setHeld(false);
+  }
+  catalog.addEventListener('focusout', event => {
+    if (!catalog.contains(event.relatedTarget as Node | null)) releaseArrows();
+  });
+  window.addEventListener('blur', releaseArrows);
 </script>
 
 <style>
   #practice {
     padding-top: clamp(1.5rem, 3vw, 2rem);
     padding-bottom: var(--section-space);
+  }
+  #practice:focus-visible { outline: none; }
+  #practice:focus-visible h2 {
+    width: fit-content;
+    outline: 2px solid var(--phosphor);
+    outline-offset: 4px;
   }
 
   .catalog-header {
@@ -362,29 +408,26 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .catalog-header p { margin-top: var(--sp-sm); text-wrap: pretty; }
-  .controls:not([hidden]) { display: flex; gap: 0.5rem; }
   .announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 
-  button {
-    font: inherit;
+  .controls {
+    --arrow-size: max(44px, 2.75rem);
+    flex: none;
+  }
+  .controls .key-row { grid-template-columns: repeat(2, var(--arrow-size)); }
+
+  .controls button {
+    --legend-height: 1rem;
+    height: var(--arrow-size);
+    padding-inline: 0;
+    border: 0;
     cursor: pointer;
   }
 
-  .controls button {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.3rem;
-    color: var(--phosphor);
-    background: var(--bg-raised);
-    border: 1px solid var(--border-hover);
-    box-shadow: inset 1px 1px #ffe5b51c, 0 3px #130b06;
-  }
-
-  .controls button:hover { border-color: var(--phosphor); }
-  .controls button:active { transform: translateY(2px); }
-  button:focus-visible {
-    outline: 2px solid var(--electric);
-    outline-offset: 3px;
+  @media (prefers-reduced-motion: no-preference) {
+    /* A quick keystroke should light the arrow before it springs back. */
+    .controls button[data-depressed] { transition: color 60ms ease-out, box-shadow var(--key-shading); }
+    .controls button[data-depressed] > span { --glow: 60ms ease-out; }
   }
 
   .shelf {

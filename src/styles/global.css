@@ -238,13 +238,13 @@ section[id] {
 /* ── Components ── */
 
 /* The face and lettering move together. The frame stays under the pointer. */
-:where(.nav-link, .nav-toggle, .keycap) {
+:where(.board-key, .nav-toggle, .keycap) {
   --key-travel: 210ms cubic-bezier(0.18, 1.55, 0.36, 1);
   --key-shading: 145ms ease-out;
   --key-offset: 0px;
 }
 
-:where(.nav-link, .nav-toggle, .keycap):is(:active, [data-depressed]) {
+:where(.board-key, .nav-toggle, .keycap):is(:active, [data-depressed]) {
   --key-travel: 60ms cubic-bezier(0.28, 0.12, 0.24, 1);
   --key-shading: 60ms ease-out;
   --key-offset: 3px;
