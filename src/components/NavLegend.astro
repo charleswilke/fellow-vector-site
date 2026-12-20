@@ -1,0 +1,85 @@
+---
+interface Props {
+  label: string;
+}
+
+// Each key legend is drawn on a 12-unit cap height with 2-unit stems.
+// The width is the inked area. Add the gap separately so I and W can vary.
+const glyphs: Record<string, [number, string]> = {
+  A: [8, 'M0 12V3L3 0H6L8 2V12H6V8H2V12ZM2 6H6V2H3.8L2 3.8Z'],
+  B: [8, 'M0 0H6L8 2V5L7 6L8 7V10L6 12H0ZM2 2V5H5.3L6 4.3V2.8L5.2 2ZM2 7V10H5.2L6 9.2V7.7L5.3 7Z'],
+  C: [8, 'M2 0H6L8 2V4H6V2.8L5.2 2H2.8L2 2.8V9.2L2.8 10H5.2L6 9.2V8H8V10L6 12H2L0 10V2Z'],
+  E: [7, 'M0 0H7V2H2V5H6V7H2V10H7V12H0Z'],
+  G: [8, 'M2 0H8V2H2.8L2 2.8V9.2L2.8 10H6V7H4V5H8V12H2L0 10V2Z'],
+  I: [6, 'M0 0H6V2H4V10H6V12H0V10H2V2H0Z'],
+  K: [8, 'M0 0H2V5H3L5.8 0H8L4.7 6L8 12H5.7L3 7H2V12H0Z'],
+  L: [7, 'M0 0H2V10H7V12H0Z'],
+  N: [8, 'M0 12V0H2L6 7.5V0H8V12H6L2 4.5V12Z'],
+  O: [8, 'M2 0H6L8 2V10L6 12H2L0 10V2ZM2 2.8V9.2L2.8 10H5.2L6 9.2V2.8L5.2 2H2.8Z'],
+  R: [8, 'M0 0H6L8 2V5.5L6 7.5H5.5L8 12H5.6L3.2 7.5H2V12H0ZM2 2V5.5H5.2L6 4.7V2.8L5.2 2Z'],
+  S: [8, 'M2 0H8V2H2.8L2 2.8V4.2L2.8 5H6L8 7V10L6 12H0V10H5.2L6 9.2V7.8L5.2 7H2L0 5V2Z'],
+  T: [8, 'M0 0H8V2H5V12H3V2H0Z'],
+  U: [8, 'M0 0H2V9.2L2.8 10H5.2L6 9.2V0H8V10L6 12H2L0 10Z'],
+  V: [9, 'M0 0H2.1L4.5 9L6.9 0H9L5.6 12H3.4Z'],
+  W: [12, 'M0 0H2V10H4L5 9V3H7V9L8 10H10V0H12V12H7.2L6 10.8L4.8 12H0Z'],
+};
+
+const { label } = Astro.props;
+const letters: { x: number; d: string }[] = [];
+let width = 0;
+for (const char of label.toUpperCase()) {
+  if (char === ' ') {
+    width += 5;
+    continue;
+  }
+  // Keep future links readable until their artwork is ready.
+  if (!glyphs[char]) {
+    letters.length = 0;
+    break;
+  }
+  const [inkWidth, d] = glyphs[char];
+  if (letters.length) width += 2;
+  letters.push({ x: width, d });
+  width += inkWidth;
+}
+---
+
+<span class:list={{ 'text-alternative': letters.length > 0 }}>{label}</span>
+{letters.length > 0 && (
+  <svg
+    aria-hidden="true" focusable="false"
+    viewBox={`0 0 ${width} 12`} width={width} height="12"
+    fill="currentColor" fill-rule="evenodd"
+  >
+    {letters.map(({ x, d }) => (
+      <path d={d} transform={`translate(${x} 0)`} />
+    ))}
+  </svg>
+)}
+
+<style>
+  .text-alternative {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  svg {
+    display: block;
+    width: auto;
+    height: 0.75rem;
+    max-width: 100%;
+    overflow: visible;
+    /* A dark upper wall and a light-catching lower lip recess the inlay.
+       Keep both on the SVG so the outer glow never replaces the cut. */
+    filter:
+      drop-shadow(-0.45px -1.25px 0 #160a04)
+      drop-shadow(0.45px 1px 0 #ffce8c70);
+  }
+
+  @media (max-width: 640px) {
+    svg { height: 0.875rem; }
+  }
+</style>

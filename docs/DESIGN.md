@@ -78,7 +78,8 @@ All fonts are self-hosted under `public/fonts/`.
 
 - VT323 sets the main terminal headlines and closing calls to action.
 - Instrument Serif sets most secondary headings and the homepage tagline.
-- Share Tech Mono sets body copy, labels, navigation and buttons.
+- Share Tech Mono sets body copy, labels and most buttons.
+- The four header keycaps use custom SVG lettering from `NavLegend.astro`.
 - Besley sets the About page name alongside the custom SVG letters.
 - Caveat sets the handwritten teaching notes in the Team Workshops workbook.
 - Heading sizes scale with `clamp()` — responsive without breakpoints.
@@ -189,10 +190,15 @@ Each copy button uses its lesson’s ink color under the plastic texture. The fa
 and label travel 4px together and spring back. Quick taps hold the press for
 120ms without delaying the action. Reduced motion keeps the inset shading only.
 
-The main navigation uses four equal-width keyboard keys with 1px seams and a close-fitting
-beige moulding. The plastic texture is an alpha WebP; labels are native link text.
-Key faces and labels travel 3px on press and rebound on release. Quick taps keep a brief
-85ms pressed state; reduced motion uses shading without travel. Native navigation,
+The main navigation uses four keyboard keys with 1px seams and a close-fitting
+beige moulding. Each label has hand-drawn SVG capitals over a WebP texture
+and retains its native link text for screen readers. On hover or keyboard focus,
+the whole label warms to amber as a soft glow builds around the engraved edges.
+The glow fades on release. Reduced motion makes the change immediate.
+The current page keeps a steady amber glow.
+Key faces and labels travel 3px in 60ms as the top recess darkens, then spring
+back over 210ms on release. Quick taps keep an 85ms minimum press.
+Reduced motion uses shading without travel. Native navigation,
 modified clicks, and keyboard activation continue to work normally.
 
 Two variants:
