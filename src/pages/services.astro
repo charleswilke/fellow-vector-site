@@ -103,8 +103,8 @@ const faceplate = await getImage({ src: clayHeaderFaceplate, width: 1080, qualit
         </div>
         <div class="clay-panel-chin" style={`--clay-chin-image: url("${clayChin}")`}>
           <div class="clay-buttons">
-            <Keycap href="/clay">See the Series</Keycap>
-            <Keycap href="/clay/interest">Join the Interest List</Keycap>
+            <Keycap href="/clay" label={['See the', 'Series']} />
+            <Keycap href="/clay/interest" label={['Join the', 'Interest List']} />
           </div>
         </div>
       </div>
@@ -726,7 +726,7 @@ const faceplate = await getImage({ src: clayHeaderFaceplate, width: 1080, qualit
 
   .clay-panel-chin {
     --clay-chin-taper: min(clamp(4.5rem, 25vw, 19rem), 28%);
-    --clay-chin-key-width: min(22.4rem, calc(100% - var(--clay-chin-taper) - 0.65rem));
+    --clay-chin-key-width: min(24rem, calc(100% - var(--clay-chin-taper) - 0.65rem));
     grid-area: chin;
     display: grid;
     position: relative;
@@ -748,23 +748,22 @@ const faceplate = await getImage({ src: clayHeaderFaceplate, width: 1080, qualit
   }
 
   .clay-buttons {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
     justify-self: start;
-    flex-wrap: wrap;
     gap: 4px;
     width: var(--clay-chin-key-width);
     padding: 0.625rem 5px 7px;
-    font-size: 0.9rem;
   }
 
   .clay-buttons > :global(a) {
-    flex: 1 1 auto;
     min-width: 0;
+    padding-inline: 0.5rem;
   }
 
-  .clay-buttons :global(.keycap-label) {
-    justify-content: center;
-    text-align: center;
+  /* Break both legends together when the longer one needs a second line. */
+  @media (max-width: 26rem) {
+    .clay-buttons :global(.keycap-label) { max-width: 7.375rem; }
   }
 
   @media (max-width: 760px) {
@@ -777,19 +776,9 @@ const faceplate = await getImage({ src: clayHeaderFaceplate, width: 1080, qualit
     .clay-panel-chin::before { content: none; }
 
     .clay-buttons {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
       width: 100%;
       gap: 6px;
       padding: 0.45rem 6px 8px;
-      font-size: clamp(0.8rem, 3.4vw, 0.9rem);
-    }
-
-    .clay-buttons > :global(a) {
-      display: grid;
-      place-items: center;
-      min-height: 44px;
-      padding-inline: 0.4rem;
     }
   }
 

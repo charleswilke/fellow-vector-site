@@ -34,6 +34,7 @@ const projects = [
   {
     art: 'shop',
     color: '#23544c',
+    glowRGB: '149 247 223',
     title: 'Shop Tools',
     lesson: 'Build a packing checklist',
     scenario: 'It’s Saturday at your pottery shop. A new hire just handed a customer a pair of mugs for a birthday gift. The handwritten note is still on the packing table.',
@@ -61,6 +62,7 @@ const projects = [
   {
     art: 'clock',
     color: '#62412b',
+    glowRGB: '255 208 138',
     title: 'Friday Update',
     lesson: 'Write the weekly update',
     prompt: 'Write a two-sentence update for the ticket team using these meeting notes. What’s ready, what’s on hold, and who’s following up?',
@@ -101,6 +103,7 @@ const projects = [
   {
     art: 'conversation',
     color: '#314563',
+    glowRGB: '172 223 255',
     title: 'Team Talk',
     lesson: 'Make room for another opinion',
     prompt: 'I lead a small team. Two people want a daily check-in. One wants fewer meetings. Three haven’t weighed in. Give me two ways to hear from everyone before I make a decision.',
@@ -119,6 +122,7 @@ const projects = [
   {
     art: 'computer',
     color: '#713448',
+    glowRGB: '255 184 204',
     title: 'First Steps',
     lesson: 'Teach it something you know',
     prompt: 'I’m writing a grilled cheese recipe for a beginner. My first draft says “cook until done.” Give me two ways to explain when to flip the sandwich.',
@@ -164,7 +168,8 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   </div>
 
   {projects.map((project, i) => (
-    <div class="exercise" id={`practice-${project.art}`} style={`--ink: ${project.color}`}>
+    <div class="exercise" id={`practice-${project.art}`}
+      style={{ '--ink': project.color, '--lesson-glow-rgb': 'glowRGB' in project ? project.glowRGB : undefined }}>
       <div class="assignment">
         <p class="edition">{number(i)} / {project.title}</p>
         <h3>{project.lesson}</h3>
@@ -204,7 +209,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
               <span class="example">{project.prompt}</span>
             </p>
             <div class="copy-row">
-              <Keycap class="copy" type="button" hidden>Copy prompt</Keycap>
+              <Keycap class="copy" type="button" label="Copy prompt" hidden />
               <span class="copy-status" role="status"></span>
             </div>
           </>
@@ -216,7 +221,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
             <p class="edition">AI prompt</p>
             <p>{project.prompt}</p>
             <div class="copy-row">
-              <Keycap class="copy" type="button" hidden>Copy prompt + notes</Keycap>
+              <Keycap class="copy" type="button" label={['Copy prompt', '+ notes']} hidden />
               <span class="copy-status" role="status"></span>
             </div>
           </div>
@@ -246,7 +251,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
             ))}</p>
           </div>
           <div class="copy-row">
-            <Keycap class="copy" type="button" hidden>Copy full prompt</Keycap>
+            <Keycap class="copy" type="button" label="Copy full prompt" hidden />
             <span class="copy-status" role="status"></span>
           </div>
         </div>
@@ -307,10 +312,15 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     const status = pages[i].querySelector<HTMLElement>('.copy-status')!;
     copy.hidden = false;
     let reset: number;
+    let glowTimer: number;
     copy.addEventListener('click', async () => {
+      clearTimeout(glowTimer);
+      copy.removeAttribute('data-copied');
       try {
         await navigator.clipboard.writeText(example.textContent ?? '');
         status.textContent = 'Copied.';
+        copy.setAttribute('data-copied', '');
+        glowTimer = window.setTimeout(() => copy.removeAttribute('data-copied'), 300);
       } catch {
         const transcript = example.closest('details');
         if (transcript) transcript.open = true;

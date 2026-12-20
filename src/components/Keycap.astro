@@ -1,8 +1,11 @@
 ---
 import { getImage } from 'astro:assets';
 import keycap from '../assets/nav-keycap.webp';
+import KeyLegend from './KeyLegend.astro';
 
 interface Props {
+  label: string | string[];
+  arrow?: boolean;
   href?: string;
   id?: string;
   type?: 'button';
@@ -10,39 +13,46 @@ interface Props {
   hidden?: boolean;
 }
 
-const { href, type, class: className, ...attrs } = Astro.props;
+const { label, arrow, href, type, class: className, ...attrs } = Astro.props;
 const Tag = type === 'button' ? 'button' : href ? 'a' : 'span';
 const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
 ---
 
 <Tag {href} {type} {...attrs} class:list={['keycap', className]} style={`--keycap-image: url("${keycapImage.src}")`}>
-  <span class="keycap-label"><slot /></span>
+  <span class="keycap-label"><KeyLegend {label} {arrow} /></span>
 </Tag>
 
 <script>
   import { bindKeyPress } from '../scripts/keyPress';
 
-  document.querySelectorAll<HTMLElement>('.keycap').forEach((key) => bindKeyPress(key, 120));
+  document.querySelectorAll<HTMLElement>('.keycap').forEach((key) => bindKeyPress(key));
 </script>
 
 <style>
   .keycap {
+    --light-rgb: var(--lesson-glow-rgb, 255 189 89);
+    --key-light: rgb(var(--light-rgb));
+    --lit-halo: drop-shadow(0 0 2px rgb(var(--light-rgb) / 60%))
+      drop-shadow(0 0 6px rgb(var(--light-rgb) / 36%));
     position: relative;
     isolation: isolate;
-    padding: 0.7rem 1rem 0.85rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.75rem 1rem 1rem;
     border-radius: 3px;
     background: linear-gradient(135deg, #8b704e 0%, #62482e 35%, #392619 100%);
-    color: #fff2d9;
+    color: #fff0ce;
     line-height: 1.4;
-    text-shadow: 0 1px 2px #211308;
+    text-shadow: none;
+    text-decoration: none;
+    touch-action: manipulation;
     box-shadow: inset 1px 1px 0 #f1dbb53d, inset -1px -1px 0 #0008, 0 2px 0 #392619, 0 4px 5px #39261955;
   }
 
-  .keycap:not([hidden]) { display: inline-block; }
+  .keycap:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; }
 
   button.keycap {
     border: 0;
-    min-height: 2.75rem;
     background: linear-gradient(135deg, #fff2d952, transparent 35%, #0000007a),
       var(--keycap-color, #62482e);
   }
@@ -50,14 +60,16 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
   /* Use the plastic's highlights and shadows without its brown tint. */
   button.keycap::before {
     background-color: var(--keycap-color, #4b3522);
-    background-blend-mode: normal, normal, luminosity;
+    background-blend-mode: normal, luminosity;
   }
 
   .keycap-label {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.375rem 0.4375rem;
+    min-width: 0;
+    filter: var(--key-halo, none);
   }
 
   .keycap::before {
@@ -67,16 +79,25 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
     inset: 3px 3px 6px;
     border-radius: 2px;
     background:
-      linear-gradient(110deg, transparent 36%, #ffdfa950 50%, transparent 64%) 100% 0 / 260% 100% no-repeat,
       linear-gradient(170deg, #ecce9c12, #21130840),
       var(--keycap-image) 50% 25% / 125% 205% no-repeat #4b3522;
     box-shadow: inset 0 1px 0 #efd6ae60, inset 1px 0 0 #efd6ae24, 0 2px 2px #0007;
   }
 
-  :global(.clay-feature-panel:focus-visible) .keycap,
-  .keycap:focus-visible {
-    color: var(--phosphor);
-    text-shadow: 0 0 8px #ffbd5966, 0 1px 2px #211308;
+  :global(a.clay-feature-panel:focus-visible) .keycap,
+  .keycap:is(:focus-visible, :active, [data-depressed]) {
+    --glow: 0.5s ease-in-out;
+    --key-halo: var(--lit-halo);
+    color: var(--key-light);
+  }
+
+  @media (hover: hover) {
+    :global(a.clay-feature-panel:hover) .keycap,
+    .keycap:hover {
+      --glow: 0.5s ease-in-out;
+      --key-halo: var(--lit-halo);
+      color: var(--key-light);
+    }
   }
 
   a.keycap:focus-visible {
@@ -84,43 +105,50 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
     outline-offset: 3px;
   }
 
-  @media (hover: hover) {
-    .keycap:hover {
-      color: var(--phosphor);
-      text-shadow: 0 0 8px #ffbd5966, 0 1px 2px #211308;
-    }
+  .keycap:is(:active, [data-depressed]) {
+    box-shadow: inset 0 4px 5px #190c05a6, inset -1px -1px 0 #0008, 0 2px 0 #392619, 0 2px 3px #39261944;
   }
 
   .keycap:is(:active, [data-depressed])::before {
-    box-shadow: inset 0 3px 4px #211308aa, inset 1px 0 0 #efd6ae18;
+    box-shadow: inset 0 2px 3px #170a0566, inset 0 -1px 0 #efb97029, 0 0 0 transparent;
+  }
+
+  /* A separate rim light confirms a copy even when the legend is already lit. */
+  button.keycap::after {
+    content: '';
+    position: absolute;
+    inset: 3px 3px 6px;
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: inset 0 0 1px 1px var(--key-light), inset 0 0 12px var(--key-light),
+      0 0 9px var(--key-light);
+  }
+
+  button.keycap[data-copied]::after {
+    opacity: 0.85;
+    --fade: 110ms ease-out;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .keycap {
-      transition: color 120ms ease, text-shadow 120ms ease;
+      transition: color 0.4s ease, box-shadow var(--key-shading);
     }
 
-    .keycap::before,
+    .keycap::before, .keycap::after, .keycap-label {
+      transform: translateY(var(--key-offset));
+    }
+
+    .keycap::before {
+      transition: transform var(--key-travel), box-shadow var(--key-shading);
+    }
+
     .keycap-label {
-      transition: background-position 340ms ease-out, box-shadow 120ms ease,
-        transform 185ms cubic-bezier(0.2, 1.65, 0.4, 1);
+      transition: transform var(--key-travel), filter var(--glow, 0.65s ease-out);
     }
 
-    :global(.clay-feature-panel:focus-visible) .keycap::before,
-    .keycap:focus-visible::before {
-      background-position: 0 0, 0 0, 50% 25%;
-    }
-
-    @media (hover: hover) {
-      .keycap:hover::before {
-        background-position: 0 0, 0 0, 50% 25%;
-      }
-    }
-
-    .keycap:is(:active, [data-depressed])::before,
-    .keycap:is(:active, [data-depressed]) .keycap-label {
-      transform: translateY(4px);
-      transition: background-position 340ms ease-out, transform 35ms ease-out, box-shadow 35ms ease-out;
+    button.keycap::after {
+      transition: transform var(--key-travel), opacity var(--fade, 500ms ease-out);
     }
   }
 </style>

@@ -79,7 +79,7 @@ All fonts are self-hosted under `public/fonts/`.
 - VT323 sets the main terminal headlines and closing calls to action.
 - Instrument Serif sets most secondary headings and the homepage tagline.
 - Share Tech Mono sets body copy, labels and most buttons.
-- The four header keycaps use custom SVG lettering from `NavLegend.astro`.
+- The navigation, practice and Throw More Clay keycaps share the engraved SVG lettering in `KeyLegend.astro`.
 - Besley sets the About page name alongside the custom SVG letters.
 - Caveat sets the handwritten teaching notes in the Team Workshops workbook.
 - Heading sizes scale with `clamp()` — responsive without breakpoints.
@@ -186,9 +186,11 @@ Always use the `//` prefix. Color is `--phosphor` at 0.85 opacity.
 
 ### Buttons
 The practice copy buttons and Throw More Clay links share `Keycap.astro`.
-Each copy button uses its lesson’s ink color under the plastic texture. The face
-and label travel 4px together and spring back. Quick taps hold the press for
-120ms without delaying the action. Reduced motion keeps the inset shading only.
+They use the same press, rebound and glow timing as the navigation keys below.
+Long labels can wrap between phrases. Each copy key keeps the lesson’s ink
+color under its plastic texture. The lettering lights up in a lighter shade
+of that ink. A successful clipboard write briefly lights the rim alongside
+the “Copied.” message. The manual copy fallback leaves the rim unlit.
 
 The main navigation uses four keyboard keys with 1px seams and a close-fitting
 beige moulding. Each label has hand-drawn SVG capitals over a WebP texture

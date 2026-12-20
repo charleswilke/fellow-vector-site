@@ -1,6 +1,8 @@
 ---
 interface Props {
-  label: string;
+  // Each phrase stays together when the key needs two lines.
+  label: string | string[];
+  arrow?: boolean;
 }
 
 // Each key legend is drawn on a 12-unit cap height with 2-unit stems.
@@ -10,42 +12,54 @@ const glyphs: Record<string, [number, string]> = {
   B: [8, 'M0 0H6L8 2V5L7 6L8 7V10L6 12H0ZM2 2V5H5.3L6 4.3V2.8L5.2 2ZM2 7V10H5.2L6 9.2V7.7L5.3 7Z'],
   C: [8, 'M2 0H6L8 2V4H6V2.8L5.2 2H2.8L2 2.8V9.2L2.8 10H5.2L6 9.2V8H8V10L6 12H2L0 10V2Z'],
   E: [7, 'M0 0H7V2H2V5H6V7H2V10H7V12H0Z'],
+  F: [7, 'M0 0H7V2H2V5H6V7H2V12H0Z'],
   G: [8, 'M2 0H8V2H2.8L2 2.8V9.2L2.8 10H6V7H4V5H8V12H2L0 10V2Z'],
+  H: [8, 'M0 0H2V5H6V0H8V12H6V7H2V12H0Z'],
   I: [6, 'M0 0H6V2H4V10H6V12H0V10H2V2H0Z'],
+  J: [8, 'M2 0H8V10L6 12H2L0 10V8H2V9.2L2.8 10H5.2L6 9.2V2H2Z'],
   K: [8, 'M0 0H2V5H3L5.8 0H8L4.7 6L8 12H5.7L3 7H2V12H0Z'],
   L: [7, 'M0 0H2V10H7V12H0Z'],
+  M: [10, 'M0 12V0H2L5 5L8 0H10V12H8V3.8L5 8.6L2 3.8V12Z'],
   N: [8, 'M0 12V0H2L6 7.5V0H8V12H6L2 4.5V12Z'],
   O: [8, 'M2 0H6L8 2V10L6 12H2L0 10V2ZM2 2.8V9.2L2.8 10H5.2L6 9.2V2.8L5.2 2H2.8Z'],
+  P: [8, 'M0 0H6L8 2V6L6 8H2V12H0ZM2 2V6H5.2L6 5.2V2.8L5.2 2Z'],
   R: [8, 'M0 0H6L8 2V5.5L6 7.5H5.5L8 12H5.6L3.2 7.5H2V12H0ZM2 2V5.5H5.2L6 4.7V2.8L5.2 2Z'],
   S: [8, 'M2 0H8V2H2.8L2 2.8V4.2L2.8 5H6L8 7V10L6 12H0V10H5.2L6 9.2V7.8L5.2 7H2L0 5V2Z'],
   T: [8, 'M0 0H8V2H5V12H3V2H0Z'],
   U: [8, 'M0 0H2V9.2L2.8 10H5.2L6 9.2V0H8V10L6 12H2L0 10Z'],
   V: [9, 'M0 0H2.1L4.5 9L6.9 0H9L5.6 12H3.4Z'],
   W: [12, 'M0 0H2V10H4L5 9V3H7V9L8 10H10V0H12V12H7.2L6 10.8L4.8 12H0Z'],
+  X: [9, 'M0 0H2.4L4.5 4L6.6 0H9L5.7 6L9 12H6.6L4.5 8L2.4 12H0L3.3 6Z'],
+  Y: [9, 'M0 0H2.3L4.5 4.8L6.7 0H9L5.5 7V12H3.5V7Z'],
+  '+': [8, 'M3 2H5V5H8V7H5V10H3V7H0V5H3Z'],
+  '→': [14, 'M0 5H10L6.5 1.5L8 0L14 6L8 12L6.5 10.5L10 7H0Z'],
 };
 
-const { label } = Astro.props;
-const letters: { x: number; d: string }[] = [];
-let width = 0;
-for (const char of label.toUpperCase()) {
-  if (char === ' ') {
-    width += 5;
-    continue;
+const { label, arrow } = Astro.props;
+const phrases = Array.isArray(label) ? label : [label];
+const text = phrases.join(' ');
+// Fall back to live text if a future label needs a glyph we haven't drawn.
+const supported = [...text.toUpperCase()].every(char => char === ' ' || glyphs[char]);
+const artwork = supported && phrases.map((phrase, index) => {
+  const letters: { x: number; d: string }[] = [];
+  const suffix = arrow && index === phrases.length - 1 ? ' →' : '';
+  let width = 0;
+  for (const char of phrase.toUpperCase() + suffix) {
+    if (char === ' ') {
+      width += 5;
+      continue;
+    }
+    const [inkWidth, d] = glyphs[char];
+    if (letters.length) width += 2;
+    letters.push({ x: width, d });
+    width += inkWidth;
   }
-  // Keep future links readable until their artwork is ready.
-  if (!glyphs[char]) {
-    letters.length = 0;
-    break;
-  }
-  const [inkWidth, d] = glyphs[char];
-  if (letters.length) width += 2;
-  letters.push({ x: width, d });
-  width += inkWidth;
-}
+  return { width, letters };
+});
 ---
 
-<span class:list={{ 'text-alternative': letters.length > 0 }}>{label}</span>
-{letters.length > 0 && (
+<span class:list={{ 'text-alternative': supported }}>{text}</span>
+{artwork && artwork.map(({ width, letters }) => (
   <svg
     aria-hidden="true" focusable="false"
     viewBox={`0 0 ${width} 12`} width={width} height="12"
@@ -55,7 +69,7 @@ for (const char of label.toUpperCase()) {
       <path d={d} transform={`translate(${x} 0)`} />
     ))}
   </svg>
-)}
+))}
 
 <style>
   .text-alternative {
@@ -69,7 +83,7 @@ for (const char of label.toUpperCase()) {
   svg {
     display: block;
     width: auto;
-    height: 0.75rem;
+    height: var(--legend-height, 0.75rem);
     max-width: 100%;
     overflow: visible;
     /* A dark upper wall and a light-catching lower lip recess the inlay.
@@ -77,9 +91,5 @@ for (const char of label.toUpperCase()) {
     filter:
       drop-shadow(-0.45px -1.25px 0 #160a04)
       drop-shadow(0.45px 1px 0 #ffce8c70);
-  }
-
-  @media (max-width: 640px) {
-    svg { height: 0.875rem; }
   }
 </style>

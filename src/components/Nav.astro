@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import keycap from '../assets/nav-keycap.webp';
 import Wordmark from '../assets/fellow-vector-wordmark.svg';
 import { navLinks } from '../data/nav-links';
-import NavLegend from './NavLegend.astro';
+import KeyLegend from './KeyLegend.astro';
 
 const { pathname } = Astro.url;
 const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
@@ -28,7 +28,7 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
                 class:list={['nav-link', { active: pathname.startsWith(link.href) }]}
                 aria-current={pathname.startsWith(link.href) ? 'page' : undefined}
               >
-                <span><NavLegend label={link.label} /></span>
+                <span><KeyLegend label={link.label} /></span>
               </a>
             </li>
           ))}
@@ -60,7 +60,7 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
                   class:list={['nav-link', { active: pathname.startsWith(link.href) }]}
                   aria-current={pathname.startsWith(link.href) ? 'page' : undefined}
                 >
-                  <span><NavLegend label={link.label} /></span>
+                  <span><KeyLegend label={link.label} /></span>
                 </a>
               </li>
             ))}
@@ -160,19 +160,6 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
   }
 
   .nav-links li { min-width: 0; }
-
-  /* The face and lettering move together. The frame stays under the pointer. */
-  .nav-link, .nav-toggle {
-    --key-travel: 210ms cubic-bezier(0.18, 1.55, 0.36, 1);
-    --key-shading: 145ms ease-out;
-    --key-offset: 0px;
-  }
-
-  :is(.nav-link, .nav-toggle):is(:active, [data-depressed]) {
-    --key-travel: 60ms cubic-bezier(0.28, 0.12, 0.24, 1);
-    --key-shading: 60ms ease-out;
-    --key-offset: 3px;
-  }
 
   .nav-link {
     position: relative;
@@ -394,7 +381,7 @@ const keycapImage = await getImage({ src: keycap, width: 520, format: 'webp' });
     }
 
     .nav-drawer .nav-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nav-drawer .nav-link { height: 60px; font-size: 0.85rem; }
+    .nav-drawer .nav-link { --legend-height: 0.875rem; height: 60px; font-size: 0.85rem; }
 
     .mobile-nav[open] .nav-drawer {
       animation: drawer-open 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
