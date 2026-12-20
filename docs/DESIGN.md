@@ -134,8 +134,11 @@ Examples and notes are written in advance. No answers are submitted or saved.
 `PracticeCover.astro` draws the software boxes in SVG. The striped V runs from
 the top edge across the front, with the publisher’s name cut out of the ink.
 Keep the printed spines, title placement, sunset bands, and numbered floppy
-disk labels consistent across the series. The selected box lifts off the
-shelf. On narrow screens the shelf scrolls horizontally. Visitors can use the arrow
+disk labels consistent across the series. Hovering tips the carton forward and
+moves a soft reflection across its printed face. Pressing seats it against the
+shelf before it lifts into place. Keep the link and shelf shadow stationary.
+With reduced motion, use the amber outline and marker to show the selection.
+On narrow screens the shelf scrolls horizontally. Visitors can use the arrow
 buttons, the keyboard, or the boxes themselves. The arrows share the navigation
 keys’ bezel, engraved legends and press motion. With focus on the shelf or its
 controls, holding a physical arrow key holds down its matching keycap as the

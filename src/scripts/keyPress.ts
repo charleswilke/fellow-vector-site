@@ -28,7 +28,8 @@ export function bindKeyPress(key: HTMLElement, minimumMs = 85) {
   control.addEventListener('pointercancel', () => release(true));
   control.addEventListener('blur', () => release(true));
   control.addEventListener('keydown', (event) => {
-    if ((event.key === 'Enter' || (control.matches('summary, button') && event.key === ' ')) && !event.repeat) press();
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (event.key === 'Enter' || (event.key === ' ' && control.matches('summary, button, [role="tab"]'))) press();
   });
   control.addEventListener('keyup', (event) => {
     if (event.key === 'Enter' || (control.matches('summary, button') && event.key === ' ')) release();
