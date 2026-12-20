@@ -247,10 +247,12 @@ Their labels stack above the content below 960px. Keep section buttons sized to 
 labels. Anchor offsets and sticky sidebars use `--nav-height` plus 16px.
 The fixed header is 88px at every width. Above 640px, all four navigation keys
 sit beside the wordmark. At 640px and below, a moulded menu key opens a floating
-two-by-two keyboard tray with a short, staggered rollout. The key depresses on
-press with the same 85ms minimum press and spring return as the navigation keys;
-its amber indicator lights when open, and the hamburger becomes a close
-mark. Reduced motion reveals the tray immediately. Native disclosure behavior
+two-by-two keyboard tray with a short, staggered rollout. The key travels 2px
+with the same 85ms minimum press and spring return as the navigation keys.
+Its engraved bars meet in the center and pivot into an X. The compact SVG
+MENU label and icon warm to amber, and the small indicator stays lit while
+the tray is open. Reduced motion changes the icon and tray immediately.
+Native disclosure behavior
 keeps the menu usable without JavaScript; Escape, outside presses, link activation,
 and leaving the menu with the keyboard close it when JavaScript is available.
 A menu link shows the key press for 85ms before navigating. Modified clicks
