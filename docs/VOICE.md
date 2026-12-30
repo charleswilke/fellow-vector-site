@@ -120,6 +120,8 @@ Use “AI tutor” in Charles’s bio and “one-on-one AI tutoring” for the i
 "AI driver's ed" is the north star: help people learn to drive the machine themselves.
 Use the metaphor lightly. The actual offer is one-on-one tutoring, role-focused workshops,
 and speaking. Do not invent a certification, fixed course, pricing, or guarantee.
+Published prices (December 2026): tutoring is $150 an hour, team workshops start at $400, and
+speaking is a custom quote. They live in the `services` list in `src/pages/services.astro`.
 On the homepage, pair “Learn by doing” with “Get comfortable with AI. Keep your judgment.” Name
 one-on-one AI tutoring and hands-on team workshops in the hero. On Services, lead with
 “Build AI Readiness” and use the driver's-ed metaphor to connect practice with judgment.

@@ -254,6 +254,9 @@ Section and CTA padding use `--section-space: clamp(2.5rem, 5vw, 4rem)`
 (40–64px per side). Layout gutters use `--layout-gap: clamp(1.5rem, 4vw, 3rem)`.
 Container max-width is `1100px`, with 20–32px responsive side padding.
 
+Services opens with a three-way comparison (audience, format, price) directly under the
+hero. Subgrid keeps its rows level; it stacks into labelled cards at 760px and below.
+
 Service sections use border separators rather than dividers with extra margins.
 Their labels stack above the content below 960px. Keep section buttons sized to their
 labels. Anchor offsets and sticky sidebars use `--nav-height` plus 16px.
