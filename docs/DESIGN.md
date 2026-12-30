@@ -83,7 +83,11 @@ All fonts are self-hosted under `public/fonts/`.
 - Besley sets the About page name alongside the custom SVG letters.
 - Caveat sets the handwritten teaching notes in the Team Workshops workbook.
 - Heading sizes scale with `clamp()` — responsive without breakpoints.
-- Letter-spacing on labels: `0.14–0.18em`. On headings: `0.04–0.08em`.
+- Shared sizes live in `global.css`: `--text-body` 17px, `--text-small` 15px,
+  `--text-button` 14.4px and `--text-label` 13px. Use 13px as the minimum outside
+  lettering that belongs to artwork, such as the floppy labels.
+- Set key paragraphs, such as the homepage introduction, in `--fg` rather than `--fg-muted`.
+- Letter-spacing on labels: `0.08–0.12em`. On headings: `0.04–0.08em`.
 
 ---
 
@@ -227,7 +231,8 @@ Under reduced motion, the final state and chevron appear immediately.
 Cards use `--bg-surface` background with `--border` border.
 
 The RSS feed uses cream paper reading cards with dark brown text, an inset article
-image, publication/date metadata, and an always-visible reading link. Keep original
+image, publication/date metadata, and an always-visible reading link that names the
+destination site. Keep original
 artwork colors; do not add thumbnail-specific scanlines, phosphor tints, or dimming
 on top of the global CRT texture. The full feed is two columns above 700px and one
 column below; the compact About feed uses smaller paper notes without thumbnails.

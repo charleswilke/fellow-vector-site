@@ -50,6 +50,10 @@
   --font-mono:  'Share Tech Mono', 'Courier New', monospace;
   --font-crt:   'VT323', monospace;
   --font-display: 'Instrument Serif', Georgia, serif;
+  --text-label: 0.8125rem;
+  --text-small: 0.9375rem;
+  --text-button: 0.9rem;
+  --text-body: 1.0625rem;
   --font-size-h2: clamp(2.1rem, 4.25vw, 3.25rem);
 
   /* Glows */
@@ -84,6 +88,7 @@ body {
   background-image: radial-gradient(ellipse 80rem 52rem at 56% 22rem, var(--bg-glow), transparent 80%);
   color: var(--fg);
   font-family: var(--font-mono);
+  font-size: var(--text-body);
   line-height: 1.75;
   min-height: 100vh;
   overflow-x: hidden;
@@ -254,7 +259,7 @@ section[id] {
   --btn-inline-space: 1.75rem;
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--text-button);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 0.75rem var(--btn-inline-space);
@@ -390,8 +395,8 @@ section[id] {
 
 /* Label / tag */
 .label {
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-size: var(--text-label);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--phosphor);
   opacity: 0.85;

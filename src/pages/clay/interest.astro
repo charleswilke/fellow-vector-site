@@ -290,7 +290,7 @@ import { GOOGLE_FORM_ACTION, GOOGLE_FORM_FIELDS } from '../../data/clay-form.js'
   .interest-field { display: flex; flex-direction: column; gap: 0.35rem; }
 
   .interest-field label {
-    font-size: 0.72rem;
+    font-size: var(--text-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--phosphor);
@@ -321,8 +321,8 @@ import { GOOGLE_FORM_ACTION, GOOGLE_FORM_FIELDS } from '../../data/clay-form.js'
     box-shadow: var(--glow-phosphor);
   }
 
-  .interest-hint { font-size: 0.78rem; color: var(--fg-muted); }
-  .interest-err { font-size: 0.8rem; color: #ff9b7a; }
+  .interest-hint { font-size: var(--text-label); color: var(--fg-muted); }
+  .interest-err { font-size: 0.875rem; color: #ff9b7a; }
   .interest-field.is-invalid input { border-color: #ff9b7a; }
 
   .interest-trap {

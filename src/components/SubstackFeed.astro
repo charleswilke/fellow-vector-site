@@ -51,6 +51,8 @@ const { limit = 3, variant = 'compact' } = Astro.props;
         const title = esc(item.title ?? '');
         const rawLink = item.link ?? '';
         const link = escAttr(/^https?:\/\//.test(rawLink) ? rawLink : '#');
+        const site = link === '#' ? '' : esc(new URL(rawLink).hostname.replace(/^www\./, ''));
+        const readLabel = site ? `Read on ${site}` : 'Read essay';
         const rawImageUrl = item.image ?? '';
         const imageUrl = escAttr(/^https:\/\//.test(rawImageUrl) ? rawImageUrl : '');
 
@@ -77,7 +79,7 @@ const { limit = 3, variant = 'compact' } = Astro.props;
                   <div class="feed-meta"><span class="feed-publication">Exploring L.ai.bor</span>${dateHtml}</div>
                   <h2 class="feed-title">${title}</h2>
                   ${excerpt ? `<p class="feed-excerpt">${excerpt}</p>` : ''}
-                  <span class="feed-read">Read essay <span aria-hidden="true">↗</span></span>
+                  <span class="feed-read">${readLabel} <span aria-hidden="true">↗</span></span>
                 </div>
               </a>
             </li>
@@ -91,6 +93,7 @@ const { limit = 3, variant = 'compact' } = Astro.props;
                 ${dateHtml}
                 <div class="feed-title">${title}</div>
                 ${excerpt ? `<p class="feed-excerpt">${excerpt}</p>` : ''}
+                <span class="feed-site">${readLabel}</span>
               </div>
               <span class="feed-stub" aria-hidden="true"><span>↗</span></span>
             </a>

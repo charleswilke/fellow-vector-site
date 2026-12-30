@@ -280,9 +280,9 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     max-width: 100%;
     padding-block: 0.1rem;
     border-block: 1px solid var(--border-hover);
-    font-size: 0.7rem;
+    font-size: var(--text-label);
     line-height: 1.6;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--fg-muted);
   }
@@ -375,7 +375,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     flex-direction: column;
     gap: 0.1rem;
     margin-top: 1.1cqi;
-    font-size: clamp(0.625rem, 2.6cqi, 0.75rem);
+    font-size: clamp(0.6875rem, 2.75cqi, 0.8125rem);
     line-height: 1.2;
     text-align: right;
     translate: 0 -0.3rem;
@@ -448,9 +448,9 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
   .hero-tagline span { display: inline-block; }
 
   .hero-sub {
-    font-size: clamp(1rem, 2vw, 1.05rem);
+    font-size: clamp(1.0625rem, 2vw, 1.125rem);
     line-height: 1.65;
-    color: var(--fg-muted);
+    color: var(--fg);
     max-width: 52ch;
     text-wrap: pretty;
   }
@@ -642,7 +642,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     border-top: 1px solid #50271355;
     justify-items: start;
     gap: 0.75rem;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
   }
 
   /* ── Why / alt section ── */
@@ -804,7 +804,7 @@ const wheelTexture = await getImage({ src: clayWheel, width: 1200, quality: 80 }
     align-content: start;
     gap: 0.65rem;
     color: var(--fg-muted);
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.4;
     text-wrap: balance;
     text-shadow: none;

@@ -73,7 +73,7 @@
 
 .substack-feed .feed-date {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   line-height: 1.4;
   letter-spacing: 0.025em;
   color: var(--feed-secondary);
@@ -93,7 +93,7 @@
 .substack-feed .feed-excerpt {
   margin: 0;
   max-width: none;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.55;
   color: var(--feed-secondary);
 }
@@ -146,6 +146,12 @@
   color: #764b2e;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.substack-feed .feed-site {
+  color: #604020;
+  font-size: var(--text-label);
+  line-height: 1.4;
 }
 
 .substack-feed .feed-stub {
@@ -211,7 +217,7 @@
 }
 
 .substack-feed .feed-publication {
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   line-height: 1.4;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -225,7 +231,7 @@
 
 .substack-feed .feed-item--full .feed-excerpt {
   flex: 1;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   line-height: 1.6;
 }
 
@@ -238,10 +244,9 @@
   padding-top: 0.8rem;
   border-top: 1px solid var(--feed-rule);
   color: #604020;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.4;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .substack-feed .feed-read span {
